@@ -8,7 +8,11 @@ from aiohttp import web
 from data.blood_actions import get_action_by_id, get_action_points, is_action_available, is_once, normalize_clan
 from data.config import GHOUL_BLOOD_COST, ROLE_FONDATEUR, ROLE_MJ_VAMPIRE
 from utils import blood_bonds
-from utils.database import apply_vitae_upkeep, get_max_vitae, get_npc, get_npcs, get_vampire_data, modify_vitae, spend_vitae_for_power
+from utils.character_forum import normalize_camp, refresh_player_post
+from utils.database import (
+    apply_vitae_upkeep, get_max_vitae, get_npc, get_npcs, get_vampire_data, list_vampire_characters,
+    modify_vitae, set_character_camp, spend_vitae_for_power,
+)
 from utils.sheets_client import sheets_request, SheetsUnavailable
 from utils.site_content import action_display
 
@@ -259,6 +263,42 @@ async def gm_bond_delete_handler(request):
     return web.json_response({'success': True})
 
 
+async def gm_characters_list_handler(request):
+    """Personnages joueurs du serveur avec leur camp (sans l'identifiant du post du forum)."""
+    if not is_vampire_gm(request):
+        return _error('Réservé aux MJ.', 403)
+    guild_id = int(request['verified_guild_id'])
+    guild = getattr(request.get('verified_member'), 'guild', None)
+    characters = []
+    for c in await list_vampire_characters(guild_id):
+        name = c['name']
+        if not name:
+            member = guild.get_member(c['id']) if guild else None
+            name = (getattr(member, 'display_name', '') or '').strip() or 'Vampire inconnu'
+        characters.append({'id': str(c['id']), 'name': name, 'clan': c['clan'],
+                           'blood_potency': c['blood_potency'], 'camp': c['camp']})
+    return web.json_response({'success': True, 'characters': characters})
+
+
+async def gm_character_camp_handler(request):
+    """Définit (ou efface) le camp d'un personnage joueur, puis met son post du forum à jour."""
+    if not is_vampire_gm(request):
+        return _error('Réservé aux MJ.', 403)
+    guild_id = int(request['verified_guild_id'])
+    try:
+        user_id = int(request.match_info['user_id'])
+        payload = await request.json()
+        if not isinstance(payload, dict) or not isinstance(payload.get('camp'), (str, type(None))):
+            raise ValueError('Camp inconnu.')
+        camp = normalize_camp(payload.get('camp'))
+    except (KeyError, ValueError, TypeError):
+        return _error('Camp inconnu.', 400)
+    if not await set_character_camp(user_id, guild_id, camp):
+        return _error("Ce joueur n'a pas encore de fiche.", 404)
+    refreshed = await refresh_player_post(request.app.get('bot'), guild_id, user_id) if request.app.get('bot') else False
+    return web.json_response({'success': True, 'camp': camp, 'refreshed': refreshed})
+
+
 def register_routes(app):
     app.router.add_get('/api/vampire/character', character_handler)
     app.router.add_post('/api/vampire/character', character_handler)
@@ -270,3 +310,5 @@ def register_routes(app):
     app.router.add_post('/api/gm/bonds', gm_bonds_create_handler)
     app.router.add_put('/api/gm/bonds/{bond_id}', gm_bond_update_handler)
     app.router.add_delete('/api/gm/bonds/{bond_id}', gm_bond_delete_handler)
+    app.router.add_get('/api/gm/characters', gm_characters_list_handler)
+    app.router.add_put('/api/gm/characters/{user_id}/camp', gm_character_camp_handler)

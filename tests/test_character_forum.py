@@ -1,3 +1,4 @@
+import json
 import logging
 from types import SimpleNamespace
 
@@ -6,7 +7,9 @@ import pytest
 
 from data.clan_emojis import CLAN_EMOJIS
 from data.clans import CLANS
-from tests.test_blood_bonds import db, run, add_vampire, add_npc, G  # noqa: F401
+from data.config import ROLE_MJ_VAMPIRE, ROLE_VAMPIRE
+from modules.vampire import api
+from tests.test_blood_bonds import FakeRequest, BIG_ID, db, run, add_vampire, add_npc, G  # noqa: F401
 from utils import character_forum as cf
 from utils import database
 from utils import sheet_manager
@@ -220,3 +223,64 @@ def test_full_tag_list_never_blocks_saving_a_sheet(db, monkeypatch, caplog):
     assert result is None and created == [] and updated == []
     assert forum.edits == 0
     assert any('tags' in r.getMessage() for r in caplog.records)
+
+
+# --- API MJ des camps ---------------------------------------------------------------------------
+class AppRequest(FakeRequest):
+    """FakeRequest qui accepte une application (par exemple avec un bot)."""
+
+    def __init__(self, *args, app=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.app = app if app is not None else {}
+
+
+def call(handler, **kwargs):
+    response = run(handler(AppRequest(**kwargs)))
+    return response.status, json.loads(response.text)
+
+
+def test_camp_routes_refuse_players(db):
+    add_vampire(10, 'Aurore')
+    kwargs = dict(roles=(ROLE_VAMPIRE,), body={'camp': 'anarch'}, match_info={'user_id': '10'})
+    assert call(api.gm_characters_list_handler, **kwargs)[0] == 403
+    assert call(api.gm_character_camp_handler, **kwargs)[0] == 403
+    assert run(database.get_character_sheet(10, G))['camp'] is None
+
+
+def test_gm_lists_characters_with_string_ids(db):
+    add_vampire(BIG_ID, 'Aurore')
+    run(database.set_character_camp(BIG_ID, G, 'neutre'))
+    status, body = call(api.gm_characters_list_handler)
+    assert status == 200
+    assert body['characters'] == [{'id': str(BIG_ID), 'name': 'Aurore', 'clan': 'ventrue', 'blood_potency': 1, 'camp': 'neutre'}]
+
+
+def test_gm_sets_normalised_camp_and_clears_it(db):
+    add_vampire(10, 'Aurore')
+    info = {'user_id': '10'}
+    assert call(api.gm_character_camp_handler, body={'camp': ' Camarilla '}, match_info=info) == (200, {'success': True, 'camp': 'camarilla', 'refreshed': False})
+    assert call(api.gm_character_camp_handler, body={'camp': None}, match_info=info)[1]['camp'] is None
+
+
+def test_gm_camp_errors_write_nothing(db):
+    add_vampire(10, 'Aurore')
+    assert call(api.gm_character_camp_handler, body={'camp': 'sabbat'}, match_info={'user_id': '10'}) == (400, {'success': False, 'error': 'Camp inconnu.'})
+    assert call(api.gm_character_camp_handler, body={'camp': 'anarch'}, match_info={'user_id': '99'})[0] == 404
+    assert call(api.gm_character_camp_handler, body={'camp': 'anarch'}, match_info={'user_id': '10'}, guild_id=G + 1)[0] == 404
+    assert run(database.get_character_sheet(10, G))['camp'] is None
+
+
+@pytest.mark.parametrize('body, user_id', [(None, '10'), ([], '10'), ({'camp': 5}, '10'), ({}, 'abc')])
+def test_gm_camp_rejects_invalid_requests(db, body, user_id):
+    add_vampire(10, 'Aurore')
+    assert call(api.gm_character_camp_handler, body=body, match_info={'user_id': user_id}) == (400, {'success': False, 'error': 'Camp inconnu.'})
+
+
+def test_gm_camp_retags_the_post_when_a_bot_is_present(db):
+    add_vampire(10, 'Aurore')
+    run(database.save_character_sheet(10, G, {'name': 'Aurore', 'forum_post_id': 555}))
+    thread = FakeThread(555, FakeForum([]))
+    app = {'bot': SimpleNamespace(get_guild=lambda gid: FakeGuild([thread]))}
+    status, body = call(api.gm_character_camp_handler, body={'camp': 'anarch'}, match_info={'user_id': '10'}, app=app)
+    assert (status, body['refreshed']) == (200, True)
+    assert [t.name for t in thread.edited['applied_tags']] == ['Anarch', 'PJ', 'Puissance 1']
