@@ -6,6 +6,8 @@ import aiohttp
 from typing import Optional, List, Union
 import io
 
+from utils import character_forum, database
+
 
 logger = logging.getLogger(__name__)
 
@@ -72,12 +74,14 @@ async def process_discord_sheet_update(bot, user_id: int, guild_id: int, data: d
         
         author_name = member.display_name if member else f"Utilisateur {user_id}"
         char_name = data.get("name", author_name)
-        clan_name = data.get("clan", "Sans Clan").capitalize()
+        title = character_forum.post_title(data.get("clan"), char_name)
         image_url = data.get("image_url")
 
-        # Gestion du Tag (Clan)
-        tag = await get_or_create_tag(forum_channel, clan_name)
-        applied_tags = [tag] if tag else []
+        # Tags : camp, nature, rang (Puissance). Un forum plein est journalisé et ne bloque rien.
+        sheet = await database.get_character_sheet(user_id, guild_id) or {}
+        potency = await database.get_blood_potency(user_id, guild_id)
+        tag_names = character_forum.compute_tags('pj', sheet.get("camp"), potency)
+        applied_tags = await character_forum.ensure_tags(forum_channel, tag_names)
 
         # Préparation du contenu (texte uniquement pour les réponses)
         content_parts = format_sheet_content(data, author_name)
@@ -104,11 +108,11 @@ async def process_discord_sheet_update(bot, user_id: int, guild_id: int, data: d
 
         if thread:
             # MISE À JOUR
-            await update_existing_thread(thread, char_name, applied_tags, image_url, content_parts)
+            await update_existing_thread(thread, title, applied_tags, image_url, content_parts)
             logger.info(f"Fiche mise à jour pour {char_name} (Thread {thread.id})")
         else:
             # CRÉATION
-            thread = await create_new_thread(forum_channel, char_name, applied_tags, image_url, content_parts)
+            thread = await create_new_thread(forum_channel, title, applied_tags, image_url, content_parts)
             forum_post_id = thread.id
             logger.info(f"Fiche créée pour {char_name} (Thread {thread.id})")
 
@@ -326,8 +330,12 @@ async def update_existing_thread(thread: discord.Thread, title: str, tags: List[
     """Met à jour un thread existant."""
     logger.info(f"Mise à jour du thread {thread.id} pour {title}")
     
-    # Mettre à jour le titre et les tags
-    await thread.edit(name=title, applied_tags=tags)
+    # Mettre à jour le titre et les tags ; Discord refuse de modifier un fil archivé
+    # sauf si la même requête le désarchive.
+    edits = {'name': title, 'applied_tags': tags}
+    if getattr(thread, 'archived', False):
+        edits['archived'] = False
+    await thread.edit(**edits)
     
     # Récupérer et mettre à jour le message initial (image)
     try:

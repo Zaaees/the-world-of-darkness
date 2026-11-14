@@ -11928,6 +11928,199 @@
     "catalog": false,
     "variables": []
   },
+  "vampire.camps.admin.tab": {
+    "scope": "vampire",
+    "source": "core/components/CampsAdmin.jsx",
+    "default": "Personnages",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.camps.admin.empty": {
+    "scope": "vampire",
+    "source": "core/components/CampsAdmin.jsx",
+    "default": "Aucun vampire joueur sur ce serveur.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.camps.admin.camp": {
+    "scope": "vampire",
+    "source": "core/components/CampsAdmin.jsx",
+    "default": "Camp",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.camps.admin.potency": {
+    "scope": "vampire",
+    "source": "core/components/CampsAdmin.jsx",
+    "default": "Puissance {v0}",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": [
+      "v0"
+    ]
+  },
+  "vampire.camps.none": {
+    "scope": "vampire",
+    "source": "core/components/CampsAdmin.jsx",
+    "default": "Aucun",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.camps.camarilla": {
+    "scope": "vampire",
+    "source": "core/components/CampsAdmin.jsx",
+    "default": "Camarilla",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.camps.anarch": {
+    "scope": "vampire",
+    "source": "core/components/CampsAdmin.jsx",
+    "default": "Anarch",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.camps.neutre": {
+    "scope": "vampire",
+    "source": "core/components/CampsAdmin.jsx",
+    "default": "Neutre",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.camps.admin.error": {
+    "scope": "vampire",
+    "source": "core/components/CampsAdmin.jsx",
+    "default": "Le camp n'a pas pu être enregistré.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.camps.admin.notRefreshed": {
+    "scope": "vampire",
+    "source": "core/components/CampsAdmin.jsx",
+    "default": "Camp enregistré, mais la fiche Discord n'a pas pu être mise à jour.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.npcPublic.title": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Fiche publique",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.npcPublic.help": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Ce que tout vampire de l'île sait de ce personnage. Rien d'autre n'est montré aux joueurs.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.npcPublic.camp": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Camp",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.npcPublic.text": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Texte public",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.npcPublic.hidden": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Puissance cachée",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.npcPublic.save": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Enregistrer",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.npcPublic.publish": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Publier dans le forum",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.npcPublic.unpublish": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Retirer du forum",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.npcPublic.published": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Publié dans le forum",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.npcPublic.confirmUnpublish": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Retirer {v0} du forum des personnages ?",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": [
+      "v0"
+    ]
+  },
+  "vampire.npcPublic.error": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "La fiche publique n'a pas pu être enregistrée.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
   "vampire.text.01472": {
     "scope": "vampire",
     "source": "modules/vampire/components/SceneSubmission.jsx",

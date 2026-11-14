@@ -16,6 +16,7 @@ import BloodBondsSection from '../components/BloodBondsSection';
 import RitualsTab from '../components/RitualsTab';
 import RulesTab from '../components/RulesTab';
 import CharacterSheet from '../components/CharacterSheet';
+import NpcPublicPanel from '../components/NpcPublicPanel';
 import ClanSelection from './ClanSelectionPage';
 import GmDashboard from '../../../core/components/GmDashboard';
 import { getClanDescription } from '../../../data/clanDescriptions';
@@ -522,6 +523,9 @@ export default function VampireSheet() {
           blood_potency: charData.bloodPotency || charData.blood_potency || 1,
           image_url: charData.imageUrl || charData.image_url,
         };
+        // Les champs de la fiche publique ne partent jamais d'ici : le panneau public
+        // en est le seul écrivain (sinon un enregistrement pourrait rétablir d'anciennes valeurs).
+        for (const key of ['camp', 'public_text', 'potency_hidden', 'public_post_id']) delete updateData[key];
 
         const response = await apiFetch(`${API_URL}/api/gm/npcs/${npcCharacter.id}`, {
           method: 'PUT',
@@ -964,6 +968,23 @@ export default function VampireSheet() {
                 <span className="text-stone-500 text-sm uppercase tracking-wider font-bold"><SiteText contentKey="vampire.text.01591" /></span>
 
               </div>
+            </div>
+          )}
+
+          {/* FICHE PUBLIQUE DU PNJ (forum commun) */}
+          {npcCharacter && npcCharacter.id !== 'cain_legendary' && (
+            <div className="max-w-2xl mx-auto px-6 pt-6">
+              <NpcPublicPanel
+                key={npcCharacter.id}
+                npc={npcCharacter}
+                discordUser={discordUser}
+                guildId={guildId}
+                // Fusion pour l'affichage ; l'enregistrement de la fiche n'envoie jamais ces champs.
+                onUpdated={fields => {
+                  setNpcCharacter(prev => ({ ...prev, ...fields }));
+                  setCharacter(prev => ({ ...prev, ...fields }));
+                }}
+              />
             </div>
           )}
 
