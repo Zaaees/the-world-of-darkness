@@ -184,12 +184,6 @@ class PersistentActionValidationView(ui.View):
                 value=f"Le vampire a atteint la **Puissance du Sang {result['new_bp']}** !",
                 inline=False,
             )
-            # Le rang change : on met à jour le titre et les tags du post du forum.
-            try:
-                from utils.character_forum import refresh_player_post
-                await refresh_player_post(interaction.client, interaction.guild_id, action_result["user_id"])
-            except Exception:
-                logger.exception("Mise à jour du post du forum impossible après mutation")
         elif result.get("blocked_by_key"):
             embed.add_field(
                 name="🔑 Seuil atteint, clé manquante",
@@ -203,6 +197,17 @@ class PersistentActionValidationView(ui.View):
             child.disabled = True
 
         await message.edit(embed=embed, view=self)
+
+        if result.get("mutated"):
+            # Le rang change : on met à jour le titre et les tags du post du forum, après la
+            # réponse au MJ (une limite de débit Discord peut faire attendre). Le nouveau rang
+            # n'est écrit que dans Google Sheets : on le passe, SQLite n'est pas encore à jour.
+            try:
+                from utils.character_forum import refresh_player_post
+                await refresh_player_post(interaction.client, interaction.guild_id, action_result["user_id"],
+                                          potency=result["new_bp"])
+            except Exception:
+                logger.exception("Mise à jour du post du forum impossible après mutation")
 
         # Notifier le joueur par DM (non-bloquant)
         async def notify_player():

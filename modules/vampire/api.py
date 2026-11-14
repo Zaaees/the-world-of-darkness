@@ -9,10 +9,12 @@ from aiohttp import web
 from data.blood_actions import get_action_by_id, get_action_points, is_action_available, is_once, normalize_clan
 from data.config import GHOUL_BLOOD_COST, ROLE_FONDATEUR, ROLE_MJ_VAMPIRE
 from utils import blood_bonds
-from utils.character_forum import normalize_camp, publish_npc_public, refresh_player_post, unpublish_npc_public
+from utils.character_forum import (
+    normalize_camp, publish_npc_public, refresh_player_post, unpublish_npc_public, validate_public_fields,
+)
 from utils.database import (
-    apply_vitae_upkeep, get_max_vitae, get_npc, get_npcs, get_vampire_data, list_vampire_characters,
-    modify_vitae, set_character_camp, spend_vitae_for_power, update_npc,
+    apply_vitae_upkeep, get_character_sheet, get_max_vitae, get_npc, get_npcs, get_vampire_data,
+    list_vampire_characters, modify_vitae, set_character_camp, spend_vitae_for_power, update_npc,
 )
 from utils.sheets_client import sheets_request, SheetsUnavailable
 from utils.site_content import action_display
@@ -299,7 +301,10 @@ async def gm_character_camp_handler(request):
     if not await set_character_camp(user_id, guild_id, camp):
         return _error("Ce joueur n'a pas encore de fiche.", 404)
     refreshed = await refresh_player_post(request.app.get('bot'), guild_id, user_id) if request.app.get('bot') else False
-    return web.json_response({'success': True, 'camp': camp, 'refreshed': refreshed})
+    # `has_post` permet à CAIN de signaler une fiche Discord restée à l'ancien camp.
+    sheet = await get_character_sheet(user_id, guild_id)
+    has_post = bool(sheet and sheet.get('forum_post_id'))
+    return web.json_response({'success': True, 'camp': camp, 'refreshed': refreshed, 'has_post': has_post})
 
 
 async def _public_npc_context(request):
@@ -315,14 +320,34 @@ async def _public_npc_context(request):
 
 
 async def gm_npc_public_publish_handler(request):
-    """Publie (ou met à jour) la fiche publique d'un PNJ dans le forum commun."""
+    """Publie (ou met à jour) la fiche publique d'un PNJ dans le forum commun.
+
+    Le corps JSON, facultatif, peut porter `camp`, `public_text` et `potency_hidden` :
+    ils sont validés et enregistrés avant l'unique publication.
+    """
     npc, guild, error = await _public_npc_context(request)
     if error:
         return error
-    if not guild:
-        return _error('Bot non disponible', 503)
+    try:
+        payload = await request.json()
+    except ValueError:    # corps vide
+        payload = None
+    if payload is None:
+        payload = {}
+    if not isinstance(payload, dict):
+        return _error('Requête invalide.', 400)
+    try:
+        fields = validate_public_fields(payload)
+    except ValueError as exc:
+        return _error(str(exc), 400)
+    npc = {**npc, **fields}
     if not (npc.get('public_text') or '').strip():
         return _error('Texte public requis.', 400)
+    # Enregistrés même si la publication échoue ensuite : le brouillon du MJ n'est pas perdu.
+    if fields:
+        await update_npc(npc['id'], **fields)
+    if not guild:
+        return _error('Bot non disponible', 503)
     try:
         post_id = await publish_npc_public(guild, npc)
     except Exception:

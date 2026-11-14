@@ -330,8 +330,12 @@ async def update_existing_thread(thread: discord.Thread, title: str, tags: List[
     """Met à jour un thread existant."""
     logger.info(f"Mise à jour du thread {thread.id} pour {title}")
     
-    # Mettre à jour le titre et les tags
-    await thread.edit(name=title, applied_tags=tags)
+    # Mettre à jour le titre et les tags ; Discord refuse de modifier un fil archivé
+    # sauf si la même requête le désarchive.
+    edits = {'name': title, 'applied_tags': tags}
+    if getattr(thread, 'archived', False):
+        edits['archived'] = False
+    await thread.edit(**edits)
     
     # Récupérer et mettre à jour le message initial (image)
     try:
