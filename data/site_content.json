@@ -12011,6 +12011,15 @@
     "catalog": false,
     "variables": []
   },
+  "vampire.camps.admin.notRefreshed": {
+    "scope": "vampire",
+    "source": "core/components/CampsAdmin.jsx",
+    "default": "Camp enregistré, mais la fiche Discord n'a pas pu être mise à jour.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
   "vampire.npcPublic.title": {
     "scope": "vampire",
     "source": "modules/vampire/components/NpcPublicPanel.jsx",

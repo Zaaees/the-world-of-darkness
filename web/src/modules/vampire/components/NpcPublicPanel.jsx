@@ -53,18 +53,19 @@ export default function NpcPublicPanel({ npc, discordUser, guildId, onUpdated })
         }
     };
 
-    const saveFields = async () => {
-        const fields = { camp: camp || null, public_text: text, potency_hidden: hidden ? 1 : 0 };
-        await call('', 'PUT', fields);
-        onUpdated(fields);
-    };
+    const fields = () => ({ camp: camp || null, public_text: text, potency_hidden: hidden ? 1 : 0 });
 
-    const save = () => run(saveFields);
+    const save = () => run(async () => {
+        const saved = fields();
+        await call('', 'PUT', saved);
+        onUpdated(saved);
+    });
 
+    // Un seul POST : le serveur enregistre les trois champs puis publie une fois.
     const publish = () => run(async () => {
-        await saveFields();
-        const body = await call('/public', 'POST');
-        onUpdated({ public_post_id: String(body.public_post_id) });
+        const saved = fields();
+        const body = await call('/public', 'POST', saved);
+        onUpdated({ ...saved, public_post_id: String(body.public_post_id) });
     });
 
     const unpublish = () => {
@@ -134,7 +135,8 @@ export default function NpcPublicPanel({ npc, discordUser, guildId, onUpdated })
             </div>
 
             <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                <button type="button" onClick={save} disabled={busy} className={`${BUTTON} border-stone-600 text-stone-200 hover:bg-stone-800`}>
+                {/* Publié : vider le texte laisserait l'ancien en ligne, il faut d'abord retirer la fiche. */}
+                <button type="button" onClick={save} disabled={busy || (published && !text.trim())} className={`${BUTTON} border-stone-600 text-stone-200 hover:bg-stone-800`}>
                     <SiteText contentKey="vampire.npcPublic.save" />
                 </button>
                 <button type="button" onClick={publish} disabled={busy || !text.trim()} className={`${BUTTON} border-red-800 text-red-300 hover:bg-red-950/40`}>

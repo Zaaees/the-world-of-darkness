@@ -3,7 +3,7 @@ import { displayText, siteText, useSiteContent } from '../content/store';
 import SiteText from '../content/SiteText';
 import { apiFetch } from '../api';
 import { API_URL } from '../../config';
-import { CLAN_DESCRIPTIONS as CLANS } from '../../data/clanDescriptions';
+import { getClanDescription } from '../../data/clanDescriptions';
 
 const CAMPS = ['camarilla', 'anarch', 'neutre'];
 const LABEL = 'block text-xs font-serif uppercase tracking-widest text-stone-500 mb-1';
@@ -15,6 +15,8 @@ export default function CampsAdmin({ discordUser, guildId }) {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const [savingId, setSavingId] = useState(null);
+    // Avis non bloquant : camp enregistré, mais la fiche Discord est restée telle quelle.
+    const [notice, setNotice] = useState(null);
 
     const headers = useCallback((extra = {}) => ({
         ...extra,
@@ -48,6 +50,7 @@ export default function CampsAdmin({ discordUser, guildId }) {
     // Enregistre le camp d'un personnage, puis recharge la liste (aussi en cas d'échec).
     const changeCamp = async (id, value) => {
         setSavingId(id);
+        setNotice(null);
         let failure = null;
         try {
             const response = await apiFetch(`${API_URL}/api/gm/characters/${id}/camp`, {
@@ -57,6 +60,7 @@ export default function CampsAdmin({ discordUser, guildId }) {
             });
             const body = await response.json();
             if (!body.success) failure = body.error || siteText('vampire.camps.admin.error');
+            else if (body.has_post && !body.refreshed) setNotice(siteText('vampire.camps.admin.notRefreshed'));
         } catch (err) {
             console.error(err);
             failure = siteText('vampire.camps.admin.error');
@@ -69,7 +73,8 @@ export default function CampsAdmin({ discordUser, guildId }) {
     };
 
     const clanName = key => {
-        const clan = CLANS?.[key];
+        // getClanDescription résout les alias (setite / setites, banu_haqim / assamites…).
+        const clan = key ? getClanDescription(key) : null;
         return clan?.name ? displayText('vampire', clan.name) : key;
     };
 
@@ -79,6 +84,13 @@ export default function CampsAdmin({ discordUser, guildId }) {
                 <div className="bg-red-900/20 border border-red-800 text-red-300 p-4 rounded flex justify-between items-center gap-3">
                     <span className="min-w-0 break-words">{displayText('vampire', error)}</span>
                     <button type="button" onClick={() => setError(null)} className="text-red-400 hover:text-red-200"><SiteText contentKey="vampire.text.00014" /></button>
+                </div>
+            )}
+
+            {notice && (
+                <div className="bg-amber-900/20 border border-amber-800 text-amber-200 p-4 rounded flex justify-between items-center gap-3" role="status">
+                    <span className="min-w-0 break-words">{notice}</span>
+                    <button type="button" onClick={() => setNotice(null)} className="text-amber-400 hover:text-amber-200"><SiteText contentKey="vampire.text.00014" /></button>
                 </div>
             )}
 

@@ -54,6 +54,36 @@ describe('Camps des personnages (CAIN)', () => {
     await waitFor(() => expect(callsOf('GET')).toHaveLength(2));
   });
 
+  it('signale une fiche Discord restée à l’ancien camp, sans bloquer', async () => {
+    serve({get: {success: true, characters: [aurore()]},
+           other: {success: true, camp: 'anarch', refreshed: false, has_post: true}});
+    render(<CampsAdmin discordUser={user} guildId="99"/>);
+    fireEvent.change(await screen.findByLabelText('Camp de Aurore'), {target: {value: 'anarch'}});
+    const notice = "Camp enregistré, mais la fiche Discord n'a pas pu être mise à jour.";
+    expect(await screen.findByText(notice)).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByLabelText('Camp de Aurore')).not.toBeDisabled());
+    expect(screen.queryByText('Le camp n\'a pas pu être enregistré.')).toBeNull();
+  });
+
+  it.each([
+    [{refreshed: true, has_post: true}],
+    [{refreshed: false, has_post: false}],
+  ])('ne dit rien quand la fiche suit ou n’existe pas (%j)', async flags => {
+    serve({get: {success: true, characters: [aurore()]}, other: {success: true, camp: 'anarch', ...flags}});
+    render(<CampsAdmin discordUser={user} guildId="99"/>);
+    fireEvent.change(await screen.findByLabelText('Camp de Aurore'), {target: {value: 'anarch'}});
+    await waitFor(() => expect(callsOf('GET')).toHaveLength(2));
+    await waitFor(() => expect(screen.getByLabelText('Camp de Aurore')).not.toBeDisabled());
+    expect(screen.queryByText("Camp enregistré, mais la fiche Discord n'a pas pu être mise à jour.")).toBeNull();
+  });
+
+  it('nomme les clans aux clés du bot comme du site', async () => {
+    serve({get: {success: true, characters: [aurore({clan: 'setite'}), aurore({id: '11', name: 'Bruno', clan: 'banu_haqim'})]}});
+    render(<CampsAdmin discordUser={user} guildId="99"/>);
+    expect(await screen.findByText('Disciples de Set')).toBeInTheDocument();
+    expect(screen.getByText('Assamites')).toBeInTheDocument();
+  });
+
   it('dit quand il n’y a personne', async () => {
     serve({get: {success: true, characters: []}});
     render(<CampsAdmin discordUser={user} guildId="99"/>);

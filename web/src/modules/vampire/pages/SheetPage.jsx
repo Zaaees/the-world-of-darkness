@@ -523,6 +523,9 @@ export default function VampireSheet() {
           blood_potency: charData.bloodPotency || charData.blood_potency || 1,
           image_url: charData.imageUrl || charData.image_url,
         };
+        // Les champs de la fiche publique ne partent jamais d'ici : le panneau public
+        // en est le seul écrivain (sinon un enregistrement pourrait rétablir d'anciennes valeurs).
+        for (const key of ['camp', 'public_text', 'potency_hidden', 'public_post_id']) delete updateData[key];
 
         const response = await apiFetch(`${API_URL}/api/gm/npcs/${npcCharacter.id}`, {
           method: 'PUT',
@@ -976,8 +979,7 @@ export default function VampireSheet() {
                 npc={npcCharacter}
                 discordUser={discordUser}
                 guildId={guildId}
-                // Fusionner dans les deux états : l'enregistrement suivant de la fiche
-                // renvoie le corps de `character`, qui ne doit pas restaurer d'anciennes valeurs.
+                // Fusion pour l'affichage ; l'enregistrement de la fiche n'envoie jamais ces champs.
                 onUpdated={fields => {
                   setNpcCharacter(prev => ({ ...prev, ...fields }));
                   setCharacter(prev => ({ ...prev, ...fields }));

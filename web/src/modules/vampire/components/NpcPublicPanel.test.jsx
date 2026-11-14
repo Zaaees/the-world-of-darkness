@@ -36,12 +36,29 @@ describe('Panneau public d’un PNJ', () => {
     serve({other: {success: true, public_post_id: '777'}}); const onUpdated = vi.fn();
     render(<NpcPublicPanel npc={npc()} discordUser={user} guildId="99" onUpdated={onUpdated}/>);
     expect(screen.getByText('Publier dans le forum')).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Camp'), {target: {value: 'anarch'}});
     fireEvent.change(screen.getByLabelText('Texte public'), {target: {value: 'Texte.'}});
     fireEvent.click(screen.getByText('Publier dans le forum'));
     await waitFor(() => expect(callsOf('POST')).toHaveLength(1));
-    expect(callsOf('POST')[0][0]).toContain('/api/gm/npcs/npc_a/public');
-    expect(callsOf('PUT')).toHaveLength(1);
-    await waitFor(() => expect(onUpdated).toHaveBeenCalledWith(expect.objectContaining({public_post_id: '777'})));
+    const [url, options] = callsOf('POST')[0];
+    expect(url).toContain('/api/gm/npcs/npc_a/public');
+    expect(JSON.parse(options.body)).toEqual({camp: 'anarch', public_text: 'Texte.', potency_hidden: 1});
+    expect(options.headers).toMatchObject({'Content-Type': 'application/json'});
+    expect(callsOf('PUT')).toHaveLength(0);
+    await waitFor(() => expect(onUpdated).toHaveBeenCalledWith({camp: 'anarch', public_text: 'Texte.', potency_hidden: 1, public_post_id: '777'}));
+  });
+
+  it('interdit d’enregistrer un texte vide tant que la fiche est publiée', () => {
+    render(<NpcPublicPanel npc={npc({public_text: 'Trop révélateur.', public_post_id: '777'})} discordUser={user} guildId="99" onUpdated={() => {}}/>);
+    expect(screen.getByText('Enregistrer')).not.toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Texte public'), {target: {value: '   '}});
+    expect(screen.getByText('Enregistrer')).toBeDisabled();
+  });
+
+  it('permet de vider le texte d’un PNJ non publié', () => {
+    render(<NpcPublicPanel npc={npc({public_text: 'abc'})} discordUser={user} guildId="99" onUpdated={() => {}}/>);
+    fireEvent.change(screen.getByLabelText('Texte public'), {target: {value: ''}});
+    expect(screen.getByText('Enregistrer')).not.toBeDisabled();
   });
 
   it('retire du forum après confirmation', async () => {

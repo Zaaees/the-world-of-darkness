@@ -59,7 +59,7 @@ describe('SheetPage', () => {
         expect(new URL(window.location.href).searchParams.has('npc_id')).toBe(false);
     });
 
-    it('keeps the camp changed from the public panel in the next NPC sheet save', async () => {
+    it('never sends the public panel fields with the NPC sheet save', async () => {
         Storage.prototype.getItem = vi.fn(key => key === 'discord_token' ? 'fake-token' : null);
         mockFetch.mockImplementation(async url => {
             let data = { success: true };
@@ -76,7 +76,9 @@ describe('SheetPage', () => {
         await waitFor(() => expect(mockFetch.mock.calls.some(([, o]) => o?.method === 'PUT')).toBe(true));
         const [url, options] = mockFetch.mock.calls.find(([, o]) => o?.method === 'PUT');
         expect(url).toMatch(/\/api\/gm\/npcs\/npc-1$/);
-        expect(JSON.parse(options.body).camp).toBe('neutre');
+        const sent = JSON.parse(options.body);
+        expect(sent.name).toBe('PNJ Test');
+        for (const key of ['camp', 'public_text', 'potency_hidden', 'public_post_id']) expect(sent).not.toHaveProperty(key);
     });
 
     it.each([
