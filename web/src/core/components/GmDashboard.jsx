@@ -260,17 +260,12 @@ export default function GmDashboard({ discordUser, guildId, onSelectNpc }) {
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <div className="flex justify-between items-start">
-                                                <h3 className="text-lg font-serif text-stone-200 truncate group-hover:text-red-400 transition-colors">
+                                                <h3 className="min-w-0 text-lg font-serif text-stone-200 truncate group-hover:text-red-400 transition-colors">
                                                     {npc.name}
                                                 </h3>
-                                                <div className="flex items-center gap-2">
+                                                <div className="flex flex-shrink-0 items-center gap-2">
                                                     {npc.status === 'public' && (
                                                         <Share2 size={14} className="text-green-600" title={siteText("vampire.text.00021")} />
-                                                    )}
-                                                    {npc.public_post_id && (
-                                                        <span className="text-[10px] uppercase tracking-wider text-green-400 bg-green-900/30 border border-green-800 rounded px-1.5 py-0.5">
-                                                            {siteText("vampire.npcPublic.published")}
-                                                        </span>
                                                     )}
                                                     <button
                                                         onClick={(e) => handleDeleteNpc(e, npc.id, npc.name)}
@@ -284,6 +279,11 @@ export default function GmDashboard({ discordUser, guildId, onSelectNpc }) {
                                             <div className="text-xs text-stone-500 uppercase tracking-widest font-bold mb-2">
                                                 {npc.clan || siteText("vampire.text.00023")}<SiteText contentKey="vampire.text.00024" />{npc.blood_potency}
                                             </div>
+                                            {npc.public_post_id && (
+                                                <span className="mb-2 inline-block text-[10px] uppercase tracking-wider text-green-400 bg-green-900/30 border border-green-800 rounded px-1.5 py-0.5">
+                                                    {siteText("vampire.npcPublic.published")}
+                                                </span>
+                                            )}
                                             <p className="text-stone-400 text-sm line-clamp-2">
                                                 {npc.description || siteText("vampire.text.00025")}
                                             </p>
