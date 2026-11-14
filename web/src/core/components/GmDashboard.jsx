@@ -267,6 +267,11 @@ export default function GmDashboard({ discordUser, guildId, onSelectNpc }) {
                                                     {npc.status === 'public' && (
                                                         <Share2 size={14} className="text-green-600" title={siteText("vampire.text.00021")} />
                                                     )}
+                                                    {npc.public_post_id && (
+                                                        <span className="text-[10px] uppercase tracking-wider text-green-400 bg-green-900/30 border border-green-800 rounded px-1.5 py-0.5">
+                                                            {siteText("vampire.npcPublic.published")}
+                                                        </span>
+                                                    )}
                                                     <button
                                                         onClick={(e) => handleDeleteNpc(e, npc.id, npc.name)}
                                                         className="text-stone-600 hover:text-red-500 p-1 hover:bg-red-950/30 rounded transition-colors"

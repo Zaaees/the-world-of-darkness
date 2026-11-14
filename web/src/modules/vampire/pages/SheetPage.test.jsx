@@ -8,7 +8,8 @@ vi.mock('../components/DisciplinesTab', () => ({ default: () => <div data-testid
 vi.mock('../components/GhoulsTab', () => ({ default: () => <div data-testid="ghouls-tab">Ghouls</div> }));
 vi.mock('../components/RitualsTab', () => ({ default: () => <div data-testid="rituals-tab">Rituals</div> }));
 vi.mock('../components/RulesTab', () => ({ default: () => <div data-testid="rules-tab">Rules</div> }));
-vi.mock('../components/CharacterSheet', () => ({ default: () => <div data-testid="character-sheet">Character Sheet</div> }));
+vi.mock('../components/CharacterSheet', () => ({ default: ({ onSave }) => <div data-testid="character-sheet">Character Sheet{onSave && <button onClick={() => onSave({ name: 'PNJ Test', image_url: '' })}>Enregistrer la fiche</button>}</div> }));
+vi.mock('../components/NpcPublicPanel', () => ({ default: ({ onUpdated }) => <button onClick={() => onUpdated({ camp: 'neutre' })}>Changer le camp</button> }));
 vi.mock('./ClanSelectionPage', () => ({ default: () => <div data-testid="clan-selection">Clan Selection</div> }));
 vi.mock('../../../core/components/GmDashboard', () => ({ default: ({ onSelectNpc }) => <div data-testid="gm-dashboard">GM Dashboard<button onClick={() => onSelectNpc({ id: 'npc-1', name: 'PNJ Test', clan: 'brujah' })}>Choisir un PNJ</button></div> }));
 
@@ -56,6 +57,26 @@ describe('SheetPage', () => {
         fireEvent.click(screen.getByRole('button', { name: /Quitter PNJ/i }));
         expect(screen.getByTestId('gm-dashboard')).toBeInTheDocument();
         expect(new URL(window.location.href).searchParams.has('npc_id')).toBe(false);
+    });
+
+    it('keeps the camp changed from the public panel in the next NPC sheet save', async () => {
+        Storage.prototype.getItem = vi.fn(key => key === 'discord_token' ? 'fake-token' : null);
+        mockFetch.mockImplementation(async url => {
+            let data = { success: true };
+            if (url.includes('discord.com/')) data = { id: '123', username: 'MJ' };
+            else if (url.endsWith('/api/guild')) data = { success: true, guild_id: '456' };
+            else if (url.endsWith('/api/vampire/profile')) data = { success: true, is_gm: true, has_vampire_role: true, clan: 'brujah' };
+            else if (url.endsWith('/api/vampire/character')) data = { success: true, character: null };
+            return { ok: true, status: 200, json: async () => data };
+        });
+        render(<SheetPage />);
+        fireEvent.click(await screen.findByRole('button', { name: 'Choisir un PNJ' }));
+        fireEvent.click(await screen.findByRole('button', { name: 'Changer le camp' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Enregistrer la fiche' }));
+        await waitFor(() => expect(mockFetch.mock.calls.some(([, o]) => o?.method === 'PUT')).toBe(true));
+        const [url, options] = mockFetch.mock.calls.find(([, o]) => o?.method === 'PUT');
+        expect(url).toMatch(/\/api\/gm\/npcs\/npc-1$/);
+        expect(JSON.parse(options.body).camp).toBe('neutre');
     });
 
     it.each([

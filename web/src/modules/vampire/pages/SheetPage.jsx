@@ -16,6 +16,7 @@ import BloodBondsSection from '../components/BloodBondsSection';
 import RitualsTab from '../components/RitualsTab';
 import RulesTab from '../components/RulesTab';
 import CharacterSheet from '../components/CharacterSheet';
+import NpcPublicPanel from '../components/NpcPublicPanel';
 import ClanSelection from './ClanSelectionPage';
 import GmDashboard from '../../../core/components/GmDashboard';
 import { getClanDescription } from '../../../data/clanDescriptions';
@@ -964,6 +965,24 @@ export default function VampireSheet() {
                 <span className="text-stone-500 text-sm uppercase tracking-wider font-bold"><SiteText contentKey="vampire.text.01591" /></span>
 
               </div>
+            </div>
+          )}
+
+          {/* FICHE PUBLIQUE DU PNJ (forum commun) */}
+          {npcCharacter && npcCharacter.id !== 'cain_legendary' && (
+            <div className="max-w-2xl mx-auto px-6 pt-6">
+              <NpcPublicPanel
+                key={npcCharacter.id}
+                npc={npcCharacter}
+                discordUser={discordUser}
+                guildId={guildId}
+                // Fusionner dans les deux états : l'enregistrement suivant de la fiche
+                // renvoie le corps de `character`, qui ne doit pas restaurer d'anciennes valeurs.
+                onUpdated={fields => {
+                  setNpcCharacter(prev => ({ ...prev, ...fields }));
+                  setCharacter(prev => ({ ...prev, ...fields }));
+                }}
+              />
             </div>
           )}
 
