@@ -135,3 +135,53 @@ async def refresh_player_post(bot, guild_id: int, user_id: int) -> bool:
     except Exception:
         logger.exception("Rafraîchissement du post de %s impossible", user_id)
         return False
+
+
+# --- Fiche publique des PNJ ---------------------------------------------------------------------
+def npc_tags(npc: dict) -> list[str]:
+    """Tags du post public d'un PNJ ; la Puissance est cachée tant que le MJ ne la révèle pas."""
+    return compute_tags('pnj', npc.get('camp'), npc.get('blood_potency'), bool(npc.get('potency_hidden', 1)))
+
+
+async def publish_npc_public(guild, npc: dict) -> int:
+    """Publie ou met à jour le post public d'un PNJ : nom, image, tags et texte public seul.
+
+    Renvoie l'ID du post. Un post supprimé à la main est recréé.
+    """
+    text = (npc.get('public_text') or '').strip()
+    if not text:
+        raise ValueError("Texte public requis.")
+    # Import tardif : sheet_manager importe ce module au chargement.
+    from utils.sheet_manager import FORUM_CHANNEL_ID, create_new_thread, update_existing_thread
+
+    forum = guild.get_channel(FORUM_CHANNEL_ID)
+    if not isinstance(forum, discord.ForumChannel):
+        raise RuntimeError(f"Le salon {FORUM_CHANNEL_ID} n'est pas un salon Forum ou est introuvable.")
+    title = post_title(npc.get('clan'), npc['name'])
+    tags = await ensure_tags(forum, npc_tags(npc))
+    image_url = npc.get('image_url')
+
+    post_id = npc.get('public_post_id')
+    thread = None
+    if post_id:
+        try:
+            thread = await guild.fetch_channel(int(post_id))
+        except discord.NotFound:
+            logger.warning("Post public %s du PNJ %s introuvable, recréation.", post_id, npc.get('id'))
+    if thread:
+        await update_existing_thread(thread, title, tags, image_url, [text])
+        return thread.id
+    thread = await create_new_thread(forum, title, tags, image_url, [text])
+    return thread.id
+
+
+async def unpublish_npc_public(guild, npc: dict) -> None:
+    """Supprime le post public d'un PNJ ; un post déjà absent n'est pas une erreur."""
+    post_id = npc.get('public_post_id')
+    if not post_id:
+        return
+    try:
+        thread = await guild.fetch_channel(int(post_id))
+        await thread.delete()
+    except discord.NotFound:
+        logger.info("Post public %s du PNJ %s déjà supprimé.", post_id, npc.get('id'))

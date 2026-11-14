@@ -1,5 +1,6 @@
 """Authenticated game data bridge; progression fields are never client writable."""
 import json
+import logging
 import random
 import re
 from pathlib import Path
@@ -8,13 +9,15 @@ from aiohttp import web
 from data.blood_actions import get_action_by_id, get_action_points, is_action_available, is_once, normalize_clan
 from data.config import GHOUL_BLOOD_COST, ROLE_FONDATEUR, ROLE_MJ_VAMPIRE
 from utils import blood_bonds
-from utils.character_forum import normalize_camp, refresh_player_post
+from utils.character_forum import normalize_camp, publish_npc_public, refresh_player_post, unpublish_npc_public
 from utils.database import (
     apply_vitae_upkeep, get_max_vitae, get_npc, get_npcs, get_vampire_data, list_vampire_characters,
-    modify_vitae, set_character_camp, spend_vitae_for_power,
+    modify_vitae, set_character_camp, spend_vitae_for_power, update_npc,
 )
 from utils.sheets_client import sheets_request, SheetsUnavailable
 from utils.site_content import action_display
+
+logger = logging.getLogger(__name__)
 
 GHOULS = json.loads((Path(__file__).parents[2] / 'data/ghoul_disciplines.json').read_text(encoding='utf-8'))
 SCENE_LINK = r'https://(?:canary\.|ptb\.)?discord\.com/channels/{guild}/\d+(?:/\d+)?'
@@ -299,6 +302,53 @@ async def gm_character_camp_handler(request):
     return web.json_response({'success': True, 'camp': camp, 'refreshed': refreshed})
 
 
+async def _public_npc_context(request):
+    """Vérifie MJ et PNJ du serveur ; renvoie (npc, guild ou None, erreur ou None)."""
+    if not is_vampire_gm(request):
+        return None, None, _error('Réservé aux MJ.', 403)
+    guild_id = int(request['verified_guild_id'])
+    npc = await get_npc(request.match_info.get('npc_id'))
+    if not npc or int(npc['guild_id']) != guild_id:
+        return None, None, _error('PNJ introuvable', 404)
+    bot = request.app.get('bot')
+    return npc, (bot.get_guild(guild_id) if bot else None), None
+
+
+async def gm_npc_public_publish_handler(request):
+    """Publie (ou met à jour) la fiche publique d'un PNJ dans le forum commun."""
+    npc, guild, error = await _public_npc_context(request)
+    if error:
+        return error
+    if not guild:
+        return _error('Bot non disponible', 503)
+    if not (npc.get('public_text') or '').strip():
+        return _error('Texte public requis.', 400)
+    try:
+        post_id = await publish_npc_public(guild, npc)
+    except Exception:
+        logger.exception("Publication publique du PNJ %s impossible", npc['id'])
+        return _error('Échec publication Discord', 500)
+    await update_npc(npc['id'], public_post_id=post_id)
+    return web.json_response({'success': True, 'public_post_id': str(post_id)})
+
+
+async def gm_npc_public_delete_handler(request):
+    """Retire la fiche publique d'un PNJ du forum commun."""
+    npc, guild, error = await _public_npc_context(request)
+    if error:
+        return error
+    if npc.get('public_post_id'):
+        if not guild:
+            return _error('Bot non disponible', 503)
+        try:
+            await unpublish_npc_public(guild, npc)
+        except Exception:
+            logger.exception("Retrait du post public du PNJ %s impossible", npc['id'])
+            return _error('Échec suppression Discord', 500)
+    await update_npc(npc['id'], public_post_id=None)
+    return web.json_response({'success': True})
+
+
 def register_routes(app):
     app.router.add_get('/api/vampire/character', character_handler)
     app.router.add_post('/api/vampire/character', character_handler)
@@ -312,3 +362,5 @@ def register_routes(app):
     app.router.add_delete('/api/gm/bonds/{bond_id}', gm_bond_delete_handler)
     app.router.add_get('/api/gm/characters', gm_characters_list_handler)
     app.router.add_put('/api/gm/characters/{user_id}/camp', gm_character_camp_handler)
+    app.router.add_post('/api/gm/npcs/{npc_id}/public', gm_npc_public_publish_handler)
+    app.router.add_delete('/api/gm/npcs/{npc_id}/public', gm_npc_public_delete_handler)

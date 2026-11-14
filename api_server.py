@@ -29,6 +29,9 @@ from utils.database import (
     update_npc,
     delete_npc,
 )
+from utils.character_forum import (
+    PUBLIC_TEXT_MAX, normalize_camp, npc_tags, post_title, publish_npc_public, refresh_post, unpublish_npc_public,
+)
 from utils.sheet_manager import process_discord_sheet_update, upload_image_to_discord, publish_npc_to_discord, SHEET_LOG_CHANNEL_ID
 
 # Import des routes des modules
@@ -761,6 +764,13 @@ async def delete_npc_handler(request):
 
         # 2. Supprimer/Archiver le thread Discord si existant
         bot = request.app.get("bot")
+        if bot and npc.get("public_post_id"):
+            try:
+                public_guild = bot.get_guild(guild_id)
+                if public_guild:
+                    await unpublish_npc_public(public_guild, npc)
+            except Exception as e:
+                logger.error(f"Erreur suppression du post public du PNJ {npc_name}: {e}")
         if bot and forum_post_id:
             try:
                 guild = bot.get_guild(guild_id)
@@ -817,15 +827,35 @@ async def update_npc_handler(request):
 
     try:
         data = await request.json()
-        # Sécurité : on empêche le frontend d'écraser le forum_post_id (géré par le backend)
-        if "forum_post_id" in data:
-            del data["forum_post_id"]
-            
+        # Sécurité : on empêche le frontend d'écraser les IDs de posts (gérés par le backend)
+        for managed in ("forum_post_id", "public_post_id"):
+            if managed in data:
+                del data[managed]
+
         # D'abord récupérer l'ancienne version pour le diff (si on a un update réussi)
         old_npc = await get_npc(npc_id)
         if not old_npc or int(old_npc["guild_id"]) != guild_id:
             return web.json_response({"success": False, "error": "PNJ introuvable"}, status=404)
-            
+
+        # Validation de la fiche publique avant toute écriture
+        if "camp" in data:
+            try:
+                data["camp"] = normalize_camp(data["camp"])
+            except ValueError as e:
+                return web.json_response({"success": False, "error": str(e)}, status=400)
+        if "public_text" in data:
+            public_text = data["public_text"]
+            if public_text is not None and not isinstance(public_text, str):
+                return web.json_response({"success": False, "error": "Texte public invalide."}, status=400)
+            if public_text and len(public_text) > PUBLIC_TEXT_MAX:
+                return web.json_response(
+                    {"success": False, "error": "Texte public trop long (1 900 caractères au plus)."}, status=400
+                )
+        if "potency_hidden" in data:
+            if data["potency_hidden"] not in (True, False, 0, 1):
+                return web.json_response({"success": False, "error": "Visibilité de la Puissance invalide."}, status=400)
+            data["potency_hidden"] = int(data["potency_hidden"])
+
         result = await update_npc(npc_id, **data)
         
         if not result["success"]:
@@ -853,6 +883,24 @@ async def update_npc_handler(request):
                         if forum_post_id != updated_npc.get("forum_post_id"):
                              # Si l'ID du post a changé (ex: recréation), on met à jour la DB
                              await update_npc(npc_id, forum_post_id=forum_post_id, status="public")
+
+        # Met à jour le post public (titre, tags, texte) s'il existe ; un échec Discord n'annule rien.
+        if updated_npc and updated_npc.get("public_post_id"):
+            bot = request.app.get("bot")
+            public_guild = bot.get_guild(guild_id) if bot else None
+            if public_guild:
+                try:
+                    if (updated_npc.get("public_text") or "").strip():
+                        public_id = await publish_npc_public(public_guild, updated_npc)
+                        if public_id != updated_npc["public_post_id"]:
+                            await update_npc(npc_id, public_post_id=public_id)
+                    else:
+                        await refresh_post(
+                            public_guild, updated_npc["public_post_id"],
+                            post_title(updated_npc.get("clan"), updated_npc["name"]), npc_tags(updated_npc),
+                        )
+                except Exception:
+                    logger.exception("Mise à jour du post public du PNJ %s impossible", npc_id)
 
         return web.json_response(result)
     except Exception as e:
