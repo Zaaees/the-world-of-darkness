@@ -4,16 +4,17 @@ import SiteText from '../content/SiteText';
 import { apiFetch } from '../api';
 import { openContentEditor } from '../content/store';
 import React, { useState, useEffect, useCallback } from 'react';
-import { Users, UserPlus, Shield, Search, RefreshCw, Trash2, Edit, Save, Share2, ArrowLeft, Link } from 'lucide-react';
+import { Users, UserPlus, Shield, Search, RefreshCw, Trash2, Edit, Save, Share2, ArrowLeft, Link, Flag } from 'lucide-react';
 import { CLAN_DESCRIPTIONS as CLANS } from '../../data/clanDescriptions';
 
 // API CONSTANTS
 import { API_URL } from '../../config';
 import BloodBondsAdmin from './BloodBondsAdmin';
+import CampsAdmin from './CampsAdmin';
 
 export default function GmDashboard({ discordUser, guildId, onSelectNpc }) {
     useSiteContent();
-    const [activeTab, setActiveTab] = useState('list'); // 'list', 'create', 'bonds'
+    const [activeTab, setActiveTab] = useState('list'); // 'list', 'create', 'bonds', 'camps'
     const [npcs, setNpcs] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
@@ -167,6 +168,16 @@ export default function GmDashboard({ discordUser, guildId, onSelectNpc }) {
                         <div className="flex items-center gap-2">
                             <Link size={16} /><SiteText contentKey="vampire.bonds.admin.tab" /></div>
                     </button>
+                    <button
+                        onClick={() => setActiveTab('camps')}
+                        className={`pb-3 px-4 text-sm font-serif uppercase tracking-widest transition-colors ${activeTab === 'camps'
+                            ? 'text-red-500 border-b-2 border-red-500'
+                            : 'text-stone-500 hover:text-stone-300'
+                            }`}
+                    >
+                        <div className="flex items-center gap-2">
+                            <Flag size={16} /><SiteText contentKey="vampire.camps.admin.tab" /></div>
+                    </button>
                 </div>
 
                 {error && (
@@ -280,6 +291,7 @@ export default function GmDashboard({ discordUser, guildId, onSelectNpc }) {
                 )}
 
                 {activeTab === 'bonds' && <BloodBondsAdmin discordUser={discordUser} guildId={guildId} />}
+                {activeTab === 'camps' && <CampsAdmin discordUser={discordUser} guildId={guildId} />}
 
                 {/* CONTENU CRÉATION */}
                 {activeTab === 'create' && (

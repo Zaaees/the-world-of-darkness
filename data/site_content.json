@@ -11928,6 +11928,89 @@
     "catalog": false,
     "variables": []
   },
+  "vampire.camps.admin.tab": {
+    "scope": "vampire",
+    "source": "core/components/CampsAdmin.jsx",
+    "default": "Personnages",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.camps.admin.empty": {
+    "scope": "vampire",
+    "source": "core/components/CampsAdmin.jsx",
+    "default": "Aucun vampire joueur sur ce serveur.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.camps.admin.camp": {
+    "scope": "vampire",
+    "source": "core/components/CampsAdmin.jsx",
+    "default": "Camp",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.camps.admin.potency": {
+    "scope": "vampire",
+    "source": "core/components/CampsAdmin.jsx",
+    "default": "Puissance {v0}",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": [
+      "v0"
+    ]
+  },
+  "vampire.camps.none": {
+    "scope": "vampire",
+    "source": "core/components/CampsAdmin.jsx",
+    "default": "Aucun",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.camps.camarilla": {
+    "scope": "vampire",
+    "source": "core/components/CampsAdmin.jsx",
+    "default": "Camarilla",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.camps.anarch": {
+    "scope": "vampire",
+    "source": "core/components/CampsAdmin.jsx",
+    "default": "Anarch",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.camps.neutre": {
+    "scope": "vampire",
+    "source": "core/components/CampsAdmin.jsx",
+    "default": "Neutre",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.camps.admin.error": {
+    "scope": "vampire",
+    "source": "core/components/CampsAdmin.jsx",
+    "default": "Le camp n'a pas pu être enregistré.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
   "vampire.text.01472": {
     "scope": "vampire",
     "source": "modules/vampire/components/SceneSubmission.jsx",
