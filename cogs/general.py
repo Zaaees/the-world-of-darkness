@@ -239,6 +239,13 @@ class GeneralCog(commands.Cog, name="Général"):
         # Mettre à jour dans SQLite
         await set_blood_potency(member.id, ctx.guild.id, level)
 
+        # Le rang change : on met à jour le titre et les tags du post du forum.
+        try:
+            from utils.character_forum import refresh_player_post
+            await refresh_player_post(self.bot, ctx.guild.id, member.id)
+        except Exception:
+            logger.exception("Mise à jour du post du forum impossible après changement de rang")
+
         # Mettre à jour dans Google Sheets pour synchroniser
         # S'assurer que race est préservé (peut être perdu lors de la lecture GS)
         if "race" not in character:

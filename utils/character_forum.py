@@ -1,6 +1,15 @@
-"""Forum des personnages : tags, titre et camp des fiches (fonctions pures)."""
+"""Forum des personnages : tags, titre et camp des fiches."""
+
+import logging
+
+import discord
 
 from data.clan_emojis import CLAN_EMOJIS
+from utils import database
+
+logger = logging.getLogger(__name__)
+
+MAX_FORUM_TAGS = 20
 
 CAMPS: dict[str, str] = {'camarilla': 'Camarilla', 'anarch': 'Anarch', 'neutre': 'Neutre'}
 
@@ -62,3 +71,67 @@ def post_title(clan: str | None, name: str) -> str:
     emoji = CLAN_EMOJIS.get(str(clan).strip().lower()) if clan else None
     title = f'{emoji} {name}' if emoji else name
     return title[:TITLE_MAX]
+
+
+class ForumTagsFull(RuntimeError):
+    """Le forum n'a plus de place pour les tags manquants (20 maximum)."""
+
+
+async def ensure_tags(forum, names: list[str]) -> list:
+    """Renvoie les tags du forum correspondant à `names`, dans l'ordre.
+
+    Les tags de `ALL_TAGS` qui manquent sont créés en une seule modification ;
+    si le total dépasserait 20, lève `ForumTagsFull` sans rien modifier.
+    """
+    existing = {t.name.lower(): t for t in forum.available_tags}
+    # On crée d'un coup tous les tags de ALL_TAGS absents, pas seulement ceux demandés.
+    missing = [n for n in ALL_TAGS if n.lower() not in existing]
+    if any(n.lower() not in existing for n in names):
+        if len(forum.available_tags) + len(missing) > MAX_FORUM_TAGS:
+            raise ForumTagsFull(
+                f"Le forum a {len(forum.available_tags)} tags, il en manque {len(missing)} "
+                f"({MAX_FORUM_TAGS} maximum)."
+            )
+        updated = await forum.edit(
+            available_tags=[*forum.available_tags, *(discord.ForumTag(name=n) for n in missing)]
+        )
+        tags_source = updated.available_tags if updated is not None else forum.available_tags
+        existing = {t.name.lower(): t for t in tags_source}
+    return [existing[n.lower()] for n in names if n.lower() in existing]
+
+
+async def refresh_post(guild, post_id, title: str, tag_names: list[str]) -> bool:
+    """Renomme un post du forum et remplace ses tags. False si impossible."""
+    if not post_id:
+        return False
+    try:
+        thread = await guild.fetch_channel(int(post_id))
+    except discord.NotFound:
+        logger.warning("Post %s introuvable, rien à rafraîchir.", post_id)
+        return False
+    try:
+        tags = await ensure_tags(thread.parent, tag_names)
+    except ForumTagsFull as e:
+        logger.error("Tags du forum pleins, post %s non rafraîchi : %s", post_id, e)
+        return False
+    await thread.edit(name=title, applied_tags=tags)
+    return True
+
+
+async def refresh_player_post(bot, guild_id: int, user_id: int) -> bool:
+    """Met à jour titre et tags du post d'un PJ ; ne lève jamais."""
+    try:
+        sheet = await database.get_character_sheet(user_id, guild_id)
+        if not sheet or not sheet.get('forum_post_id'):
+            return False
+        guild = bot.get_guild(guild_id)
+        if not guild:
+            return False
+        player = await database.get_player(user_id, guild_id) or {}
+        potency = await database.get_blood_potency(user_id, guild_id)
+        title = post_title(player.get('clan'), sheet.get('name') or '')
+        tags = compute_tags('pj', sheet.get('camp'), potency)
+        return await refresh_post(guild, sheet['forum_post_id'], title, tags)
+    except Exception:
+        logger.exception("Rafraîchissement du post de %s impossible", user_id)
+        return False

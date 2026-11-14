@@ -184,6 +184,12 @@ class PersistentActionValidationView(ui.View):
                 value=f"Le vampire a atteint la **Puissance du Sang {result['new_bp']}** !",
                 inline=False,
             )
+            # Le rang change : on met à jour le titre et les tags du post du forum.
+            try:
+                from utils.character_forum import refresh_player_post
+                await refresh_player_post(interaction.client, interaction.guild_id, action_result["user_id"])
+            except Exception:
+                logger.exception("Mise à jour du post du forum impossible après mutation")
         elif result.get("blocked_by_key"):
             embed.add_field(
                 name="🔑 Seuil atteint, clé manquante",
