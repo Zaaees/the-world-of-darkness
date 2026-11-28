@@ -152,7 +152,14 @@ const SCENES = {
         data: d => { Object.assign(d.character, { saturationPoints: 41, history: vitaeHistory, pendingActions: ['vitae_masquerade'] }); },
         steps: [tab('Vitae'), { click: { sel: '.cat--irreversible .cat__head' } }, { click: { sel: '.cat--general .cat__head' } }, { click: { sel: '.memory__head' } }] },
     disciplines: { label: 'Onglet Disciplines (Tremere, Puissance 3, Vitae 7 / 12)', data: asTremere, steps: [tab('Disciplines')] },
+    'disciplines-pouvoir': { label: 'Disciplines, fenêtre de « Toucher de l’Esprit » (Vitae 7 → 4 · Soif 2 → 3)', data: asTremere,
+        steps: [tab('Disciplines'), { click: { sel: 'button.power', text: 'Toucher de l' } }] },
+    'disciplines-frenesie': { label: 'Disciplines, la dépense mène à la frénésie (Vitae 3 → 0)', data: d => { asTremere(d); d.vitae = vitaeFor(3, 3); },
+        steps: [tab('Disciplines'), { click: { sel: 'button.power', text: 'Toucher de l' } }] },
+    'disciplines-vide': { label: 'Disciplines, Vitae 0 / 12 : « Utiliser » indisponible', data: d => { asTremere(d); d.vitae = vitaeFor(3, 0); },
+        steps: [tab('Disciplines'), { click: { sel: 'button.power', text: 'Toucher de l' } }] },
     grimoire: { label: 'Onglet Grimoire (Tremere, rituels connus)', data: asTremere, steps: [tab('Grimoire')] },
+    rituel: { label: 'Grimoire, lecteur ouvert sur le premier rituel', data: asTremere, steps: [tab('Grimoire'), { click: { sel: 'button.rcard' } }] },
     liens: { label: 'Onglet Goules & Liens (Ventrue, Puissance 4, Vitae 10 / 18)',
         data: d => {
             d.profile.clan = 'ventrue';

@@ -1,195 +1,178 @@
 import CatalogText from '../../../core/content/CatalogText';
 // site-content: migrated
-import { siteText, useSiteContent } from '../../../core/content/store';
+import { siteText, displayText, useSiteContent } from '../../../core/content/store';
 import SiteText from '../../../core/content/SiteText';
-import React, { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { X, Clock, Droplet } from 'lucide-react';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { AlertTriangle, ArrowRight, Check, X } from 'lucide-react';
+import { thirstFromVitae } from '../lib/thirst';
+import { DURATION_LABELS, DURATION_NOTES } from '../lib/durations';
+import DurationIcon from './DurationIcon';
+import Sigil from './Sigil';
 
-const DURATION_LABELS = {
-    instant: "Instantanée",
-    scene: "Scène",
-    prolonged: "Prolongée",
-    permanent: "Permanente"
-};
+const PIPS = [0, 1, 2, 3, 4];
 
-const DURATION_NOTES = {
-    instant: "vampire.text.02971",
-    scene: "vampire.text.02972",
-    prolonged: "vampire.text.02973",
-    permanent: "vampire.text.02974"
-};
-
-const DisciplineDetailModal = ({ power, icon, onClose, vitae = null, maxVitae = null, onUse = null }) => {
+// Fenêtre d'un pouvoir (disciplines v7, scène 2 et planche d'états).
+// discipline : { id, name } (sigle et ligne « Auspex · Niveau 3 »). vitae / maxVitae / onUse : joueur seulement
+// (null en PNJ et en mode Caïn, SheetPage) ; sans eux, ni Vitae, ni aperçu, ni « Utiliser ».
+const DisciplineDetailModal = ({ power, discipline = null, onClose, vitae = null, maxVitae = null, onUse = null }) => {
     useSiteContent();
     const modalRef = useRef(null);
+    const titleId = useId();
+    const reasonId = useId();
     const [busy, setBusy] = useState(false);
     const [feedback, setFeedback] = useState(null);
     useEffect(() => { setFeedback(null); setBusy(false); }, [power]);
     const cost = power?.bloodCost || 0;
-    const canPay = vitae === null || vitae >= cost;
+    const knowsVitae = vitae !== null;
+    const canPay = !knowsVitae || vitae >= cost;
+    const canUse = Boolean(onUse) && cost > 0;
+    const after = knowsVitae ? Math.max(vitae - cost, 0) : null;
+    const thirstNow = knowsVitae ? thirstFromVitae(vitae, maxVitae) : null;
+    const thirstAfter = knowsVitae ? thirstFromVitae(after, maxVitae) : null;
+    // Aperçu de la dépense (« Vitae 7 → 4 · Soif 2 → 3 ») : seulement si la Vitae suffit et avant tout retour.
+    const showPreview = canUse && knowsVitae && canPay && !feedback;
+    const leadsToFrenzy = showPreview && thirstAfter === 5;
+    const shortfall = canUse && knowsVitae && !canPay;
+    const shortfallText = siteText("vampire.text.02982", { v0: vitae, v1: maxVitae });
+
     const useNow = async () => {
-        if (!onUse || busy) return;
+        if (!canUse || busy || !canPay) return;
         setBusy(true);
         try {
             const result = await onUse(power);
-            setFeedback({ ok: true, text: cost ? siteText("vampire.text.02986", { v0: power.name, v1: result?.cost ?? cost }) : siteText("vampire.text.02984") });
+            setFeedback({ ok: true, text: cost ? siteText("vampire.text.02986", { v0: displayText("vampire", power.name), v1: result?.cost ?? cost }) : siteText("vampire.text.02984") });
         } catch (err) {
-            setFeedback({ ok: false, text: err.message || siteText("vampire.text.02982", { v0: vitae, v1: maxVitae }) });
+            setFeedback({ ok: false, text: err.message || shortfallText });
         } finally {
             setBusy(false);
         }
     };
 
-    // Close on Escape key
+    // Échap ferme ; Tab reste dans la fenêtre.
     useEffect(() => {
         const handleKeyDown = (e) => {
             if (e.key === 'Escape') onClose();
-
-            // Focus Trap (Basic)
             if (e.key === 'Tab' && modalRef.current) {
-                const focusableElements = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
-                const modal = modalRef.current;
-                const focusableContent = modal.querySelectorAll(focusableElements);
-
-                if (focusableContent.length === 0) return;
-
-                const firstElement = focusableContent[0];
-                const lastElement = focusableContent[focusableContent.length - 1];
-
-                if (e.shiftKey) { // Shift + Tab
-                    if (document.activeElement === firstElement) {
-                        lastElement.focus();
-                        e.preventDefault();
-                    }
-                } else { // Tab
-                    if (document.activeElement === lastElement) {
-                        firstElement.focus();
-                        e.preventDefault();
-                    }
-                }
+                const focusable = modalRef.current.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+                if (focusable.length === 0) return;
+                const first = focusable[0];
+                const last = focusable[focusable.length - 1];
+                if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
+                else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
             }
         };
-
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [onClose]);
 
-    // Initial focus
+    // Focus initial sur la fenêtre.
     useEffect(() => {
-        if (power && modalRef.current) {
-            // Wait for animation frame or small timeout to ensure render
-            setTimeout(() => {
-                if (modalRef.current) modalRef.current.focus();
-            }, 50);
-        }
+        if (!power) return undefined;
+        const timer = setTimeout(() => { modalRef.current?.focus(); }, 50);
+        return () => clearTimeout(timer);
     }, [power]);
 
+    if (!power) return null;
+    const durationLabel = DURATION_LABELS[power.duration] || power.duration;
+
     return (
-        <AnimatePresence>
-            {power && (
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    onClick={onClose}
-                    className="fixed inset-0 bg-stone-950/80 backdrop-blur-sm z-[100] flex items-center justify-center p-4"
-                    data-testid="discipline-detail-backdrop"
-                >
-                    {/* Modal Content */}
-                    <motion.div
-                        initial={{ scale: 0.95, opacity: 0, y: 20 }}
-                        animate={{ scale: 1, opacity: 1, y: 0 }}
-                        exit={{ scale: 0.95, opacity: 0, y: 20 }}
-                        onClick={(e) => e.stopPropagation()}
-                        ref={modalRef}
-                        className="bg-stone-900 border border-stone-800 rounded-xl shadow-2xl max-w-2xl w-full flex flex-col max-h-[85vh] overflow-hidden relative focus:outline-none"
-                        data-testid="discipline-detail-modal"
-                        tabIndex={-1}
-                        role="dialog"
-                        aria-modal="true"
-                    >
-                        {/* Header Image / Pattern Background */}
-                        <div className="h-40 bg-gradient-to-br from-red-950/90 via-stone-900 to-stone-950 border-b border-stone-800 relative shrink-0 overflow-hidden">
-                            <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/dark-matter.png')] opacity-30 mix-blend-overlay"></div>
+        <div className="overlay" onClick={onClose} data-testid="discipline-detail-backdrop">
+            <div
+                onClick={(e) => e.stopPropagation()}
+                ref={modalRef}
+                className="dialog dialog--power"
+                data-testid="discipline-detail-modal"
+                tabIndex={-1}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={titleId}
+            >
+                <header className="dialog__head">
+                    <Sigil discipline={discipline?.id} size="xl" />
+                    <div>
+                        <p className="caps">
+                            {discipline?.name && <><CatalogText scope={"vampire"} value={discipline.name} />{' · '}</>}
+                            <SiteText contentKey="vampire.text.01249" /><CatalogText scope={"vampire"} value={power.level} />
+                        </p>
+                        <h2 className="dialog__title" id={titleId}><CatalogText scope={"vampire"} value={power.name} /></h2>
+                    </div>
+                    <button type="button" className="dialog__x" onClick={onClose} aria-label={siteText("vampire.text.01248")}>
+                        <X className="ic" aria-hidden="true" />
+                    </button>
+                </header>
 
-                            <div className="absolute -right-10 -top-10 flex items-center justify-center opacity-10 pointer-events-none">
-                                <span className="text-[12rem] filter blur-sm">{icon || "✦"}</span>
-                            </div>
-
-                            <button
-                                onClick={onClose}
-                                aria-label={siteText("vampire.text.01248")}
-                                className="absolute top-4 right-4 p-2 bg-stone-950/50 hover:bg-stone-800 text-stone-400 hover:text-white rounded-full transition-colors z-10 border border-stone-800/50 backdrop-blur-sm"
-                            >
-                                <X size={20} />
-                            </button>
-
-                            <div className="absolute bottom-6 left-8 z-10">
-                                <div className="flex items-center gap-3 mb-2">
-                                    <span className="text-5xl drop-shadow-lg">{icon}</span>
-                                </div>
-                                <h2 className="text-3xl font-serif text-white font-bold tracking-wide drop-shadow-md">
-                                    <CatalogText scope={"vampire"} value={power.name} />
-                                </h2>
-                                <div className="flex items-center gap-2 mt-2">
-                                    <span className="px-2.5 py-0.5 rounded-full bg-stone-900/60 border border-stone-700/50 text-stone-300 text-xs font-semibold backdrop-blur-md shadow-sm"><SiteText contentKey="vampire.text.01249" /><CatalogText scope={"vampire"} value={power.level} />
-                                    </span>
-                                </div>
-                            </div>
+                <dl className="meta">
+                    <div><dt><SiteText contentKey="vampire.text.01250" /></dt><dd>{cost > 0 ? `${cost} Vitae` : siteText("vampire.text.01251")}</dd></div>
+                    <div><dt><SiteText contentKey="vampire.text.01252" /></dt><dd><CatalogText scope={"vampire"} value={durationLabel} /></dd></div>
+                    {knowsVitae && (
+                        <div className={`meta__res${canPay ? '' : ' meta__res--low'}`}>
+                            <dt className="sr-only"><SiteText contentKey="vampire.text.01593" /></dt>
+                            <dd>{siteText("vampire.text.02983", { v0: vitae, v1: maxVitae })}</dd>
                         </div>
+                    )}
+                </dl>
 
-                        {/* Metadata Bar */}
-                        <div className="bg-stone-950/50 border-b border-stone-800 px-8 py-4 flex items-center gap-4 shrink-0 overflow-x-auto">
-                            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-red-950/20 border border-red-900/20 text-red-200 text-xs font-medium tracking-wide whitespace-nowrap">
-                                <Droplet size={12} className="text-red-500 fill-red-500/20" />
-                                <span><SiteText contentKey="vampire.text.01250" />{power.bloodCost > 0 ? `${power.bloodCost} Vitae` : siteText("vampire.text.01251")}</span>
-                            </div>
-                            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-stone-900 border border-stone-800 text-stone-300 text-xs font-medium tracking-wide whitespace-nowrap">
-                                <Clock size={12} className="text-stone-500" />
-                                <span><SiteText contentKey="vampire.text.01252" /><CatalogText scope={"vampire"} value={DURATION_LABELS[power.duration] || power.duration} /></span>
-                            </div>
-                            {vitae !== null && (
-                                <div className={`flex items-center gap-2 px-3 py-1 rounded-full border text-xs font-medium tracking-wide whitespace-nowrap ${canPay ? 'bg-stone-900 border-stone-800 text-stone-300' : 'bg-red-950/40 border-red-900/50 text-red-300'}`}>
-                                    <span>{siteText("vampire.text.02983", { v0: vitae, v1: maxVitae })}</span>
-                                </div>
-                            )}
-                        </div>
+                <p className="dialog__desc"><CatalogText scope={"vampire"} value={power.description} /></p>
 
-                        {/* Body / Description */}
-                        <div className="p-6 overflow-y-auto custom-scrollbar flex-1">
-                            <div className="prose prose-invert prose-stone max-w-none">
-                                <p className="font-serif text-lg leading-relaxed text-stone-300 whitespace-pre-wrap">
-                                    <CatalogText scope={"vampire"} value={power.description} />
-                                </p>
-                            </div>
-                        </div>
+                {DURATION_NOTES[power.duration] && (
+                    <p className="durnote"><DurationIcon duration={power.duration} /><SiteText contentKey={DURATION_NOTES[power.duration]} /></p>
+                )}
 
-                        {DURATION_NOTES[power.duration] && (
-                            <p className="px-6 pb-4 text-sm italic text-stone-500"><SiteText contentKey={DURATION_NOTES[power.duration]} /></p>
-                        )}
-                        {feedback && (
-                            <p className={`px-6 pb-3 text-sm ${feedback.ok ? 'text-green-400' : 'text-red-400'}`} role="status">{feedback.text}</p>
-                        )}
-                        {/* Footer */}
-                        <div className="p-4 border-t border-stone-800 bg-stone-950/30 shrink-0 flex flex-wrap justify-end gap-3">
-                            {onUse && cost > 0 && (
-                                <button
-                                    onClick={useNow}
-                                    disabled={busy || !canPay}
-                                    title={!canPay ? siteText("vampire.text.02982", { v0: vitae, v1: maxVitae }) : undefined}
-                                    className={`px-4 py-2 rounded transition-colors text-sm border ${canPay ? 'bg-red-900/50 hover:bg-red-900/70 border-red-800 text-red-100' : 'bg-stone-900 border-stone-800 text-stone-600 cursor-not-allowed'}`}
-                                >{siteText("vampire.text.02981", { v0: cost })}</button>
-                            )}
-                            <button
-                                onClick={onClose}
-                                className="px-4 py-2 bg-stone-800 hover:bg-stone-700 text-stone-200 rounded transition-colors text-sm"
-                            ><SiteText contentKey="vampire.text.01248" /></button>
-                        </div>
-                    </motion.div>
-                </motion.div>
-            )}
-        </AnimatePresence>
+                {showPreview && (
+                    <div className="conseq">
+                        <p className="conseq__line">
+                            <span className="conseq__k"><SiteText contentKey="vampire.text.03104" /></span>{' '}
+                            <span className="sr-only">{siteText("vampire.text.03040", { v1: vitae, v2: after, v3: thirstNow, v4: thirstAfter })}</span>
+                            <span className="nowrap" aria-hidden="true">
+                                {siteText("vampire.text.01593")} <b>{vitae}</b> <ArrowRight className="ic" /> <b>{after}</b> / {maxVitae}
+                            </span>
+                            <span className="nowrap" aria-hidden="true">
+                                <span className="sep">·</span> {siteText("vampire.text.03037")} <b>{thirstNow}</b> <ArrowRight className="ic" /> <b>{thirstAfter}</b>
+                            </span>
+                        </p>
+                        <span className="thirst-pips conseq__pips" aria-hidden="true">
+                            {PIPS.map(i => <i key={i} className={i < thirstNow ? 'on' : i < thirstAfter ? 'next' : undefined} />)}
+                        </span>
+                        <p className="conseq__help"><SiteText contentKey="vampire.text.03102" /></p>
+                    </div>
+                )}
+                {leadsToFrenzy && (
+                    <div className="notice notice--frenzy" role="alert">
+                        <AlertTriangle className="ic" aria-hidden="true" />
+                        <p><SiteText contentKey="vampire.text.03103" /></p>
+                    </div>
+                )}
+
+                {shortfall && (
+                    <p className="fb fb--err" id={reasonId} role="status">
+                        <span className="err-ic" aria-hidden="true">!</span><span className="err-tag"><SiteText contentKey="vampire.text.01283" /></span>
+                        <span className="fb__t">{shortfallText}</span>
+                    </p>
+                )}
+                {feedback && (feedback.ok ? (
+                    <p className="fb fb--ok" role="status"><Check className="ic" aria-hidden="true" /><span className="fb__t">{feedback.text}</span></p>
+                ) : (
+                    <p className="fb fb--err" role="status">
+                        <span className="err-ic" aria-hidden="true">!</span><span className="err-tag"><SiteText contentKey="vampire.text.01283" /></span>
+                        <span className="fb__t">{feedback.text}</span>
+                    </p>
+                ))}
+
+                <div className="dialog__actions">
+                    <button type="button" className="btn btn--outline" onClick={onClose}><SiteText contentKey="vampire.text.01248" /></button>
+                    {canUse && (
+                        <button
+                            type="button"
+                            className="btn btn--primary"
+                            onClick={useNow}
+                            aria-disabled={canPay ? undefined : 'true'}
+                            aria-describedby={canPay ? undefined : reasonId}
+                            aria-busy={busy ? 'true' : undefined}
+                        >{siteText("vampire.text.02981", { v0: cost })}</button>
+                    )}
+                </div>
+            </div>
+        </div>
     );
 };
 

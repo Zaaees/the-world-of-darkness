@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, act } from '@testing-library/react';
+import { useGrimoireStore } from '../stores/useGrimoireStore';
 import RitualCard from './RitualCard';
 
 describe('RitualCard', () => {
@@ -27,37 +28,26 @@ describe('RitualCard', () => {
         expect(screen.getByText('Promenade du Sang')).toBeDefined();
     });
 
-    describe('Animation Styles', () => {
-        it('has hover scale and shadow transition classes', () => {
-            const { container } = render(<RitualCard ritual={mockRitual} />);
-            const cardInner = container.querySelector('.group');
-
-            expect(cardInner.className).toContain('hover:scale-[1.02]');
-            expect(cardInner.className).toContain('hover:shadow-lg');
-            expect(cardInner.className).toContain('hover:border-red-700/50');
+    describe('Socle (disciplines v7)', () => {
+        it('is a real button labelled « Lire … »', () => {
+            render(<RitualCard ritual={mockRitual} />);
+            const card = screen.getByRole('button', { name: 'Lire Promenade du Sang' });
+            expect(card.className).toContain('rcard');
+            expect(card.getAttribute('type')).toBe('button');
         });
 
-        it('has active/pressed scale feedback class', () => {
-            const { container } = render(<RitualCard ritual={mockRitual} />);
-            const cardInner = container.querySelector('.group');
-
-            expect(cardInner.className).toContain('active:scale-[0.98]');
+        it('shows the discipline sigil instead of a generic icon', () => {
+            const { container } = render(<RitualCard ritual={{ ...mockRitual, discipline: 'thaumaturgy' }} />);
+            expect(container.querySelector('.sigil[data-sigil="thaumaturgy"]')).toBeTruthy();
         });
 
-        it('has CSS transition for smooth animations', () => {
-            const { container } = render(<RitualCard ritual={mockRitual} />);
-            const cardInner = container.querySelector('.group');
-
-            expect(cardInner.className).toContain('transition-all');
-            expect(cardInner.className).toContain('duration-200');
-        });
-
-        it('respects reduced motion preference with motion-reduce classes', () => {
-            const { container } = render(<RitualCard ritual={mockRitual} />);
-            const cardInner = container.querySelector('.group');
-
-            expect(cardInner.className).toContain('motion-reduce:hover:scale-100');
-            expect(cardInner.className).toContain('motion-reduce:active:scale-100');
+        it('marks the ritual open in the reader', () => {
+            act(() => { useGrimoireStore.getState().setSelectedRitual(mockRitual); });
+            render(<RitualCard ritual={mockRitual} />);
+            const card = screen.getByRole('button', { name: 'Lire Promenade du Sang' });
+            expect(card.className).toContain('is-active');
+            expect(card.getAttribute('aria-current')).toBe('true');
+            act(() => { useGrimoireStore.getState().setSelectedRitual(null); });
         });
     });
 });

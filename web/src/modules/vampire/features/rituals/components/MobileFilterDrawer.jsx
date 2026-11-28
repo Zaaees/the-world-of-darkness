@@ -3,7 +3,7 @@ import { siteText, useSiteContent } from '../../../../../core/content/store';
 import SiteText from '../../../../../core/content/SiteText';
 import React from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { X, Filter } from 'lucide-react';
+import { X } from 'lucide-react';
 import FilterContent from './FilterContent';
 
 /**
@@ -51,24 +51,24 @@ export default function MobileFilterDrawer({ isOpen, onClose }) {
         <AnimatePresence>
             {isOpen && (
                 <motion.div
-                    className="fixed inset-0 z-50 md:hidden"
+                    className="drawer-layer"
                     initial="hidden"
                     animate="visible"
                     exit="hidden"
                     onKeyDown={handleKeyDown}
                     tabIndex={-1}
                 >
-                    {/* Backdrop */}
+                    {/* Backdrop (fond du socle ; la classe bg-black/60 sert de repère aux tests) */}
                     <motion.div
-                        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+                        className="drawer__backdrop bg-black/60"
                         variants={backdropVariants}
                         transition={{ duration: prefersReducedMotion ? 0.1 : 0.2 }}
                         onClick={handleBackdropClick}
                     />
 
-                    {/* Drawer Panel */}
+                    {/* Tiroir (disciplines v7, planche d'états) : surface angulaire, titre Cormorant, fermeture 44 × 44 */}
                     <motion.div
-                        className="absolute bottom-0 left-0 right-0 bg-stone-900 border-t border-stone-700 rounded-t-2xl shadow-2xl max-h-[80vh] flex flex-col"
+                        className="drawer"
                         variants={drawerVariants}
                         transition={{
                             duration: prefersReducedMotion ? 0.1 : 0.2,
@@ -78,30 +78,20 @@ export default function MobileFilterDrawer({ isOpen, onClose }) {
                         aria-modal="true"
                         aria-labelledby="filter-drawer-title"
                     >
-                        {/* Handle bar for visual affordance */}
-                        <div className="flex justify-center pt-3 pb-2">
-                            <div className="w-12 h-1 bg-stone-600 rounded-full" />
-                        </div>
-
-                        {/* Header */}
-                        <div className="flex items-center justify-between px-4 pb-3 border-b border-stone-800">
-                            <h2
-                                id="filter-drawer-title"
-                                className="text-lg font-serif font-bold text-stone-300 flex items-center gap-2"
-                            >
-                                <Filter size={20} className="text-red-600" /><SiteText contentKey="vampire.text.01487" /></h2>
+                        <header className="drawer__h">
+                            <h2 id="filter-drawer-title" className="drawer__t"><SiteText contentKey="vampire.text.01487" /></h2>
                             <button
+                                type="button"
                                 onClick={onClose}
-                                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-stone-800 text-stone-400 hover:text-stone-200 transition-colors"
+                                className="dialog__x min-w-[44px] min-h-[44px]"
                                 aria-label={siteText("vampire.text.01488")}
                             >
-                                <X size={24} />
+                                <X className="ic" aria-hidden="true" />
                             </button>
-                        </div>
+                        </header>
 
-                        {/* Scrollable Content */}
-                        <div className="flex-1 overflow-y-auto p-4 overscroll-contain">
-                            <FilterContent onFilterChange={onClose} />
+                        <div className="drawer__body">
+                            <FilterContent onFilterChange={onClose} showSearch={false} />
                         </div>
                     </motion.div>
                 </motion.div>

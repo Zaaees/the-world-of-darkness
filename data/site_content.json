@@ -9895,13 +9895,11 @@
   "vampire.text.01256": {
     "scope": "vampire",
     "source": "modules/vampire/components/DisciplinesTab.jsx",
-    "default": "Consulter {v0}",
+    "default": "Consulter {v0}, niveau {v1}, {v2}, durée {v3}",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
-    "variables": [
-      "v0"
-    ]
+    "variables": ["v0", "v1", "v2", "v3"]
   },
   "vampire.text.01257": {
     "scope": "vampire",
@@ -9951,7 +9949,7 @@
   "vampire.text.01262": {
     "scope": "vampire",
     "source": "modules/vampire/components/DisciplinesTab.jsx",
-    "default": " Coût en Sang",
+    "default": "Coût en Sang",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -9960,7 +9958,7 @@
   "vampire.text.01263": {
     "scope": "vampire",
     "source": "modules/vampire/components/DisciplinesTab.jsx",
-    "default": " 0 : Passif",
+    "default": "0 : passif",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -9969,7 +9967,7 @@
   "vampire.text.01264": {
     "scope": "vampire",
     "source": "modules/vampire/components/DisciplinesTab.jsx",
-    "default": " 1 : Mineur (niveaux 1 à 3)",
+    "default": "1 : mineur",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -9978,7 +9976,7 @@
   "vampire.text.01265": {
     "scope": "vampire",
     "source": "modules/vampire/components/DisciplinesTab.jsx",
-    "default": " 3 : Moyen (niveaux 3 et 4)",
+    "default": "3 : moyen",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -9987,7 +9985,7 @@
   "vampire.text.01266": {
     "scope": "vampire",
     "source": "modules/vampire/components/DisciplinesTab.jsx",
-    "default": " 9 : Majeur (niveau 5, l’apogée)",
+    "default": "9 : majeur",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -9996,7 +9994,7 @@
   "vampire.text.01267": {
     "scope": "vampire",
     "source": "modules/vampire/components/DisciplinesTab.jsx",
-    "default": " Durées",
+    "default": "Durées",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -10077,7 +10075,7 @@
   "vampire.text.01276": {
     "scope": "vampire",
     "source": "modules/vampire/components/DisciplinesTab.jsx",
-    "default": "Augmentez votre Puissance du Sang pour débloquer de nouvelles disciplines",
+    "default": "D’autres niveaux se débloquent avec la Puissance du Sang",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -25598,7 +25596,7 @@
   "vampire.text.02982": {
     "scope": "vampire",
     "source": "modules/vampire/components/DisciplineDetailModal.jsx",
-    "default": "Réserve insuffisante ({v0} / {v1}) : chassez avant d’activer ce pouvoir.",
+    "default": "Vitae insuffisante ({v0} / {v1}) : chassez avant d’activer ce pouvoir.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -25610,7 +25608,7 @@
   "vampire.text.02983": {
     "scope": "vampire",
     "source": "modules/vampire/components/DisciplineDetailModal.jsx",
-    "default": "Réserve : {v0} / {v1}",
+    "default": "Vitae : {v0} / {v1}",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -25631,7 +25629,7 @@
   "vampire.text.02985": {
     "scope": "vampire",
     "source": "modules/vampire/components/DisciplinesTab.jsx",
-    "default": "Réserve de Vitae : {v0} / {v1}",
+    "default": "Vitae : {v0} / {v1}",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -26679,5 +26677,158 @@
     "public": false,
     "catalog": false,
     "variables": ["v2"]
+  },
+  "vampire.text.03091": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/DisciplinesTab.jsx",
+    "default": "Passif",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03092": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/DisciplinesTab.jsx",
+    "default": "Aller à",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03093": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/DisciplinesTab.jsx",
+    "default": "Aller à une discipline",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03094": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/DisciplinesTab.jsx",
+    "default": "La Soif monte quand votre Vitae baisse.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03095": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/DisciplinesTab.jsx",
+    "default": "Niveaux 1 à {v0} acquis",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v0"]
+  },
+  "vampire.text.03096": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/DisciplinesTab.jsx",
+    "default": "Niveau 1 acquis",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03097": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/DisciplinesTab.jsx",
+    "default": "Utilisable",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03098": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/DisciplinesTab.jsx",
+    "default": "Vitae insuffisante",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03099": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/DisciplinesTab.jsx",
+    "default": "Pouvoirs de {v0}",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v0"]
+  },
+  "vampire.text.03100": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/DisciplinesTab.jsx",
+    "default": "passif",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03101": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/DisciplinesTab.jsx",
+    "default": "coût {v0} Vitae",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v0"]
+  },
+  "vampire.text.03102": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/DisciplineDetailModal.jsx",
+    "default": "Votre panneau Discord suivra la dépense.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03103": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/DisciplineDetailModal.jsx",
+    "default": "Ce pouvoir viderait votre Vitae : Soif 5, frénésie.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03104": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/DisciplineDetailModal.jsx",
+    "default": "Après usage :",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03105": {
+    "scope": "vampire",
+    "source": "modules/vampire/features/rituals/components/RitualReader.jsx",
+    "default": "Tous les rituels",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03106": {
+    "scope": "vampire",
+    "source": "modules/vampire/features/rituals/components/FilterContent.jsx",
+    "default": "Vue",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03107": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/RitualsTab.jsx",
+    "default": "Rituels",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
   }
 }

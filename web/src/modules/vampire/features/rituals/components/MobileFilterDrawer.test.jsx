@@ -60,8 +60,8 @@ describe('MobileFilterDrawer', () => {
 
         test('contains disciplines from store', () => {
             render(<MobileFilterDrawer isOpen={true} onClose={mockOnClose} />);
-            expect(screen.getByText('Thaumaturgy')).toBeDefined();
-            expect(screen.getByText('Necromancy')).toBeDefined();
+            expect(screen.getByText('Thaumaturgie')).toBeDefined();
+            expect(screen.getByText('Nécromancie')).toBeDefined();
         });
 
         test('contains level buttons', () => {
@@ -118,7 +118,7 @@ describe('MobileFilterDrawer', () => {
 
         test('discipline labels have minimum 44px height', () => {
             render(<MobileFilterDrawer isOpen={true} onClose={mockOnClose} />);
-            const disciplineLabel = screen.getByText('Thaumaturgy').closest('label');
+            const disciplineLabel = screen.getByText('Thaumaturgie').closest('label');
             expect(disciplineLabel.className).toContain('min-h-[44px]');
         });
     });

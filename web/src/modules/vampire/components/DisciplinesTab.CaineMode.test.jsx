@@ -1,18 +1,10 @@
 // @vitest-environment jsdom
 import React from 'react';
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, afterEach } from 'vitest';
+import { render, screen, cleanup } from '@testing-library/react';
 import DisciplinesTab from './DisciplinesTab';
 
-// Mock icons
-vi.mock('lucide-react', () => ({
-    ChevronDown: () => <span data-testid="chevron-down" />,
-    ChevronUp: () => <span data-testid="chevron-up" />,
-    Sparkles: () => <span data-testid="sparkles" />,
-    Lock: () => <span data-testid="lock" />,
-    Clock: () => <span data-testid="clock" />,
-    Droplet: () => <span data-testid="droplet" />,
-}));
+afterEach(cleanup);
 
 describe('DisciplinesTab - Caine Mode', () => {
     const mockClan = 'Brave'; // Dummy clan
@@ -21,26 +13,34 @@ describe('DisciplinesTab - Caine Mode', () => {
     it('should display all disciplines when isCainMode is true', () => {
         render(<DisciplinesTab clan={mockClan} bloodPotency={mockBloodPotency} isCainMode={true} />);
 
-        expect(screen.getByText('Animalisme')).toBeTruthy();
-        expect(screen.getByText('Domination')).toBeTruthy();
-        expect(screen.getByText('Thaumaturgie')).toBeTruthy();
+        expect(screen.getByRole('heading', { name: 'Animalisme' })).toBeTruthy();
+        expect(screen.getByRole('heading', { name: 'Domination' })).toBeTruthy();
+        expect(screen.getByRole('heading', { name: 'Thaumaturgie' })).toBeTruthy();
+    });
+
+    it('keeps the 22 disciplines at level 10', () => {
+        const { container } = render(<DisciplinesTab clan={mockClan} bloodPotency={mockBloodPotency} isCainMode={true} />);
+
+        expect(container.querySelectorAll('section.disc').length).toBe(22);
+        expect(container.querySelector('.access').textContent).toContain('Accès niveau 10');
+        expect(container.querySelectorAll('nav.jump a.jump__a').length).toBe(22);
+        expect(container.querySelector('nav.jump').getAttribute('aria-label')).toBe('Aller à une discipline');
+        // Rien à débloquer au-delà du niveau 10.
+        expect(screen.queryByText(/D.autres niveaux se débloquent/)).toBeNull();
     });
 
     it('should show up to level 10 powers when isCainMode is true', () => {
-        render(<DisciplinesTab clan={mockClan} bloodPotency={mockBloodPotency} isCainMode={true} />);
+        const { container } = render(<DisciplinesTab clan={mockClan} bloodPotency={mockBloodPotency} isCainMode={true} />);
 
-        const level10Indicators = screen.getAllByText('10');
-        expect(level10Indicators.length).toBeGreaterThan(0);
+        expect(container.querySelectorAll('button.power[aria-label*=", niveau 10,"]').length).toBeGreaterThan(0);
     });
 
     it('should allow clicking level 10 powers in Caine Mode', () => {
-        render(<DisciplinesTab clan={mockClan} bloodPotency={mockBloodPotency} isCainMode={true} />);
+        const { container } = render(<DisciplinesTab clan={mockClan} bloodPotency={mockBloodPotency} isCainMode={true} />);
 
-        const level10Indicators = screen.getAllByText('10');
-        const level10Card = level10Indicators[0].closest('.rounded.border');
-
-        expect(level10Card.className).not.toContain('opacity-60');
-        expect(level10Card.className).toContain('hover:shadow-lg');
+        const level10 = container.querySelector('button.power[aria-label*=", niveau 10,"]');
+        expect(level10.getAttribute('aria-disabled')).toBeNull();
+        expect(level10.disabled).toBe(false);
     });
 
     it('groups several powers of the same level under one label', () => {
@@ -59,4 +59,3 @@ describe('DisciplinesTab - Caine Mode', () => {
         expect(screen.queryByText('Corps Spectral')).toBeNull();
     });
 });
-

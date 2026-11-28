@@ -4,12 +4,11 @@ import { useSiteContent, siteText } from '../../../core/content/store';
 import SiteText from '../../../core/content/SiteText';
 import { apiFetch } from '../../../core/api';
 import React, { useState, useEffect } from 'react';
-import { Book, Scroll, Filter } from 'lucide-react';
+import { BookOpen, ListFilter } from 'lucide-react';
 import { getAllRituals } from '../../../data/rituals';
 import { getAvailableDisciplines } from '../../../data/disciplines';
 import { useGrimoireStore } from '../features/rituals/stores/useGrimoireStore';
 import RitualCatalog from '../features/rituals/components/RitualCatalog';
-// import RitualFilter from '../features/rituals/components/RitualFilter'; // Removed
 import SearchInput from '../features/rituals/components/SearchInput'; // Direct usage
 import RitualReader from '../features/rituals/components/RitualReader';
 import AnimatedView from '../features/rituals/components/AnimatedView';
@@ -141,82 +140,55 @@ export default function RitualsTab({ userId, guildId, isCainMode, isGm = false, 
         fetchRituals();
     }, [userId, guildId, isCainMode, isGm, character, setRituals, updateCharacterRituals, setViewMode, setCanViewLibrary]);
 
-    if (loading) {
-        return <div className="text-center py-10 text-stone-500 animate-pulse"><SiteText contentKey="vampire.text.01317" /></div>;
-    }
+    const header = (
+        <div className="ghead">
+            <h2 className="h-page"><BookOpen className="ic ghead__ic" aria-hidden="true" /><SiteText contentKey="vampire.text.01318" /></h2>
+            <p className="ghead__quote"><SiteText contentKey="vampire.text.01319" /></p>
+        </div>
+    );
 
-    if (error) {
-        return <div className="text-center py-10 text-red-500"><CatalogText scope={"vampire"} value={error} /></div>;
-    }
-
+    // Grimoire (disciplines v7, scènes 3 et 4) : index (recherche unique, filtres à gauche ou dans le tiroir mobile)
+    // puis lecteur à côté de la liste ; la page défile, aucun cadre à hauteur fixe.
     return (
-        <div className="space-y-6 h-[80vh] flex flex-col bg-noise relative before:absolute before:inset-0 before:bg-gradient-to-b before:from-stone-950/50 before:to-stone-950/80 before:pointer-events-none p-4 rounded-xl border border-stone-900 shadow-2xl">
-            {/* Header with Search */}
-            <div className="flex-shrink-0 flex flex-col items-center justify-center gap-4">
-                <div className="text-center">
-                    <h2 className="text-2xl font-serif text-red-500 mb-2 flex items-center justify-center gap-3">
-                        <Book className="text-red-700" /><SiteText contentKey="vampire.text.01318" /></h2>
-                    <p className="text-stone-500 text-sm italic max-w-md mx-auto"><SiteText contentKey="vampire.text.01319" /></p>
-                </div>
-
-                {/* Search Bar - Centered and prominent */}
-                <div className="w-full max-w-md z-10">
-                    <SearchInput />
-                </div>
-            </div>
-
-            {/* Main Content Area with Sidebar and Catalog */}
-            <div className="flex-grow min-h-0 border border-stone-800 rounded bg-stone-950/50 overflow-hidden relative">
-
-                <div className="h-full flex transition-all duration-500">
-
-                    {/* Left Pane: Catalog Only (Fixed Sidebar) */}
-                    <div className={`
-                        flex-shrink-0 flex flex-col h-full border-r border-stone-800 transition-all duration-300
-                        ${selectedRitual ? 'hidden md:flex md:w-96' : 'w-full'}
-                    `}>
-                        {/* GM Filters Bar (Optional, only if GM mode) */}
-                        <div className="flex-shrink-0">
-                            <FilterContent />
+        <div className="grimoire">
+            <div className={`band band--altar${selectedRitual ? ' band--thin' : ''}`} aria-hidden="true" />
+            <div className="content content--overlap">
+                {header}
+                {loading ? (
+                    <p className="loading" role="status"><span className="spinner" aria-hidden="true" /><SiteText contentKey="vampire.text.01317" /></p>
+                ) : error ? (
+                    <p className="fb fb--err" role="alert">
+                        <span className="err-ic" aria-hidden="true">!</span><span className="err-tag"><SiteText contentKey="vampire.text.01283" /></span>
+                        <span className="fb__t"><CatalogText scope={"vampire"} value={error} /></span>
+                    </p>
+                ) : selectedRitual ? (
+                    <div className="gread">
+                        <aside className="gread__list" aria-label={siteText("vampire.text.03107")}>
+                            <SearchInput />
+                            <RitualCatalog variant="list" />
+                        </aside>
+                        <AnimatedView viewKey={`reader-${selectedRitual.id}`} variant="fade" className="gread__reader">
+                            <RitualReader ritual={selectedRitual} onClose={() => setSelectedRitual(null)} />
+                        </AnimatedView>
+                    </div>
+                ) : (
+                    <>
+                        <div className="gbar">
+                            <SearchInput />
+                            <button type="button" className="btn btn--outline gbar__filters" aria-haspopup="dialog" onClick={() => setIsFilterDrawerOpen(true)}>
+                                <ListFilter className="ic" aria-hidden="true" /><SiteText contentKey="vampire.text.01487" />
+                            </button>
                         </div>
-
-                        {/* Virtualized Catalog Container */}
-                        <div className="flex-1 min-w-0 h-full">
+                        <div className="glayout">
+                            <aside className="gfilters" aria-label={siteText("vampire.text.01487")}>
+                                <FilterContent showSearch={false} />
+                            </aside>
                             <RitualCatalog />
                         </div>
-                    </div>
-
-                    {/* Right Pane: Reader (Desktop - Flexible) */}
-                    {selectedRitual && (
-                        <AnimatedView
-                            viewKey={`desktop-${selectedRitual.id}`}
-                            variant="slideRight"
-                            className="hidden md:block flex-1 h-full min-w-0 bg-[#1c1917]"
-                        >
-                            <RitualReader
-                                ritual={selectedRitual}
-                                onClose={() => setSelectedRitual(null)}
-                            />
-                        </AnimatedView>
-                    )}
-                </div>
-
-                {/* Mobile Reader Overlay */}
-                {selectedRitual && (
-                    <AnimatedView
-                        viewKey={`mobile-${selectedRitual.id}`}
-                        variant="slideUp"
-                        className="absolute inset-0 z-50 md:hidden"
-                    >
-                        <RitualReader
-                            ritual={selectedRitual}
-                            onClose={() => setSelectedRitual(null)}
-                        />
-                    </AnimatedView>
+                    </>
                 )}
             </div>
 
-            {/* Mobile Filter Drawer */}
             <MobileFilterDrawer
                 isOpen={isFilterDrawerOpen}
                 onClose={() => setIsFilterDrawerOpen(false)}

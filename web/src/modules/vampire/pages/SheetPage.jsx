@@ -832,7 +832,7 @@ export default function VampireSheet() {
             />
           )}
 
-          <main data-active-tab={activeTab} className={activeTab === 'character' || activeTab === 'sheet' ? 'vp-content' : `vp-content mx-auto p-6 space-y-10 ${activeTab === 'rules' || activeTab === 'rituals' ? 'max-w-[1600px]' : 'max-w-2xl'}`}>
+          <main data-active-tab={activeTab} className={['character', 'sheet', 'disciplines', 'rituals'].includes(activeTab) ? 'vp-content' : `vp-content mx-auto p-6 space-y-10 ${activeTab === 'rules' ? 'max-w-[1600px]' : 'max-w-2xl'}`}>
 
             {actionToSubmit && <SceneSubmission action={actionToSubmit} onClose={() => setActionToSubmit(null)} onSubmit={context => handleSubmitAction(actionToSubmit, context)} />}
             {/* ONGLET RÈGLEMENT */}

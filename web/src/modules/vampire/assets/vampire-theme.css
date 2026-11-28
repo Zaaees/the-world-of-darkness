@@ -942,3 +942,290 @@
   .vampire-ui .dialog__actions { flex-direction: column; }  /* ordre du DOM conservé : Annuler puis Envoyer au MJ (le plus près du pouce) */
   .vampire-ui .dialog__actions .btn { width: 100%; }
 }
+
+/* ---------- 24. Page Disciplines (disciplines v7 : liste, pouvoir, aperçu de dépense, frénésie) ---------- */
+/* Contrastes (maquette) : or (sigles, niveaux, libellés) sur nuit 6,11 · sur surface 5,69 ; gris #9A9090 sur nuit 6,37 ·
+   sur surface 5,92 ; ivoire sur surface 14,05 ; rouge-texte #D85A66 (libellé Erreur) sur surface 4,88 ; ivoire sur sang
+   (Utiliser) 6,06 ; marque de Soif « à venir » en pointillé #D85A66 sur nuit 5,24 (socle, i.next).
+   La Vitae se lit dans l'instrument de l'en-tête : plus de billes. Alerte de frénésie en or (arbitrage v4). */
+.vampire-ui :is(.disciplines, .grimoire) { --jump-h: 0px; }
+.vampire-ui :is(.disciplines, .grimoire) :is(.h-page, .disc__name, .dialog__title, .reader__title, .power__name, .rcard__name, .access b, .power__lvl, .conseq__line b) { font-variant-numeric: lining-nums tabular-nums; }
+.vampire-ui .band { height: 170px; background: center / cover no-repeat; filter: saturate(.7) brightness(.7); -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent); }
+.vampire-ui .band--watch { background-image: url('../../../assets/atmosphere/discipline-watch.jpg'); background-position: center 40%; }
+.vampire-ui .band--altar { background-image: url('../../../assets/atmosphere/ritual-altar.jpg'); background-position: center 55%; }
+.vampire-ui .band--thin { height: 110px; }
+.vampire-ui :is(.disciplines, .grimoire) .content { padding-top: 36px; }
+.vampire-ui :is(.disciplines, .grimoire) .content--overlap { margin-top: -70px; position: relative; }
+.vampire-ui .h-page { margin: 0; font: 500 clamp(2rem, 3.4vw, 2.6rem)/1.1 var(--font-display); }
+
+/* Sigles : trait or fin dans un losange commun, monochrome */
+.vampire-ui .sigil { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; position: relative; color: var(--vp-gold); }
+.vampire-ui .sigil::before { content: ''; position: absolute; inset: 15%; border: 1px solid currentColor; transform: rotate(45deg); opacity: .55; }
+.vampire-ui .sigil svg { width: 56%; height: 56%; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; position: relative; }
+.vampire-ui .sigil--xs { width: 22px; height: 22px; }
+.vampire-ui .sigil--xs::before { display: none; }
+.vampire-ui .sigil--xs svg { width: 100%; height: 100%; stroke-width: 1.6; }
+.vampire-ui .sigil--sm { width: 36px; height: 36px; }
+.vampire-ui .sigil--lg { width: 64px; height: 64px; }
+.vampire-ui .sigil--xl { width: 76px; height: 76px; }
+.vampire-ui .sigil--dim { color: var(--vp-pip-empty); }
+
+/* Tête de page : accès actuel, phrase de déblocage */
+.vampire-ui .disciplines .dhead { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px 40px; flex-wrap: wrap; margin-bottom: 22px; }
+.vampire-ui .disciplines .access { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; font-size: 16px; color: var(--vp-muted); }
+.vampire-ui .disciplines .access b { color: var(--vp-ivory); font-weight: 600; }
+.vampire-ui .disciplines .access svg { width: 16px; height: 16px; color: var(--vp-gold); }
+.vampire-ui .disciplines .access__hint { margin: 6px 0 0; font-size: 15px; color: var(--vp-muted); }
+
+/* Liens vers chaque discipline (collants sous l'en-tête sur mobile) */
+.vampire-ui .disciplines .jump { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 0 0 20px; }
+.vampire-ui .disciplines .jump__t { font: 600 13px/1 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--vp-muted); margin-right: 4px; }
+.vampire-ui .disciplines .jump__a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--vp-line-strong); color: var(--vp-ivory); font: 600 15px/1 var(--font-sans); text-decoration: none; background: var(--vp-night); white-space: nowrap; }
+.vampire-ui .disciplines .jump__a:hover { border-color: var(--vp-gold); }
+.vampire-ui .disciplines .jump__a:focus-visible { outline: 2px solid var(--vp-ivory); outline-offset: 2px; }
+.vampire-ui .disciplines .remind { margin: 0 0 18px; padding: 2px 0 2px 16px; border-left: 1px solid var(--vp-gold); max-width: 75ch; font: italic 400 17px/1.6 var(--font-narrative); color: #d8cfc3; }
+
+/* Légende : coûts (par coût) et durées (repliables) */
+.vampire-ui .disciplines .legend { display: flex; flex-wrap: wrap; gap: 10px 40px; align-items: flex-start; padding: 14px 0; border-top: 1px solid var(--vp-line); border-bottom: 1px solid var(--vp-line); margin-bottom: 40px; }
+.vampire-ui .disciplines .legend__grp { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; }
+.vampire-ui .disciplines .legend__grp .caps { margin: 0; }
+.vampire-ui .disciplines .legend ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 15px; color: var(--vp-muted); }
+.vampire-ui .disciplines .legend__costs li { display: inline-flex; align-items: center; gap: 8px; }
+.vampire-ui .disciplines .legend__dur summary { list-style: none; display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; cursor: pointer; min-height: 44px; }
+.vampire-ui .disciplines .legend__dur summary::-webkit-details-marker { display: none; }
+.vampire-ui .disciplines .legend__dur summary::after { content: ''; width: 7px; height: 7px; border-right: 1.5px solid var(--vp-gold); border-bottom: 1.5px solid var(--vp-gold); transform: rotate(45deg); }
+.vampire-ui .disciplines .legend__dur[open] summary::after { transform: rotate(-135deg); }
+.vampire-ui .disciplines .legend__chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.vampire-ui .disciplines .legend__dur dl { flex-basis: 100%; margin: 6px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; font-size: 15px; }
+.vampire-ui .disciplines .legend__dur dt { display: inline; font-weight: 600; color: var(--vp-ivory); }
+.vampire-ui .disciplines .legend__dur dd { display: inline; margin: 0 0 0 4px; color: var(--vp-muted); }
+.vampire-ui .disciplines .legend__note { flex-basis: 100%; margin: 2px 0 0; font-size: 15px; color: var(--vp-muted); }
+
+.vampire-ui .disciplines .chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 1px solid var(--vp-line-strong); font: 600 13px/1.2 var(--font-sans); color: var(--vp-ivory); white-space: nowrap; }
+.vampire-ui .disciplines .chip svg { width: 14px; height: 14px; color: var(--vp-gold); }
+.vampire-ui .disciplines .chip--free { color: var(--vp-muted); }
+
+/* Disciplines : colonne d'identité collante (desktop) + pouvoirs acquis */
+.vampire-ui .disciplines .discs { display: grid; gap: 56px; }
+.vampire-ui .disciplines .disc { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 40px; align-items: start; scroll-margin-top: calc(var(--mast-h) + var(--jump-h) + 16px); }
+.vampire-ui .disciplines .disc__side { position: sticky; top: calc(var(--mast-h) + 24px); }
+.vampire-ui .disciplines .disc__name { margin: 14px 0 4px; font: 500 34px/1.1 var(--font-display); }
+.vampire-ui .disciplines .disc__access { display: flex; align-items: center; gap: 6px; margin: 0 0 14px; font-size: 15px; color: var(--vp-gold); font-weight: 600; }
+.vampire-ui .disciplines .disc__access svg { width: 16px; height: 16px; flex: none; }
+.vampire-ui .disciplines .disc__desc { margin: 0; font: 400 17px/1.65 var(--font-narrative); color: #d8cfc3; }
+.vampire-ui .disciplines .powers { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--vp-line); }
+.vampire-ui .disciplines .powers > li { border-bottom: 1px solid var(--vp-line); }
+.vampire-ui .disciplines .powers > li.powers__group { padding: 14px 0; }
+.vampire-ui .disciplines .power { width: 100%; display: grid; grid-template-columns: 44px minmax(0, 1fr) 20px; gap: 18px; align-items: start; padding: 18px 8px 18px 0; background: none; border: 0; color: inherit; text-align: left; cursor: pointer; }
+.vampire-ui .disciplines .power:hover { background: rgba(232,224,212,.03); }
+.vampire-ui .disciplines .power:hover .power__go { color: var(--vp-gold); transform: translateX(3px); }
+.vampire-ui .disciplines .power:focus-visible { outline: 2px solid var(--vp-ivory); outline-offset: 2px; }
+.vampire-ui .disciplines .power__lvl { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--vp-gold); transform: rotate(45deg) scale(.82); margin-top: 2px; }
+.vampire-ui .disciplines .power__lvl > span { transform: rotate(-45deg); font: 600 15px/1 var(--font-sans); color: var(--vp-gold); }
+.vampire-ui .disciplines .power__main { display: grid; gap: 8px; min-width: 0; }
+.vampire-ui .disciplines .power__name { font: 500 24px/1.2 var(--font-display); color: var(--vp-ivory); }
+.vampire-ui .disciplines .power__desc { font: 400 17px/1.6 var(--font-narrative); color: #d8cfc3; }
+.vampire-ui .disciplines .power__meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.vampire-ui .disciplines .pstate { margin-left: 4px; font-size: 14px; color: var(--vp-muted); }
+.vampire-ui .disciplines .pstate--no { color: var(--vp-ivory); }
+.vampire-ui .disciplines .power__go { margin-top: 12px; color: var(--vp-muted); transition: transform .2s; }
+/* Niveaux 6 à 9 à plusieurs pouvoirs (vue Caïn, PNJ anciens) : un cadre titré */
+.vampire-ui .disciplines .lvlgrp { border: 1px solid var(--vp-line); padding: 14px 16px 0; }
+.vampire-ui .disciplines .lvlgrp__t { margin: 0 0 8px; font: 600 13px/1.3 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--vp-gold); }
+.vampire-ui .disciplines .lvlgrp .powers > li:last-child { border-bottom: 0; }
+/* Aucune discipline (01257, 01258) */
+.vampire-ui .disc-empty { padding: 26px; border: 1px solid var(--vp-line); background: var(--vp-surface); display: grid; justify-items: center; text-align: center; gap: 6px; }
+.vampire-ui .disc-empty__t { margin: 0; font: 500 24px/1.2 var(--font-display); }
+.vampire-ui .disc-empty__d { margin: 0; font-size: 15px; color: var(--vp-muted); }
+
+/* Fenêtre d'un pouvoir : en-tête à sigle, coût / durée / Vitae en filets, aperçu de la dépense */
+.vampire-ui .dialog--power { width: min(620px, 100%); padding: 26px 30px 24px; }
+.vampire-ui .dialog--power .dialog__head { display: flex; gap: 18px; align-items: center; padding-right: 40px; margin-bottom: 16px; }
+.vampire-ui .dialog--power .dialog__head .caps { margin: 0 0 4px; color: var(--vp-gold); }
+.vampire-ui .dialog--power .dialog__title { margin: 0; padding-right: 0; }
+.vampire-ui .dialog--power .meta { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0 0 16px; padding: 12px 0; border-top: 1px solid var(--vp-line); border-bottom: 1px solid var(--vp-line); font-size: 15px; }
+.vampire-ui .dialog--power .meta > div { display: flex; gap: 6px; }
+.vampire-ui .dialog--power .meta dt { color: var(--vp-muted); }
+.vampire-ui .dialog--power .meta dd { margin: 0; color: var(--vp-ivory); font-weight: 600; }
+.vampire-ui .dialog--power .meta__res { margin-left: auto; }
+.vampire-ui .dialog--power .meta__res--low dd { text-decoration: underline; text-decoration-color: var(--vp-blood-text); text-underline-offset: 4px; }
+.vampire-ui .dialog--power .dialog__desc { margin: 0 0 14px; font: 400 18px/1.7 var(--font-narrative); color: var(--vp-ivory); white-space: pre-wrap; }
+.vampire-ui .dialog--power .durnote { display: flex; gap: 10px; align-items: center; margin: 0 0 16px; font: italic 400 16px/1.5 var(--font-narrative); color: var(--vp-muted); }
+.vampire-ui .dialog--power .durnote svg { width: 16px; height: 16px; color: var(--vp-gold); flex: none; }
+.vampire-ui .dialog--power .conseq { display: grid; gap: 10px; padding: 14px 16px; margin-bottom: 14px; background: var(--vp-night); border: 1px solid var(--vp-line); }
+.vampire-ui .dialog--power .conseq__line { margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 16px; color: var(--vp-muted); }
+.vampire-ui .dialog--power .conseq__line b { color: var(--vp-ivory); font-size: 18px; }
+.vampire-ui .dialog--power .conseq__line > .nowrap { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.vampire-ui .dialog--power .conseq__line svg { display: inline-block; width: 16px; height: 16px; color: var(--vp-gold); }
+/* La fenêtre reçoit le focus à l'ouverture (lecteurs d'écran) ; elle n'est pas une commande : pas de contour. */
+.vampire-ui .dialog--power:focus { outline: none; }
+.vampire-ui .dialog--power .conseq__line .sep { color: var(--vp-gold-dim); }
+.vampire-ui .dialog--power .conseq__k { color: var(--vp-muted); }
+.vampire-ui .dialog--power .conseq__pips { gap: 6px; }
+.vampire-ui .dialog--power .conseq__pips i { width: 12px; height: 21px; }
+.vampire-ui .dialog--power .conseq__help { margin: 0; font-size: 15px; color: var(--vp-muted); }
+.vampire-ui .dialog--power .notice { flex-wrap: nowrap; margin: 0 0 14px; color: var(--vp-ivory); }
+.vampire-ui .dialog--power .notice svg { flex: none; width: 20px; height: 20px; }
+.vampire-ui .dialog--power .notice p { flex: 1 1 0; }
+/* Retours : succès or, erreur à icône cerclée (le rouge-texte ne porte que « Erreur ») */
+.vampire-ui .fb { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; padding: 12px 14px; border: 1px solid var(--vp-line-strong); background: var(--vp-night); font-size: 15px; color: var(--vp-ivory); }
+.vampire-ui .fb--ok { border-left: 2px solid var(--vp-gold); flex-wrap: nowrap; }
+.vampire-ui .fb__t { flex: 1 1 0; min-width: 0; }
+.vampire-ui .fb--ok svg { width: 16px; height: 16px; flex: none; color: var(--vp-gold); }
+
+/* Rangée d'onglets mobile : elle défile, avec un fondu et un chevron or tant qu'il reste des onglets à droite (SheetTabs, data-end) */
+@media (max-width: 760px) {
+  .vampire-ui .tabs { position: relative; }
+  .vampire-ui .tabs__inner::-webkit-scrollbar { display: none; }
+  .vampire-ui .tabs::after { content: ''; position: absolute; top: 0; right: 0; bottom: 1px; width: 64px; pointer-events: none; background: linear-gradient(90deg, rgba(11,10,12,0), var(--vp-night) 62%); transition: opacity .2s; }
+  .vampire-ui .tabs::before { content: ''; position: absolute; z-index: 1; right: 16px; top: 50%; width: 8px; height: 8px; margin-top: -4px; pointer-events: none; border-top: 1.5px solid var(--vp-gold); border-right: 1.5px solid var(--vp-gold); transform: rotate(45deg); transition: opacity .2s; }
+  .vampire-ui .tabs[data-end]::after, .vampire-ui .tabs[data-end]::before { opacity: 0; }
+  .vampire-ui .tabs__inner { padding-right: 56px; }
+  .vampire-ui .tab { flex: none; font-size: 15px; }
+}
+
+@media (max-width: 1080px) {
+  .vampire-ui .disciplines .disc { grid-template-columns: 260px minmax(0, 1fr); gap: 28px; }
+}
+@media (max-width: 760px) {
+  .vampire-ui :is(.disciplines, .grimoire) { --jump-h: 61px; }
+  .vampire-ui :is(.disciplines, .grimoire) .content { padding: 18px var(--gutter) 48px; }
+  .vampire-ui .band { height: 100px; }
+  .vampire-ui :is(.disciplines, .grimoire) .content--overlap { margin-top: -40px; }
+  .vampire-ui .disciplines .jump { height: var(--jump-h); position: sticky; top: var(--mast-h); z-index: 20; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--gutter)) 18px; padding: 8px var(--gutter); background: rgba(11,10,12,.96); border-bottom: 1px solid var(--vp-line); }
+  .vampire-ui .disciplines .jump::-webkit-scrollbar { display: none; }
+  .vampire-ui .disciplines .jump__t { display: none; }
+  .vampire-ui .disciplines .jump__a { flex: 1 1 auto; justify-content: center; padding: 0 10px; }
+  .vampire-ui .disciplines .jump__a .sigil { display: none; }
+  .vampire-ui .disciplines .dhead { align-items: stretch; gap: 14px; margin-bottom: 16px; }
+  .vampire-ui .disciplines .remind { font-size: 16px; }
+  .vampire-ui .disciplines .legend { margin-bottom: 28px; gap: 10px; }
+  .vampire-ui .disciplines .legend ul { font-size: 14px; gap: 2px 12px; }
+  .vampire-ui .disciplines .legend__dur dl { grid-template-columns: 1fr; }
+  .vampire-ui .disciplines .discs { gap: 40px; }
+  .vampire-ui .disciplines .disc { grid-template-columns: 1fr; gap: 14px; }
+  .vampire-ui .disciplines .disc__side { position: static; display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 0 14px; align-items: center; }
+  .vampire-ui .disciplines .disc__side .sigil--lg { width: 52px; height: 52px; grid-row: 1 / 3; }
+  .vampire-ui .disciplines .disc__name { margin: 0; font-size: 28px; }
+  .vampire-ui .disciplines .disc__access { margin: 0; }
+  .vampire-ui .disciplines .disc__desc { grid-column: 1 / -1; margin-top: 12px; font-size: 16px; }
+  .vampire-ui .disciplines .power { grid-template-columns: 36px minmax(0, 1fr); gap: 12px; padding: 14px 0; }
+  .vampire-ui .disciplines .power__lvl { width: 34px; height: 34px; }
+  .vampire-ui .disciplines .power__lvl > span { font-size: 16px; }
+  .vampire-ui .disciplines .power__go { display: none; }
+  .vampire-ui .disciplines .power__name { font-size: 21px; }
+  .vampire-ui .disciplines .power__desc { font-size: 16px; }
+  .vampire-ui .dialog--power { width: 100%; max-height: 94%; padding: 20px 16px 16px; }
+  .vampire-ui .dialog--power .dialog__head { gap: 12px; }
+  .vampire-ui .dialog--power .dialog__head .sigil--xl { width: 52px; height: 52px; }
+  .vampire-ui .dialog--power .meta__res { margin-left: 0; }
+  .vampire-ui .dialog--power .dialog__desc { font-size: 17px; }
+  .vampire-ui .dialog--power .conseq__line .sep { display: none; }
+}
+
+/* ---------- 25. Grimoire (disciplines v7 : index, filtres, lecteur de rituel, tiroir mobile) ---------- */
+/* Contrastes : or sur surface 5,69 (lettrine, numéros d'étape, filet des ingrédients) ; ivoire sur surface 14,05 ;
+   gris #9A9090 sur surface 5,92 ; segment actif : nuit sur or 6,11. Une seule recherche par écran. */
+.vampire-ui .grimoire .ghead { margin-bottom: 22px; }
+.vampire-ui .grimoire .ghead .h-page { display: flex; align-items: center; gap: 14px; }
+.vampire-ui .grimoire .ghead__ic { width: 28px; height: 28px; color: var(--vp-gold); }
+.vampire-ui .grimoire .ghead__quote { margin: 8px 0 0; font: italic 400 19px/1.5 var(--font-narrative); color: #d8cfc3; }
+.vampire-ui .grimoire .gbar { display: flex; gap: 12px; margin-bottom: 26px; }
+.vampire-ui .grimoire .search { position: relative; flex: 1; max-width: 640px; }
+.vampire-ui .grimoire .search > svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--vp-muted); pointer-events: none; }
+.vampire-ui .grimoire .search__in { padding-left: 44px; padding-right: 12px; }
+.vampire-ui .grimoire .search__in::-webkit-search-cancel-button { display: none; }
+.vampire-ui .grimoire .search:has(.search__x) .search__in { padding-right: 48px; }
+.vampire-ui .grimoire .search__x { position: absolute; right: 2px; top: 2px; width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; color: var(--vp-muted); cursor: pointer; }
+.vampire-ui .grimoire .search__x:hover { color: var(--vp-ivory); }
+.vampire-ui .grimoire .gbar__filters { display: none; }
+.vampire-ui .grimoire .glayout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 36px; align-items: start; }
+.vampire-ui :is(.grimoire, .drawer) .gfilters__body { display: grid; gap: 22px; }
+.vampire-ui :is(.grimoire, .drawer) .fgrp .caps { display: flex; justify-content: space-between; align-items: center; margin: 0 0 10px; }
+.vampire-ui :is(.grimoire, .drawer) .fchips { display: flex; flex-wrap: wrap; gap: 8px; }
+.vampire-ui :is(.grimoire, .drawer) .fchip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--vp-line-strong); background: none; color: var(--vp-ivory); font: 600 15px/1 var(--font-sans); text-transform: none; letter-spacing: 0; cursor: pointer; }
+.vampire-ui :is(.grimoire, .drawer) :is(.fchip[aria-pressed="true"], .fchip.is-on) { border-color: var(--vp-gold); color: var(--vp-gold); background: rgba(168,139,87,.08); }
+.vampire-ui :is(.grimoire, .drawer) .fchip:has(input:focus-visible) { outline: 2px solid var(--vp-ivory); outline-offset: 3px; }
+.vampire-ui :is(.grimoire, .drawer) .fchip__n::after { content: attr(data-n); color: var(--vp-muted); font-weight: 500; }
+.vampire-ui :is(.grimoire, .drawer) .fchip--lvl { min-width: 44px; justify-content: center; padding: 0; }
+.vampire-ui :is(.grimoire, .drawer) .btn-clear { min-height: 32px; background: none; border: 0; color: var(--vp-gold); font: 600 14px/1 var(--font-sans); text-transform: none; letter-spacing: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.vampire-ui :is(.grimoire, .drawer) .seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--vp-line-strong); }
+.vampire-ui :is(.grimoire, .drawer) .seg__b { min-height: 44px; background: none; border: 0; color: var(--vp-muted); font: 600 14px/1.2 var(--font-sans); cursor: pointer; padding: 0 8px; }
+.vampire-ui :is(.grimoire, .drawer) .seg__b[aria-pressed="true"] { background: var(--vp-gold); color: var(--vp-night); }
+.vampire-ui .grimoire .rcards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.vampire-ui .grimoire .rcard { width: 100%; height: 100%; display: grid; grid-template-columns: 36px minmax(0, 1fr); grid-template-rows: auto auto; gap: 6px 14px; align-items: center; padding: 16px; background: var(--vp-surface); border: 1px solid var(--vp-line); color: inherit; text-align: left; cursor: pointer; }
+.vampire-ui .grimoire .rcard:hover { border-color: var(--vp-line-strong); }
+.vampire-ui .grimoire .rcard .sigil { grid-row: 1 / 3; }
+.vampire-ui .grimoire .rcard__name { font: 500 21px/1.2 var(--font-display); color: var(--vp-ivory); }
+.vampire-ui .grimoire .rcard__meta { font-size: 14px; color: var(--vp-muted); }
+.vampire-ui .grimoire .rcard.is-active { border-color: var(--vp-gold); box-shadow: inset 2px 0 var(--vp-gold); }
+.vampire-ui .grimoire .rcards--list { grid-template-columns: 1fr; margin-top: 12px; gap: 8px; }
+.vampire-ui .grimoire .rempty { padding: 26px; border: 1px solid var(--vp-line); background: var(--vp-surface); display: grid; justify-items: center; text-align: center; gap: 6px; }
+.vampire-ui .grimoire .rempty__t { margin: 0; font: 500 24px/1.2 var(--font-display); }
+.vampire-ui .grimoire .rempty__d { margin: 0; font-size: 15px; color: var(--vp-muted); }
+.vampire-ui .grimoire .loading { padding: 0; margin: 0 0 12px; }
+/* Lecteur : à côté de la liste (desktop), seul avec « Tous les rituels » (mobile) */
+.vampire-ui .grimoire .gread { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 36px; align-items: start; }
+.vampire-ui .grimoire .gread .search { max-width: none; }
+.vampire-ui .grimoire .reader { background: var(--vp-surface); border: 1px solid var(--vp-line); padding: 30px 40px 40px; position: relative; }
+.vampire-ui .grimoire .reader--empty { display: grid; justify-items: center; gap: 10px; color: var(--vp-muted); font: italic 400 18px/1.5 var(--font-narrative); }
+.vampire-ui .grimoire .reader__head { display: grid; gap: 10px; padding-right: 40px; margin-bottom: 22px; }
+.vampire-ui .grimoire .reader__back { display: none; }
+.vampire-ui .grimoire .reader__titlebox { display: flex; gap: 18px; align-items: center; }
+.vampire-ui .grimoire .reader__titlebox .caps { margin: 0 0 4px; color: var(--vp-gold); }
+.vampire-ui .grimoire .reader__title { margin: 0; font: 500 40px/1.05 var(--font-display); }
+/* Markdown du rituel : palette du socle par-dessus les classes historiques (font-serif, text-red-600, font-body) */
+.vampire-ui .grimoire .reader__md { max-width: 64ch; margin-bottom: 22px; }
+.vampire-ui .grimoire .reader__md p { margin: 0 0 1em; font: 400 19px/1.75 var(--font-narrative); color: var(--vp-ivory); }
+.vampire-ui .grimoire .reader__md > p:first-child::first-letter { float: left; font: 500 calc(3 * 1.75em)/1 var(--font-display); height: calc(3 * 1.75em); margin: .12em .12em 0 0; color: var(--vp-gold); }
+@supports (initial-letter: 3) { .vampire-ui .grimoire .reader__md > p:first-child::first-letter { float: none; height: auto; font-size: 1em; line-height: inherit; initial-letter: 3; margin: 0 .14em 0 0; } }
+.vampire-ui .grimoire .reader__md :is(h1, h2, h3, h4) { margin: 1.2em 0 .5em; font: 500 26px/1.2 var(--font-display); color: var(--vp-ivory); }
+.vampire-ui .grimoire .reader__md h1 { font-size: 30px; }
+.vampire-ui .grimoire .reader__md strong { font-weight: 600; color: var(--vp-ivory); }
+.vampire-ui .grimoire .reader__md :is(ul, ol) { margin: 0 0 1em; padding-left: 1.4em; font: 400 18px/1.65 var(--font-narrative); }
+.vampire-ui .grimoire .reader__md blockquote { margin: 0 0 1em; padding-left: 16px; border-left: 1px solid var(--vp-gold); font-style: italic; color: #d8cfc3; }
+.vampire-ui .grimoire .reader__system { margin: 0 0 1em; padding: 12px 16px; border: 1px solid var(--vp-line-strong); border-left: 2px solid var(--vp-gold); background: var(--vp-night); }
+.vampire-ui .grimoire .reader__system p { margin: 0; font: 400 16px/1.6 var(--font-sans); }
+.vampire-ui .grimoire .reader__md > .reader__system:first-child + p::first-letter { float: none; }
+.vampire-ui .grimoire .rmeta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; margin: 0 0 22px; padding: 14px 0; border-top: 1px solid var(--vp-line); border-bottom: 1px solid var(--vp-line); }
+.vampire-ui .grimoire .rmeta dt { font: 600 13px/1.2 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--vp-gold); margin-bottom: 4px; }
+.vampire-ui .grimoire .rmeta dd { margin: 0; font-size: 16px; color: var(--vp-ivory); }
+.vampire-ui .grimoire .ingr { margin-bottom: 24px; padding: 14px 18px; border-left: 1px solid var(--vp-gold); background: rgba(168,139,87,.06); }
+.vampire-ui .grimoire .ingr .caps { margin: 0 0 6px; color: var(--vp-gold); }
+.vampire-ui .grimoire .ingr p { margin: 0; font: italic 400 18px/1.6 var(--font-narrative); color: var(--vp-ivory); }
+.vampire-ui .grimoire .rite__t { margin: 0 0 12px; font: 500 26px/1.2 var(--font-display); }
+.vampire-ui .grimoire .rite ol { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 14px; }
+.vampire-ui .grimoire .rite li { counter-increment: s; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px; font: 400 18px/1.65 var(--font-narrative); color: var(--vp-ivory); }
+.vampire-ui .grimoire .rite li::before { content: counter(s); width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid var(--vp-gold); color: var(--vp-gold); font: 600 15px/1 var(--font-sans); margin-top: 2px; }
+/* Tiroir de filtres mobile (ouvert par « Filtres ») */
+.vampire-ui .drawer-layer { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; }
+.vampire-ui .drawer__backdrop { position: absolute; inset: 0; background: rgba(5,4,6,.78); }
+.vampire-ui .drawer { position: relative; width: 100%; max-height: 80vh; overflow: auto; border-top: 1px solid var(--vp-line-strong); background: var(--vp-surface); padding: 16px; display: grid; gap: 18px; overscroll-behavior: contain; }
+.vampire-ui .drawer__h { display: flex; justify-content: space-between; align-items: center; }
+.vampire-ui .drawer__t { margin: 0; font: 500 24px/1 var(--font-display); }
+.vampire-ui .drawer .dialog__x { position: static; }
+
+@media (max-width: 1080px) {
+  .vampire-ui .grimoire .gread { grid-template-columns: 240px minmax(0, 1fr); }
+}
+@media (min-width: 761px) {
+  .vampire-ui .drawer-layer { display: none; }
+}
+@media (max-width: 760px) {
+  .vampire-ui .grimoire .gbar__filters { display: inline-flex; flex: none; padding: 0 14px; }
+  .vampire-ui .grimoire .gbar { gap: 8px; }
+  .vampire-ui .grimoire .glayout { grid-template-columns: 1fr; }
+  .vampire-ui .grimoire .gfilters { display: none; }
+  .vampire-ui .grimoire .rcards { grid-template-columns: 1fr; }
+  .vampire-ui .grimoire .gread { grid-template-columns: 1fr; }
+  .vampire-ui .grimoire .gread__list { display: none; }
+  .vampire-ui .grimoire .reader { padding: 16px 16px 28px; margin: 0 calc(-1 * var(--gutter)); border-left: 0; border-right: 0; }
+  .vampire-ui .grimoire .reader__back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; background: none; border: 0; color: var(--vp-gold); font: 600 15px/1 var(--font-sans); cursor: pointer; justify-self: start; }
+  .vampire-ui .grimoire .reader__back svg { width: 18px; height: 18px; }
+  .vampire-ui .grimoire .reader__x { display: none; }
+  .vampire-ui .grimoire .reader__head { padding-right: 0; }
+  .vampire-ui .grimoire .reader__title { font-size: 32px; }
+  .vampire-ui .grimoire .reader__md p { font-size: 18px; }
+  .vampire-ui .grimoire .rmeta { grid-template-columns: 1fr; }
+  .vampire-ui .grimoire .rite li { font-size: 17px; }
+}
