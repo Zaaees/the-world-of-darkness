@@ -651,6 +651,7 @@ export default function VampireSheet() {
 
   // La Vitae du bot est celle du joueur connecté : jamais montrée ni dépensée sur un PNJ ou en mode Caïn.
   const playerVitae = !npcCharacter && !isCainMode ? vitaeState : null;
+  const showBonds = Boolean(guildId) && !npcCharacter && !isCainMode;
 
   // En-tête : joueur (instrument Soif / Vitae), tableau de bord MJ ou PNJ ouvert.
   const mastMode = npcCharacter ? 'npc' : isCainMode ? 'gm' : 'player';
@@ -832,7 +833,7 @@ export default function VampireSheet() {
             />
           )}
 
-          <main data-active-tab={activeTab} className={['character', 'sheet', 'disciplines', 'rituals'].includes(activeTab) ? 'vp-content' : `vp-content mx-auto p-6 space-y-10 ${activeTab === 'rules' ? 'max-w-[1600px]' : 'max-w-2xl'}`}>
+          <main data-active-tab={activeTab} className="vp-content">
 
             {actionToSubmit && <SceneSubmission action={actionToSubmit} onClose={() => setActionToSubmit(null)} onSubmit={context => handleSubmitAction(actionToSubmit, context)} />}
             {/* ONGLET RÈGLEMENT */}
@@ -907,21 +908,37 @@ export default function VampireSheet() {
               />
             )}
 
-            {/* ONGLET GOULES */}
+            {/* ONGLET GOULES & LIENS : registre et liens de sang côte à côte (liens v5) */}
             {activeTab === 'ghouls' && (
-              <GhoulsTab
-                ghouls={activeChar.ghouls || []}
-                clan={activeChar.clan}
-                bloodPotency={activeChar.bloodPotency}
-                onUpdateGhouls={(updatedGhouls) => {
-                  const updated = { ...activeChar, ghouls: updatedGhouls };
-                  setCharacter(updated);
-                  return saveCharacter(updated);
-                }}
-              />
-            )}
-            {activeTab === 'ghouls' && guildId && !npcCharacter && !isCainMode && (
-              <BloodBondsSection discordUserId={discordUser.id} guildId={guildId.toString()} />
+              <div className="liens">
+                <div className="band band--corridor" aria-hidden="true" />
+                <div className="content liens__content">
+                  {showBonds && (
+                    <nav className="jumpl" aria-label={siteText("vampire.text.01596")}>
+                      <a href="#reg-title"><SiteText contentKey="vampire.text.01279" /></a>
+                      <a href="#bonds-title"><SiteText contentKey="vampire.bonds.title" /></a>
+                    </nav>
+                  )}
+                  <div className={showBonds ? 'liens__grid' : 'liens__solo'}>
+                    <GhoulsTab
+                      ghouls={activeChar.ghouls || []}
+                      clan={activeChar.clan}
+                      bloodPotency={activeChar.bloodPotency}
+                      vitae={playerVitae ? playerVitae.vitae : null}
+                      maxVitae={playerVitae ? playerVitae.max_vitae : null}
+                      onUpdateGhouls={(updatedGhouls) => {
+                        const updated = { ...activeChar, ghouls: updatedGhouls };
+                        setCharacter(updated);
+                        return saveCharacter(updated);
+                      }}
+                    />
+                    {showBonds && (
+                      <BloodBondsSection discordUserId={discordUser.id} guildId={guildId.toString()}
+                        vitae={playerVitae ? playerVitae.vitae : null} maxVitae={playerVitae ? playerVitae.max_vitae : null} />
+                    )}
+                  </div>
+                </div>
+              </div>
             )}
 
           </main>

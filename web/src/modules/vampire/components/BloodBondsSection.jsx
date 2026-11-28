@@ -1,32 +1,100 @@
 import React, { useEffect, useState } from 'react';
-import { Link2 } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Lock, Users } from 'lucide-react';
 import CatalogText from '../../../core/content/CatalogText';
 import SiteText from '../../../core/content/SiteText';
 import { siteText, useSiteContent } from '../../../core/content/store';
 import { apiFetch } from '../../../core/api';
 import { API_URL } from '../../../config';
+import { thirstFromVitae } from '../lib/thirst';
+
+const PIPS = [0, 1, 2, 3, 4];
+
+// Stade du lien : marques or de 1 à 3, le stade 3 plus lourd (liens v5). Le texte « Stade n » reste lu.
+function renderStage(stage) {
+  return (
+    <span className={`stage${stage === 3 ? ' stage--3' : ''}`}>
+      <span className="smarks" aria-hidden="true">{[1, 2, 3].map(n => <i key={n} className={n <= stage ? 'on' : undefined} />)}</span>
+      <span>{siteText('vampire.bonds.stage', { v0: stage })}</span>
+    </span>
+  );
+}
 
 // Rendu d'une ligne (fonction simple, pas un composant : un composant par fichier).
-function renderBond(bond, name, npc, details) {
+// potency : Puissance du régnant, affichée sous son nom (PNJ, ou lien au stade 3 dont le défi coûte cette Puissance).
+function renderBond(bond, name, npc, potency, details) {
   return (
-    <li key={bond.id} className="bg-stone-900/40 border border-stone-800 rounded-lg p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-serif text-stone-200 break-words min-w-0">
+    <li key={bond.id} className={`bond bond--${bond.stage}`}>
+      <div className="bond__top">
+        <span className="bond__name">
           {name}
-          {npc && (
-            <span className="ml-2 text-[10px] uppercase tracking-wider text-stone-500"><SiteText contentKey="vampire.bonds.npc" /></span>
+          {(npc || potency != null) && (
+            <span className="npc nowrap">
+              {npc && <><SiteText contentKey="vampire.bonds.npc" />{potency != null && <span className="sep" aria-hidden="true">·</span>}</>}
+              {potency != null && <span>{siteText('vampire.bonds.admin.rank', { v0: potency })}</span>}
+            </span>
           )}
         </span>
-        <span className="text-[10px] uppercase tracking-wider text-red-300 bg-red-900/30 border border-red-800 rounded px-2 py-0.5">
-          {siteText('vampire.bonds.stage', { v0: bond.stage })}
-        </span>
+        {renderStage(bond.stage)}
       </div>
       {details}
     </li>
   );
 }
 
-export default function BloodBondsSection({ discordUserId, guildId }) {
+// Aperçu d'un défi (« Vitae 10 → 6 · Soif 2 → 3 ») : le coût est la Puissance du régnant (defy_cost du serveur).
+function renderDefy(bond, vitae, maxVitae) {
+  const cost = bond.defy_cost;
+  const knowsVitae = vitae !== null && maxVitae !== null && typeof cost === 'number';
+  const canPay = knowsVitae && vitae >= cost;
+  const after = canPay ? vitae - cost : null;
+  const thirstNow = knowsVitae ? thirstFromVitae(vitae, maxVitae) : null;
+  const thirstAfter = canPay ? thirstFromVitae(after, maxVitae) : null;
+  return (
+    <div className="defy">
+      <p className="defy__rule">{siteText('vampire.bonds.defy', { v0: bond.regnant_name, v1: cost })}</p>
+      {canPay && (
+        <div className="conseq">
+          <p className="conseq__line">
+            <span className="conseq__k"><SiteText contentKey="vampire.text.03114" /></span>{' '}
+            <span className="sr-only">{siteText('vampire.text.03040', { v1: vitae, v2: after, v3: thirstNow, v4: thirstAfter })}</span>
+            <span className="nowrap" aria-hidden="true">
+              {siteText('vampire.text.01593')} <b>{vitae}</b> <ArrowRight className="ic" /> <b>{after}</b> / {maxVitae}
+            </span>
+            <span className="nowrap" aria-hidden="true">
+              <span className="sep">·</span> {siteText('vampire.text.03037')} <b>{thirstNow}</b> <ArrowRight className="ic" /> <b className={thirstAfter > thirstNow ? 'conseq__to' : undefined}>{thirstAfter}</b>
+              {thirstAfter > thirstNow && <span className="conseq__up">+{thirstAfter - thirstNow}</span>}
+            </span>
+          </p>
+          <span className="thirst-pips conseq__pips" aria-hidden="true">
+            {PIPS.map(i => <i key={i} className={i < thirstNow ? 'on' : i < thirstAfter ? 'next' : undefined} />)}
+          </span>
+        </div>
+      )}
+      {canPay && thirstAfter === 5 && (
+        <div className="notice notice--frenzy" role="alert">
+          <AlertTriangle className="ic" aria-hidden="true" /><p><SiteText contentKey="vampire.text.03117" /></p>
+        </div>
+      )}
+      {knowsVitae && !canPay && (
+        <>
+          <div className="conseq conseq--low">
+            <p className="conseq__line">
+              <span className="conseq__k"><SiteText contentKey="vampire.text.03114" /></span>{' '}
+              <span className="nowrap">{siteText('vampire.text.01593')} <b>{vitae}</b> / {maxVitae}</span>
+            </p>
+          </div>
+          <div className="notice notice--short">
+            <Lock className="ic" aria-hidden="true" /><p><SiteText contentKey="vampire.text.03098" /></p>
+          </div>
+        </>
+      )}
+      <p className="defy__help"><SiteText contentKey="vampire.text.03115" /></p>
+    </div>
+  );
+}
+
+// vitae / maxVitae : Vitae du joueur connecté, pour l'aperçu du défi (null : pas d'aperçu).
+export default function BloodBondsSection({ discordUserId, guildId, vitae = null, maxVitae = null }) {
   useSiteContent();
   const [state, setState] = useState({ status: 'loading', boundTo: [], drankFromMe: [], error: null });
 
@@ -55,56 +123,53 @@ export default function BloodBondsSection({ discordUserId, guildId }) {
   const empty = status === 'ready' && boundTo.length === 0 && drankFromMe.length === 0;
 
   return (
-    <section className="space-y-4">
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-full bg-stone-900 border border-stone-800 flex items-center justify-center text-red-600 flex-shrink-0">
-          <Link2 size={20} />
-        </div>
-        <h2 className="text-xl font-serif text-stone-200"><SiteText contentKey="vampire.bonds.title" /></h2>
-      </div>
+    <aside className="bonds" aria-labelledby="bonds-title">
+      <h2 className="h-block h-block--rule" id="bonds-title"><SiteText contentKey="vampire.bonds.title" /></h2>
 
       {status === 'loading' && (
-        <p className="text-sm text-stone-500 italic"><SiteText contentKey="vampire.bonds.loading" /></p>
+        <p className="bonds__msg"><span className="spinner spinner--sm" aria-hidden="true" /><SiteText contentKey="vampire.bonds.loading" /></p>
       )}
 
       {status === 'error' && (
-        <div className="bg-red-900/30 border border-red-800 text-red-300 p-4 rounded text-sm">
-          <CatalogText scope="vampire" value={error} />
-        </div>
+        <p className="alert" role="alert">
+          <span className="err-ic" aria-hidden="true">!</span>
+          <span className="err-tag"><SiteText contentKey="vampire.text.01283" /></span>
+          <span><CatalogText scope="vampire" value={error} /></span>
+        </p>
       )}
 
-      {empty && (
-        <p className="text-sm text-stone-500 italic"><SiteText contentKey="vampire.bonds.empty" /></p>
-      )}
+      {empty && <p className="bonds__empty"><SiteText contentKey="vampire.bonds.empty" /></p>}
 
       {boundTo.length > 0 && (
-        <div className="space-y-2">
-          <h3 className="text-xs text-stone-500 uppercase tracking-wider"><SiteText contentKey="vampire.bonds.boundTo" /></h3>
-          <ul className="space-y-2">
-            {boundTo.map((bond) => renderBond(bond, bond.regnant_name, bond.regnant_kind === 'npc', (
-              <>
-                <p className="text-sm text-stone-400 mt-2 leading-relaxed">
-                  {siteText(`vampire.bonds.stage${bond.stage}`, { v0: bond.regnant_name })}
-                </p>
-                {bond.stage === 3 && (
-                  <p className="text-xs text-red-300/80 mt-2">
-                    {siteText('vampire.bonds.defy', { v0: bond.regnant_name, v1: bond.defy_cost })}
-                  </p>
-                )}
-              </>
-            )))}
+        <>
+          <h3 className="caps bonds__grp"><SiteText contentKey="vampire.bonds.boundTo" /></h3>
+          <ul className="bonds__list">
+            {boundTo.map((bond) => {
+              const npc = bond.regnant_kind === 'npc';
+              const potency = npc || bond.stage === 3 ? bond.defy_cost ?? bond.regnant_potency ?? null : null;
+              return renderBond(bond, bond.regnant_name, npc, potency, (
+                <>
+                  <p className="bond__line">{siteText(`vampire.bonds.stage${bond.stage}`, { v0: bond.regnant_name })}</p>
+                  {bond.stage === 3 && renderDefy(bond, vitae, maxVitae)}
+                </>
+              ));
+            })}
           </ul>
-        </div>
+        </>
       )}
 
       {drankFromMe.length > 0 && (
-        <div className="space-y-2">
-          <h3 className="text-xs text-stone-500 uppercase tracking-wider"><SiteText contentKey="vampire.bonds.drankFromMe" /></h3>
-          <ul className="space-y-2">
-            {drankFromMe.map((bond) => renderBond(bond, bond.thrall_name, false, null))}
+        <>
+          <h3 className="caps bonds__grp"><SiteText contentKey="vampire.bonds.drankFromMe" /></h3>
+          <ul className="bonds__list">
+            {drankFromMe.map((bond) => renderBond(bond, bond.thrall_name, false, null, null))}
           </ul>
-        </div>
+        </>
       )}
-    </section>
+
+      {status === 'ready' && (
+        <p className="bonds__mj"><Users className="ic" aria-hidden="true" /><span><SiteText contentKey="vampire.text.03116" /></span></p>
+      )}
+    </aside>
   );
 }

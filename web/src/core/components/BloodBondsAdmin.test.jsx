@@ -37,8 +37,8 @@ describe('Liens de sang (CAIN)', () => {
     expect(screen.getAllByText('Alice').length).toBeGreaterThan(0);
     expect(screen.getByText('PNJ')).toBeInTheDocument();
     expect(screen.getByText('Joueur')).toBeInTheDocument();
-    expect(screen.getAllByText('Rang 4').length).toBeGreaterThan(0);
-    expect(screen.getByText('Rang 2')).toBeInTheDocument();
+    expect(screen.getAllByText('Puissance 4').length).toBeGreaterThan(0);
+    expect(screen.getByText('Puissance 2')).toBeInTheDocument();
     expect(screen.queryByText(/null/)).toBeNull();
     const [url, options] = apiFetch.mock.calls[0];
     expect(url).toMatch(/\/api\/gm\/bonds$/);

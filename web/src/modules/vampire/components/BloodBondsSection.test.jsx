@@ -43,4 +43,21 @@ describe('Liens de sang', () => {
     render(<BloodBondsSection discordUserId="10" guildId="99"/>);
     await waitFor(() => expect(screen.getByText('Lecture impossible')).toBeInTheDocument());
   });
+
+  it('fait coûter le défi la Puissance du régnant et montre la dépense', async () => {
+    reply({success: true, bound_to: [bond({regnant_kind: 'npc', regnant_ref: 'npc_1', regnant_potency: 4, defy_cost: 4})], drank_from_me: []});
+    render(<BloodBondsSection discordUserId="10" guildId="99" vitae={10} maxVitae={18}/>);
+    expect(await screen.findByText(/Chaque action contre Victor vous coûte 4 Vitae/)).toBeInTheDocument();
+    expect(screen.getByText('Puissance 4')).toBeInTheDocument();
+    expect(screen.getByText('Si vous défiez ce lien :')).toBeInTheDocument();
+    expect(screen.getByText('Vitae 10 → 6 · Soif 2 → 3')).toBeInTheDocument();
+    expect(screen.getByText('Le coût suit la Puissance de votre régnant. Le défi se déclare dans le panneau : la commande /vampire sur Discord.')).toBeInTheDocument();
+  });
+
+  it('renvoie vers un MJ en cas de rupture, sans promettre de rendre le sang', async () => {
+    reply({success: true, bound_to: [bond()], drank_from_me: []});
+    const {container} = render(<BloodBondsSection discordUserId="10" guildId="99"/>);
+    expect(await screen.findByText('Si un lien se rompt, de quelque manière que ce soit, contactez un MJ.')).toBeInTheDocument();
+    expect(container.textContent).not.toContain('Le sang versé à sa création ne vous est pas rendu');
+  });
 });

@@ -10165,7 +10165,7 @@
   "vampire.text.01286": {
     "scope": "vampire",
     "source": "modules/vampire/components/GhoulsTab.jsx",
-    "default": "Liée par le sang, gagne une discipline. Limitée par le BP, coûte de la Vitae.",
+    "default": "Liée par le sang, gagne une discipline. Limitée par la Puissance, coûte de la Vitae.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -10183,7 +10183,7 @@
   "vampire.text.01288": {
     "scope": "vampire",
     "source": "modules/vampire/components/GhoulsTab.jsx",
-    "default": "Conditionnée mentalement, sans discipline. Limitée par le BP (Domination requise).",
+    "default": "Conditionnée mentalement, sans discipline. Limitée par la Puissance (Domination requise).",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -10867,7 +10867,7 @@
   "vampire.text.01370": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": " (sur Discord) et repose sur une ",
+    "default": " (sur Discord) et repose sur la ",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -10876,7 +10876,7 @@
   "vampire.text.01371": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Réserve de Vitae",
+    "default": "Vitae",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -10912,7 +10912,7 @@
   "vampire.text.01377": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Tous les vampires disposent d'une ",
+    "default": "Tous les vampires disposent de ",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -10921,7 +10921,7 @@
   "vampire.text.01378": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "réserve de Vitae",
+    "default": "Vitae",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -10930,7 +10930,7 @@
   "vampire.text.01379": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": ", dont la capacité augmente avec la puissance de sang. Cette réserve se vide à mesure que vous l'utilisez.",
+    "default": ", dont la capacité augmente avec la puissance de sang. Elle se vide à mesure que vous l'utilisez.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -11119,7 +11119,7 @@
   "vampire.text.01401": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": " (BP) mesure l'épaisseur et la puissance mystique de votre sang.",
+    "default": " mesure l'épaisseur et la puissance mystique de votre sang.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -11128,7 +11128,7 @@
   "vampire.text.01404": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Rang",
+    "default": "Puissance",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -11137,7 +11137,7 @@
   "vampire.text.01405": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Réserve Max",
+    "default": "Vitae max",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -11146,7 +11146,7 @@
   "vampire.text.01406": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Rang 1 (Sang Fluide)",
+    "default": "Puissance 1 (Sang Fluide)",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -11155,7 +11155,7 @@
   "vampire.text.01407": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Rang 2 (Sang Vif)",
+    "default": "Puissance 2 (Sang Vif)",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -11164,7 +11164,7 @@
   "vampire.text.01408": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Rang 3 (Sang Fort)",
+    "default": "Puissance 3 (Sang Fort)",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -11173,7 +11173,7 @@
   "vampire.text.01409": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Rang 4 (Sang Puissant)",
+    "default": "Puissance 4 (Sang Puissant)",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -11182,7 +11182,7 @@
   "vampire.text.01410": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Rang 5 (Zénith)",
+    "default": "Puissance 5 (Zénith)",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -11353,7 +11353,7 @@
   "vampire.text.01432": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Tout vampire peut dépenser de la Vitae pour repousser une discipline mentale d'un adversaire de rang égal ou supérieur. Le coût augmente drastiquement selon l'écart de puissance.",
+    "default": "Tout vampire peut dépenser de la Vitae pour repousser une discipline mentale d'un adversaire de Puissance égale ou supérieure. Le coût augmente drastiquement selon l'écart de puissance.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -11371,7 +11371,7 @@
   "vampire.text.01434": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": " Coût de résistance = Coût de la discipline × (BP de l'attaquant − BP du défenseur + 1)",
+    "default": " Coût de résistance = Coût de la discipline × (Puissance de l'attaquant − Puissance du défenseur + 1)",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -11434,7 +11434,7 @@
   "vampire.text.01442": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Le niveau de votre réserve de Vitae dicte votre comportement de prédateur et votre relation avec vos serviteurs.",
+    "default": "Le niveau de votre Vitae dicte votre comportement de prédateur et votre relation avec vos serviteurs.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -11542,7 +11542,7 @@
   "vampire.text.01455": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Réserve Pleine",
+    "default": "Vitae Pleine",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -11551,7 +11551,7 @@
   "vampire.text.01457": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Faim Croissante",
+    "default": "Soif Croissante",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -11596,7 +11596,7 @@
   "vampire.text.01464": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": ". Donnez le lien de la scène au panneau pour remplir votre réserve. La Bête gratte à la porte ; votre compulsion de clan dicte votre conduite.",
+    "default": ". Donnez le lien de la scène au panneau pour remplir votre Vitae. La Bête gratte à la porte ; votre compulsion de clan dicte votre conduite.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -11812,7 +11812,7 @@
   "vampire.bonds.admin.rank": {
     "scope": "vampire",
     "source": "core/components/BloodBondsAdmin.jsx",
-    "default": "Rang {v0}",
+    "default": "Puissance {v0}",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -12194,7 +12194,7 @@
   "vampire.rules.bond.03b": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": " : aucun autre sang ne vous prend tant que le lien tient. Agir contre lui reste possible, mais chaque action vous coûte autant de Vitae que son rang, avec « Défier le lien » du panneau.",
+    "default": " : aucun autre sang ne vous prend tant que le lien tient. Agir contre lui reste possible, mais chaque action vous coûte autant de Vitae que sa Puissance, avec « Défier le lien » du panneau.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -12691,7 +12691,7 @@
   "vampire.text.01524": {
     "scope": "vampire",
     "source": "modules/vampire/pages/ClanSelectionPage.jsx",
-    "default": "Choisis Ton Lignage",
+    "default": "Choisis ton lignage",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -25653,7 +25653,7 @@
   "vampire.text.02987": {
     "scope": "vampire",
     "source": "modules/vampire/components/GhoulsTab.jsx",
-    "default": "Lier une goule de sang coûte {v0} Vitae, pris sur votre réserve au moment de la création.",
+    "default": "Lier une goule de sang coûte {v0} Vitae, pris sur votre Vitae au moment de la création.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -25824,7 +25824,7 @@
   "vampire.text.03003": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Choisir un pouvoir, un exploit ou une régénération dans le menu prélève aussitôt son prix. Le bouton « Soif » sert aux dépenses libres : résistance mentale, prix convenu avec le MJ. Si votre réserve ne suffit pas, l'acte vous est refusé et rien n'est prélevé. Plus votre réserve baisse, plus la Bête se rapproche.",
+    "default": "Choisir un pouvoir, un exploit ou une régénération dans le menu prélève aussitôt son prix. Le bouton « Soif » sert aux dépenses libres : résistance mentale, prix convenu avec le MJ. Si votre Vitae ne suffit pas, l'acte vous est refusé et rien n'est prélevé. Plus votre Vitae baisse, plus la Bête se rapproche.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -25833,7 +25833,7 @@
   "vampire.text.03004": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "La chasse en off rend une part de votre réserve, une fois par nuit, tant qu'elle est encore à 40 % ou plus. En dessous, seule une scène de chasse jouée (son lien vous est demandé) la remplit. Au Zénith, plus de chasse en off : chaque repas se joue en scène. Même au repos, votre corps mort brûle lentement son sang au fil des nuits.",
+    "default": "La chasse en off rend une part de votre Vitae, une fois par nuit, tant qu'elle est encore à 40 % ou plus. En dessous, seule une scène de chasse jouée (son lien vous est demandé) la remplit. Au Zénith, plus de chasse en off : chaque repas se joue en scène. Même au repos, votre corps mort brûle lentement son sang au fil des nuits.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -25851,7 +25851,7 @@
   "vampire.text.03006": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Les Rangs du Sang",
+    "default": "Les Paliers de Puissance",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -25860,7 +25860,7 @@
   "vampire.text.03007": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Plus votre sang s'épaissit, plus votre réserve grandit, et plus le sang qui peut encore vous nourrir se fait rare. Votre rang ne dit ni votre âge, ni votre titre politique, ni votre autorité sur un autre personnage.",
+    "default": "Plus votre sang s'épaissit, plus votre Vitae max grandit, et plus le sang qui peut encore vous nourrir se fait rare. Votre Puissance ne dit ni votre âge, ni votre titre politique, ni votre autorité sur un autre personnage.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -25923,7 +25923,7 @@
   "vampire.text.03014": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": " Chaque épreuve rapporte selon votre rang. Plusieurs accomplissements distincts d'une même scène se cumulent, mais un même résultat ne se paie qu'une fois. Répéter une épreuve au même rang rapporte 100 %, puis 75 %, puis 50 % : la routine n'épaissit pas le sang. Certains actes, comme l'Étreinte ou la Diablerie, ne comptent qu'une seule fois et doivent naître du récit. Le MJ peut ajuster le montant à la validation.",
+    "default": " Chaque épreuve rapporte selon votre Puissance. Plusieurs accomplissements distincts d'une même scène se cumulent, mais un même résultat ne se paie qu'une fois. Répéter une épreuve à la même Puissance rapporte 100 %, puis 75 %, puis 50 % : la routine n'épaissit pas le sang. Certains actes, comme l'Étreinte ou la Diablerie, ne comptent qu'une seule fois et doivent naître du récit. Le MJ peut ajuster le montant à la validation.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -25932,7 +25932,7 @@
   "vampire.text.03015": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": " Les passages coûtent respectivement 30, 60, 120 et 200 points, et l'excédent vous suit au rang suivant. Chaque seuil demande aussi une clé : la voie de votre clan au rang actuel. Sans elle, vos points attendent ; la mutation survient dès sa validation. Votre réserve grandit alors, sans se remplir. Au Zénith, les objectifs d'héritage poursuivent votre récit sans nouveaux points.",
+    "default": " Les passages coûtent respectivement 30, 60, 120 et 200 points, et l'excédent vous suit à la Puissance suivante. Chaque seuil demande aussi une clé : la voie de votre clan à votre Puissance actuelle. Sans elle, vos points attendent ; la mutation survient dès sa validation. Votre Vitae max grandit alors, sans se remplir. Au Zénith, les objectifs d'héritage poursuivent votre récit sans nouveaux points.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -25950,7 +25950,7 @@
   "vampire.text.03017": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Le lien se resserre à chaque gorgée ; à la troisième, la transformation est accomplie. Lier une goule coûte 3 Vitae, versés à sa création dans le registre, et la libérer ne vous rend pas ce sang. Le nombre de goules dépend de votre rang (1 / 2 / 3 / 5 / 8).",
+    "default": "Le lien se resserre à chaque gorgée ; à la troisième, la transformation est accomplie. Lier une goule coûte 3 Vitae, versés à sa création dans le registre, et la libérer ne vous rend pas ce sang. Le nombre de goules dépend de votre Puissance (1 / 2 / 3 / 5 / 8).",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -25968,7 +25968,7 @@
   "vampire.text.03019": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": " dès le Sang Puissant, les clans maîtres de la Domination peuvent asservir un mortel par la seule volonté (une au rang 4, deux au Zénith). Elles ne coûtent pas de sang, mais n'héritent d'aucune discipline.",
+    "default": " dès le Sang Puissant, les clans maîtres de la Domination peuvent asservir un mortel par la seule volonté (une à Puissance 4, deux au Zénith). Elles ne coûtent pas de sang, mais n'héritent d'aucune discipline.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -26049,7 +26049,7 @@
   "vampire.text.03028": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Votre réserve tombe à zéro, ou du sang coule sous vos yeux alors que vous êtes Affamé. Elle s'apaise quand vous êtes rassasié.",
+    "default": "Votre Vitae tombe à zéro, ou du sang coule sous vos yeux alors que vous êtes Affamé. Elle s'apaise quand vous êtes rassasié.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -26103,7 +26103,7 @@
   "vampire.text.03034": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Ravaler la Bête coûte autant de Vitae que votre rang (le double pour un Brujah face à la Rage) ; face à un pouvoir, son prix de résistance habituel. Votre dernière goutte ne la retient pas, et à zéro, la Faim l'emporte d'office. Céder ne coûte rien : la Bête joue votre personnage, selon la directive du panneau, jusqu'à ce que sa cause disparaisse ou qu'on vous apaise ou vous maîtrise. Congédiez-la alors avec « La Bête se retire ».",
+    "default": "Ravaler la Bête coûte autant de Vitae que votre Puissance (le double pour un Brujah face à la Rage) ; face à un pouvoir, son prix de résistance habituel. Votre dernière goutte ne la retient pas, et à zéro, la Faim l'emporte d'office. Céder ne coûte rien : la Bête joue votre personnage, selon la directive du panneau, jusqu'à ce que sa cause disparaisse ou qu'on vous apaise ou vous maîtrise. Congédiez-la alors avec « La Bête se retire ».",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -26839,5 +26839,167 @@
     "public": false,
     "catalog": false,
     "variables": ["v0"]
+  },
+  "vampire.text.03109": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/GhoulsTab.jsx",
+    "default": "Après création :",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03110": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/GhoulsTab.jsx",
+    "default": "Limite atteinte ({v1} / {v2})",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v1", "v2"]
+  },
+  "vampire.text.03111": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/GhoulsTab.jsx",
+    "default": "Goule de l'Esprit : aucune Vitae versée.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03112": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/GhoulsTab.jsx",
+    "default": "Cette goule viderait votre Vitae : Soif 5, frénésie.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03113": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/GhoulsTab.jsx",
+    "default": "Vitae insuffisante : lier une goule de sang coûte 3 Vitae, vous en avez {v1}. « Créer Goule » reste indisponible tant que votre Vitae est sous 3.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v1"]
+  },
+  "vampire.text.03114": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/BloodBondsSection.jsx",
+    "default": "Si vous défiez ce lien :",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03115": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/BloodBondsSection.jsx",
+    "default": "Le coût suit la Puissance de votre régnant. Le défi se déclare dans le panneau : la commande /vampire sur Discord.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03116": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/BloodBondsSection.jsx",
+    "default": "Si un lien se rompt, de quelque manière que ce soit, contactez un MJ.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03117": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/BloodBondsSection.jsx",
+    "default": "Ce défi viderait votre Vitae : Soif 5, frénésie.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03118": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/RulesTab.jsx",
+    "default": "Sommaire",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03119": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/RulesTab.jsx",
+    "default": "Suite :",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03120": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/RulesTab.jsx",
+    "default": "Soif 0",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03121": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/RulesTab.jsx",
+    "default": "Soif 1 à 2",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03122": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/RulesTab.jsx",
+    "default": "Soif 3",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03123": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/RulesTab.jsx",
+    "default": "Soif 4 à 5",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03124": {
+    "scope": "vampire",
+    "source": "modules/vampire/pages/ClanSelectionPage.jsx",
+    "default": "Lignage",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03125": {
+    "scope": "vampire",
+    "source": "modules/vampire/pages/ClanSelectionPage.jsx",
+    "default": "Encore {v1} réponses à compléter : au moins 10 caractères chacune.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v1"]
+  },
+  "vampire.text.03126": {
+    "scope": "vampire",
+    "source": "modules/vampire/pages/ClanSelectionPage.jsx",
+    "default": "Encore 1 réponse à compléter : au moins 10 caractères.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
   }
 }
