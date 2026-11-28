@@ -2,14 +2,18 @@ import CatalogText from '../../../core/content/CatalogText';
 import { useSiteContent } from '../../../core/content/store';
 // site-content: migrated
 import SiteText from '../../../core/content/SiteText';
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { ChevronDown, BookOpen } from 'lucide-react';
 import starterPackData from '../../../assets/starter_pack_data.json';
 import { resolveClanId } from '../../../data/clanDescriptions';
 
-export default function StarterPackDisplay({ answers, clanId }) {
+// Réponses de « L'Éveil de votre Sang » (fiche v7).
+// variant="accordion" (lecture) : accordéon en ligne du socle, fermé par défaut, après l'Histoire ;
+// variant="list" (édition) : la seule liste questions / réponses, posée dans la colonne de l'Histoire.
+export default function StarterPackDisplay({ answers, clanId, variant = 'accordion' }) {
     useSiteContent();
     const [isOpen, setIsOpen] = useState(false);
+    const panelId = useId();
 
     if (!answers || (!answers.q1 && !answers.q2 && !answers.q3)) {
         return null;
@@ -23,49 +27,33 @@ export default function StarterPackDisplay({ answers, clanId }) {
     const q2 = clanQuestions[1] || "Comment percevez-vous la Bête qui sommeille en vous ?";
     const q3 = clanQuestions[2] || "Quel lien vous unit encore à l'humanité, si tant est qu'il en reste un ?";
 
+    const list = (
+        <dl className="qa">
+            {[[q1, answers.q1], [q2, answers.q2], [q3, answers.q3]].filter(([, answer]) => answer).map(([question, answer], i) => (
+                <div key={i}>
+                    <dt><CatalogText scope={"vampire"} value={question} /></dt>
+                    <dd className="whitespace-pre-line">{answer}</dd>
+                </div>
+            ))}
+        </dl>
+    );
+
+    if (variant === 'list') return list;
+
     return (
-        <div className="bg-stone-900/40 border border-stone-800 rounded-lg overflow-hidden mb-6">
+        <section className="awakening">
             <button
+                type="button"
+                className="accordion"
+                aria-expanded={isOpen}
+                aria-controls={panelId}
                 onClick={() => setIsOpen(!isOpen)}
-                className="w-full flex items-center justify-between p-4 bg-stone-900/80 hover:bg-stone-800/80 transition-colors"
             >
-                <div className="flex items-center gap-3">
-                    <BookOpen className="w-5 h-5 text-red-700" />
-                    <h3 className="text-lg font-serif text-stone-200"><SiteText contentKey="vampire.text.01477" /></h3>
-                </div>
-                <ChevronDown className={`w-5 h-5 text-stone-500 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />
+                <BookOpen className="ic" aria-hidden="true" />
+                <SiteText contentKey="vampire.text.01477" />
+                <ChevronDown className="ic chev" aria-hidden="true" />
             </button>
-
-            {isOpen && (
-                <div className="p-5 border-t border-stone-800/50 space-y-5 animate-in slide-in-from-top-2 duration-300">
-                    {answers.q1 && (
-                        <div className="pl-4 border-l-2 border-red-900/50">
-                            <p className="text-sm italic text-stone-500 mb-2"><CatalogText scope={"vampire"} value={q1} /></p>
-                            <p className="text-stone-300 whitespace-pre-line text-sm leading-relaxed">
-                                {answers.q1}
-                            </p>
-                        </div>
-                    )}
-
-                    {answers.q2 && (
-                        <div className="pl-4 border-l-2 border-red-900/50">
-                            <p className="text-sm italic text-stone-500 mb-2"><CatalogText scope={"vampire"} value={q2} /></p>
-                            <p className="text-stone-300 whitespace-pre-line text-sm leading-relaxed">
-                                {answers.q2}
-                            </p>
-                        </div>
-                    )}
-
-                    {answers.q3 && (
-                        <div className="pl-4 border-l-2 border-red-900/50">
-                            <p className="text-sm italic text-stone-500 mb-2"><CatalogText scope={"vampire"} value={q3} /></p>
-                            <p className="text-stone-300 whitespace-pre-line text-sm leading-relaxed">
-                                {answers.q3}
-                            </p>
-                        </div>
-                    )}
-                </div>
-            )}
-        </div>
+            {isOpen && <div id={panelId}>{list}</div>}
+        </section>
     );
 }

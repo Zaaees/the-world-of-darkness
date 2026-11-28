@@ -9506,7 +9506,7 @@
   "vampire.text.01212": {
     "scope": "vampire",
     "source": "modules/vampire/components/CharacterSheet.jsx",
-    "default": "Réessayer la synchronisation",
+    "default": "Enregistrer et renvoyer sur le forum",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -9524,7 +9524,7 @@
   "vampire.text.01214": {
     "scope": "vampire",
     "source": "modules/vampire/components/CharacterSheet.jsx",
-    "default": "Personnage",
+    "default": "Identité",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -9569,7 +9569,7 @@
   "vampire.text.01219": {
     "scope": "vampire",
     "source": "modules/vampire/components/CharacterSheet.jsx",
-    "default": "Mentalité (Avant l'Etreinte)",
+    "default": "Mentalité (Avant l'Étreinte)",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -9722,7 +9722,7 @@
   "vampire.text.01236": {
     "scope": "vampire",
     "source": "modules/vampire/components/CharacterSheet.jsx",
-    "default": "Mentalité Corrompue (Après l'Etreinte)",
+    "default": "Mentalité Corrompue (Après l'Étreinte)",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -9749,7 +9749,7 @@
   "vampire.text.01239": {
     "scope": "vampire",
     "source": "modules/vampire/components/CharacterSheet.jsx",
-    "default": "Votre vie avant l'Etreinte, les circonstances de votre mort, vos premières nuits... (Inspirez-vous des origines de votre légende ci-contre)",
+    "default": "Votre vie avant l'Étreinte, les circonstances de votre mort, vos premières nuits... (Inspirez-vous des origines de votre légende ci-contre)",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -20777,7 +20777,7 @@
   "vampire.text.02477": {
     "scope": "vampire",
     "source": "modules/vampire/components/CharacterSheet.jsx",
-    "default": "Fiche enregistrée. La synchronisation du nom reste à réessayer.",
+    "default": "Fiche enregistrée. Le nouveau nom n'est pas encore mis à jour sur le forum Discord.",
     "maxLength": 12000,
     "public": false,
     "catalog": true,
@@ -21501,7 +21501,7 @@
   "vampire.text.02557": {
     "scope": "vampire",
     "source": "modules/vampire/components/CharacterSheet.jsx",
-    "default": "Fiche enregistrée et publiée sur Discord.",
+    "default": "Fiche enregistrée et affichée sur le forum Discord.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -21510,7 +21510,7 @@
   "vampire.text.02558": {
     "scope": "vampire",
     "source": "modules/vampire/components/CharacterSheet.jsx",
-    "default": "Fiche enregistrée. La publication Discord reste à réessayer.",
+    "default": "Fiche enregistrée. Elle n'est pas encore affichée sur le forum Discord.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -26241,6 +26241,143 @@
     "scope": "vampire",
     "source": "modules/vampire/pages/LoginPage.jsx",
     "default": "Ce que la Bête et la Soif ont changé depuis l'Étreinte, tel que le joueur le décrit.",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03043": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/CharacterSheet.jsx",
+    "default": "Mettre à jour le nom sur le forum",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03044": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/CharacterSheet.jsx",
+    "default": "Sans portrait",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03045": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/CharacterSheet.jsx",
+    "default": "Ajouter une image",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03046": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/CharacterSheet.jsx",
+    "default": "Compléter",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03047": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/CharacterSheet.jsx",
+    "default": "L'Étreinte",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03048": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/CharacterSheet.jsx",
+    "default": "Seul le nom est requis.",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03049": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/CharacterSheet.jsx",
+    "default": "Seul le nom est requis pour enregistrer ; le reste peut attendre.",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03050": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/CharacterSheet.jsx",
+    "default": "Mentalités",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03051": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/CharacterSheet.jsx",
+    "default": "Exemple du clan",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03052": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/CharacterSheet.jsx",
+    "default": "Faire défiler",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03053": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/CharacterSheet.jsx",
+    "default": "facultatif",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03054": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/CharacterSheet.jsx",
+    "default": "Brouillon non enregistré · gardé sur cet appareil · {v1}",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": [
+      "v1"
+    ]
+  },
+  "vampire.text.03055": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/CharacterSheet.jsx",
+    "default": "Rien d'écrit pour l'instant · dès la première frappe, un brouillon non enregistré est gardé sur cet appareil",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03056": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/CharacterSheet.jsx",
+    "default": "Fermer sans enregistrer",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03057": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/CharacterSheet.jsx",
+    "default": "Ouverture de la fiche…",
     "maxLength": 12000,
     "public": true,
     "catalog": false,

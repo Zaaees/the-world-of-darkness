@@ -176,6 +176,8 @@ export default function VampireSheet() {
   const [vampireProfile, setVampireProfile] = useState(null);
 
   const [activeTab, setActiveTab] = useState('character'); // 'sheet', 'disciplines', 'ghouls', 'rituals'
+  // Fiche en édition : l'en-tête compact remplace l'en-tête complet (fiche v7, scène édition).
+  const [sheetEditing, setSheetEditing] = useState(false);
   const [hasRituals, setHasRituals] = useState(false);
   const [vitaeState, setVitaeState] = useState(null); // { vitae, max_vitae } du bot, null hors personnage joueur
   const [isCainMode, setIsCainMode] = useState(false);
@@ -808,30 +810,11 @@ export default function VampireSheet() {
   ) : null;
 
   return (
-    <div className="min-h-screen text-stone-300 selection:bg-red-900/50 pb-12">
-
-      {/* STATUS BAR */}
-      <div className={`border-b text-xs text-center py-2 flex items-center justify-center gap-2 ${error ? 'bg-red-900/30 border-red-700/50 text-red-200' : 'bg-stone-900/50 border-stone-800 text-stone-500'}`}>
-        {saving ? (
-          <>
-            <RefreshCw size={12} className="animate-spin" /><SiteText contentKey="vampire.text.01578" /></>
-        ) : error ? (
-          <>
-            {displayText("vampire", error)}
-            <button onClick={() => window.location.reload()} className="underline ml-2"><SiteText contentKey="vampire.text.01573" /></button>
-          </>
-        ) : lastSaved ? (
-          <>
-            <Save size={12} /><SiteText contentKey="vampire.text.01579" />{lastSaved.toLocaleTimeString()}
-          </>
-        ) : (
-          siteText("vampire.text.01580")
-        )}
-      </div>
+    <div className="min-h-screen text-stone-300 selection:bg-red-900/50">
 
       {/* EN-TÊTE : fiche complète sur l'onglet Fiche du joueur, compact et collant ailleurs (socle §15 à §17).
           Toujours visible pour permettre l'accès au bouton MJ. */}
-      {mastMode === 'player' && activeTab === 'character' ? (
+      {mastMode === 'player' && activeTab === 'character' && !sheetEditing ? (
         <SheetMast {...mastProps}>{gmToggle}</SheetMast>
       ) : (
         <CompactMast {...mastProps} mode={mastMode}>{gmToggle}</CompactMast>
@@ -950,7 +933,7 @@ export default function VampireSheet() {
             />
           )}
 
-          <main data-active-tab={activeTab} className={`vp-content mx-auto p-6 space-y-10 ${activeTab === 'rules' || activeTab === 'rituals' ? 'max-w-[1600px]' : 'max-w-2xl'}`}>
+          <main data-active-tab={activeTab} className={activeTab === 'character' ? 'vp-content' : `vp-content mx-auto p-6 space-y-10 ${activeTab === 'rules' || activeTab === 'rituals' ? 'max-w-[1600px]' : 'max-w-2xl'}`}>
 
             {actionToSubmit && <SceneSubmission action={actionToSubmit} onClose={() => setActionToSubmit(null)} onSubmit={context => handleSubmitAction(actionToSubmit, context)} />}
             {/* ONGLET RÈGLEMENT */}
@@ -963,6 +946,7 @@ export default function VampireSheet() {
               <CharacterSheet
                 key={npcCharacter?.id || discordUser.id}
                 draftId={npcCharacter?.id || `${guildId}:${discordUser.id}`}
+                onEditingChange={setSheetEditing}
                 userId={discordUser.id}
                 guildId={guildId}
                 // Passer les données du PNJ si on est en mode édition PNJ
@@ -1154,6 +1138,26 @@ export default function VampireSheet() {
         </>
       )
       }
+      {/* PIED DE PAGE : état de la connexion et des sauvegardes (socle .status) */}
+      <footer className={`status${error ? ' status--error' : ''}`}>
+        <p role="status">
+          {saving ? (
+            <>
+              <RefreshCw className="ic animate-spin" aria-hidden="true" /><SiteText contentKey="vampire.text.01578" /></>
+          ) : error ? (
+            <>
+              {displayText("vampire", error)}
+              <button type="button" onClick={() => window.location.reload()} className="btn btn--link status__retry"><SiteText contentKey="vampire.text.01573" /></button>
+            </>
+          ) : lastSaved ? (
+            <>
+              <Save className="ic" aria-hidden="true" /><SiteText contentKey="vampire.text.01579" />{lastSaved.toLocaleTimeString()}
+            </>
+          ) : (
+            siteText("vampire.text.01580")
+          )}
+        </p>
+      </footer>
     </div >
   );
 }

@@ -128,6 +128,10 @@ const tab = name => ({ click: { sel: 'button', text: name } });
 const SCENES = {
     login: { label: 'Connexion', data: d => { d.authenticated = false; } },
     fiche: { label: 'Onglet Fiche (Toreador, Puissance 2, Vitae 4 / 8)' },
+    'fiche-edition': { label: 'Onglet Fiche en édition (après « Modifier », brouillon en cours)',
+        steps: [{ click: { sel: 'button', text: 'Modifier' } }, { type: { sel: '#sheet-sex', value: '[placeholder]' } }] },
+    'fiche-vide': { label: 'Onglet Fiche inexistante (édition directe)',
+        data: d => { d.sheet = { success: true, exists: false }; d.vitae = vitaeFor(1, 5); Object.assign(d.character, { bloodPotency: 1 }); } },
     vitae: { label: 'Onglet Vitae (historique, clé de Puissance accomplie)',
         data: d => { Object.assign(d.character, { saturationPoints: 41, history: vitaeHistory, completedActions: ['vitae_first_hunt'], pendingActions: ['vitae_masquerade'] }); },
         steps: [tab('Vitae')] },
@@ -270,6 +274,18 @@ async function play() {
     await idle();
     for (const step of scene.steps || []) {
         if (step.wait) { await sleep(step.wait); continue; }
+        if (step.type) {
+            // Frappe dans un champ contrôlé par React (setter natif + événement input).
+            let field = null;
+            for (let t = 0; !(field = document.querySelector(step.type.sel)) && t < 150; t++) await sleep(100);
+            if (!field) { errors.push(JSON.stringify(step.type)); break; }
+            const proto = field instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+            Object.getOwnPropertyDescriptor(proto, 'value').set.call(field, step.type.value);
+            field.dispatchEvent(new Event('input', { bubbles: true }));
+            field.blur();
+            await idle();
+            continue;
+        }
         const target = typeof step.click === 'string' ? { sel: 'button', text: step.click } : step.click;
         let el = null;
         for (let t = 0; !(el = find(target)) && t < (step.optional ? 30 : 150); t++) await sleep(100);

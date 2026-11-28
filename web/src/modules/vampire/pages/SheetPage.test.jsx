@@ -8,7 +8,7 @@ vi.mock('../components/DisciplinesTab', () => ({ default: ({ vitae, maxVitae, on
 vi.mock('../components/GhoulsTab', () => ({ default: () => <div data-testid="ghouls-tab">Ghouls</div> }));
 vi.mock('../components/RitualsTab', () => ({ default: () => <div data-testid="rituals-tab">Rituals</div> }));
 vi.mock('../components/RulesTab', () => ({ default: () => <div data-testid="rules-tab">Rules</div> }));
-vi.mock('../components/CharacterSheet', () => ({ default: ({ onSave }) => <div data-testid="character-sheet">Character Sheet{onSave && <button onClick={() => onSave({ name: 'PNJ Test', image_url: '' })}>Enregistrer la fiche</button>}</div> }));
+vi.mock('../components/CharacterSheet', () => ({ default: ({ onSave, onEditingChange }) => <div data-testid="character-sheet">Character Sheet{onSave && <button onClick={() => onSave({ name: 'PNJ Test', image_url: '' })}>Enregistrer la fiche</button>}<button onClick={() => onEditingChange?.(true)}>Passer en édition</button><button onClick={() => onEditingChange?.(false)}>Revenir en lecture</button></div> }));
 vi.mock('../components/NpcPublicPanel', () => ({ default: ({ onUpdated }) => <button onClick={() => onUpdated({ camp: 'neutre' })}>Changer le camp</button> }));
 vi.mock('./ClanSelectionPage', () => ({ default: () => <div data-testid="clan-selection">Clan Selection</div> }));
 vi.mock('../../../core/components/GmDashboard', () => ({ default: ({ onSelectNpc }) => <div data-testid="gm-dashboard">GM Dashboard<button onClick={() => onSelectNpc({ id: 'npc-1', name: 'PNJ Test', clan: 'brujah' })}>Choisir un PNJ</button></div> }));
@@ -151,6 +151,44 @@ describe('SheetPage', () => {
         expect(tab).toHaveAttribute('data-spend', 'no');
         expect(screen.queryByRole('meter')).not.toBeInTheDocument();
         expect(mockFetch.mock.calls.some(([url, o]) => url.endsWith('/api/vampire/vitae') && o?.method === 'POST')).toBe(false);
+    });
+
+    it('swaps the full header for the compact one while the Fiche is being edited', async () => {
+        Storage.prototype.getItem = vi.fn(key => key === 'discord_token' ? 'fake-token' : null);
+        mockFetch.mockImplementation(async url => {
+            let data = { success: true };
+            if (url.includes('discord.com/')) data = { id: '123', username: 'Joueur' };
+            else if (url.endsWith('/api/guild')) data = { success: true, guild_id: '456' };
+            else if (url.endsWith('/api/vampire/profile')) data = { success: true, has_vampire_role: true, clan: 'brujah' };
+            else if (url.endsWith('/api/vampire/character')) data = { success: true, character: { name: 'Alice', clan: 'brujah', race: 'vampire' } };
+            return { ok: true, json: async () => data };
+        });
+        const { container } = render(<SheetPage />);
+        await screen.findByTestId('character-sheet');
+        expect(container.querySelector('header.mast')).not.toHaveClass('mast--compact');
+        fireEvent.click(screen.getByRole('button', { name: 'Passer en édition' }));
+        expect(container.querySelector('header.mast')).toHaveClass('mast--compact');
+        fireEvent.click(screen.getByRole('button', { name: 'Revenir en lecture' }));
+        expect(container.querySelector('header.mast')).not.toHaveClass('mast--compact');
+    });
+
+    it('shows the connection status in the page footer (socle .status)', async () => {
+        Storage.prototype.getItem = vi.fn(key => key === 'discord_token' ? 'fake-token' : null);
+        mockFetch.mockImplementation(async url => {
+            let data = { success: true };
+            if (url.includes('discord.com/')) data = { id: '123', username: 'Joueur' };
+            else if (url.endsWith('/api/guild')) data = { success: true, guild_id: '456' };
+            else if (url.endsWith('/api/vampire/profile')) data = { success: true, has_vampire_role: true, clan: 'brujah' };
+            else if (url.endsWith('/api/vampire/character')) data = { success: true, character: { name: 'Alice', clan: 'brujah', race: 'vampire' } };
+            return { ok: true, json: async () => data };
+        });
+        render(<SheetPage />);
+        await screen.findByTestId('character-sheet');
+        const status = screen.getByText('Connecté à Google Sheets');
+        expect(status).toHaveAttribute('role', 'status');
+        const footer = status.closest('footer');
+        expect(footer).toHaveClass('status');
+        expect(footer.compareDocumentPosition(screen.getByTestId('character-sheet')) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
     });
 
     beforeEach(() => {
