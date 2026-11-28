@@ -26182,5 +26182,50 @@
     "public": false,
     "catalog": false,
     "variables": []
+  },
+  "vampire.text.03037": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/ThirstInstrument.jsx",
+    "default": "Soif",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03038": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/ThirstInstrument.jsx",
+    "default": "frénésie",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03039": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/ThirstInstrument.jsx",
+    "default": "Soif {v1} sur 5, Vitae {v2} sur {v3}",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": [
+      "v1",
+      "v2",
+      "v3"
+    ]
+  },
+  "vampire.text.03040": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/ThirstInstrument.jsx",
+    "default": "Vitae {v1} → {v2} · Soif {v3} → {v4}",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": [
+      "v1",
+      "v2",
+      "v3",
+      "v4"
+    ]
   }
 }

@@ -9,21 +9,11 @@ import { createRoot } from 'react-dom/client';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import bloodActions from '../../data/blood_actions.json';
 import './index.css';
+import { thirstFromVitae, vitaeMax } from './modules/vampire/lib/thirst';
 
 // ---------------------------------------------------------------------------
 // Vitae et Soif : une seule valeur. Max par Puissance, Soif dérivée du pourcentage (table des contraintes).
 // ---------------------------------------------------------------------------
-const VITAE_MAX = { 1: 5, 2: 8, 3: 12, 4: 18, 5: 25 };
-const vitaeMax = potency => VITAE_MAX[Math.min(Math.max(potency || 1, 1), 5)];
-const soifFromVitae = (vitae, max) => {
-    if (!max || vitae <= 0) return 5;
-    const pct = (vitae / max) * 100;
-    if (pct >= 80) return 0;
-    if (pct >= 60) return 1;
-    if (pct >= 40) return 2;
-    if (pct >= 20) return 3;
-    return 4;
-};
 const vitaeFor = (potency, vitae) => ({ vitae, max_vitae: vitaeMax(potency) });
 
 // ---------------------------------------------------------------------------
@@ -186,7 +176,7 @@ scene?.data?.(data);
 if (data.vitae.max_vitae !== vitaeMax(data.character.bloodPotency)) {
     console.error('[banc] Vitae max incohérente avec la Puissance :', data.vitae, data.character.bloodPotency);
 }
-if (scene) console.info(`[banc] ${sceneId} : Vitae ${data.vitae.vitae} / ${data.vitae.max_vitae} → Soif ${soifFromVitae(data.vitae.vitae, data.vitae.max_vitae)}`);
+if (scene) console.info(`[banc] ${sceneId} : Vitae ${data.vitae.vitae} / ${data.vitae.max_vitae} → Soif ${thirstFromVitae(data.vitae.vitae, data.vitae.max_vitae)}`);
 
 const memory = new Map();
 const fakeStorage = {
