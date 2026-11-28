@@ -55,4 +55,16 @@ describe('RitualsTab focus', () => {
         expect(document.activeElement).toBe(document.querySelector('.gbar .search__in'));
         expect(document.activeElement?.tagName).toBe('INPUT');
     });
+
+    it('leaves focus on the clicked card when switching from one ritual to another', async () => {
+        fireEvent.click(await renderTab());
+        await screen.findByRole('heading', { level: 2, name: 'Communication avec le Sire' });
+        const other = document.querySelector('.gread__list button.rcard[data-ritual-id="r-appel"]');
+        expect(other).not.toBeNull();
+        other.focus();
+        fireEvent.click(other);
+        await screen.findByRole('heading', { level: 2, name: "L'Appel du Sang" });
+        expect(document.activeElement).toBe(other);
+        expect(document.activeElement).not.toBe(document.body);
+    });
 });

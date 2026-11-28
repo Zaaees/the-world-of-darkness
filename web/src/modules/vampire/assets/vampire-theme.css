@@ -1159,6 +1159,8 @@
 .vampire-ui .grimoire .rcard__name { font: 500 21px/1.2 var(--font-display); color: var(--vp-ivory); }
 .vampire-ui .grimoire .rcard__meta { font-size: 14px; color: var(--vp-muted); }
 .vampire-ui .grimoire .rcard.is-active { border-color: var(--vp-gold); box-shadow: inset 2px 0 var(--vp-gold); }
+/* Cibles du focus (ouverture / fermeture d'un rituel) : l'en-tête collant ne doit pas les couvrir. */
+.vampire-ui .grimoire :is(.reader__title, .rcard) { scroll-margin-top: calc(var(--mast-h) + 16px); }
 .vampire-ui .grimoire .rcards--list { grid-template-columns: 1fr; margin-top: 12px; gap: 8px; }
 .vampire-ui .grimoire .rempty { padding: 26px; border: 1px solid var(--vp-line); background: var(--vp-surface); display: grid; justify-items: center; text-align: center; gap: 6px; }
 .vampire-ui .grimoire .rempty__t { margin: 0; font: 500 24px/1.2 var(--font-display); }

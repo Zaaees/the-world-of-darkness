@@ -41,8 +41,11 @@ export default function RitualsTab({ userId, guildId, isCainMode, isGm = false, 
         const root = rootRef.current;
         if (!root) return;
         if (selectedId !== null) {
+            // Seulement à l'ouverture (index → lecteur). En passant d'un rituel à l'autre depuis la liste latérale,
+            // l'ancien lecteur est encore monté pendant son animation de sortie : le focus reste sur la carte cliquée.
+            const opening = lastOpenedRef.current === null;
             lastOpenedRef.current = selectedId;
-            root.querySelector('.reader__title')?.focus();
+            if (opening) root.querySelector('.reader__title')?.focus();
             return;
         }
         if (lastOpenedRef.current === null) return;
