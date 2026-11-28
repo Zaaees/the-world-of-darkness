@@ -1,6 +1,6 @@
 import React from 'react';
 import {act, fireEvent, render, screen} from '@testing-library/react';
-import {afterEach, describe, expect, it} from 'vitest';
+import {afterEach, describe, expect, it, vi} from 'vitest';
 import RulesTab from './RulesTab';
 
 describe('Règlement : Lien de sang', () => {
@@ -85,5 +85,39 @@ describe('Règlement : sommaire et sections', () => {
   it('titre le tableau des paliers « Les Paliers de Puissance »', () => {
     render(<RulesTab setActiveTab={() => {}} />);
     expect(screen.getByRole('heading', {name: 'Les Paliers de Puissance'})).toBeInTheDocument();
+  });
+
+  // Laisse passer les requestAnimationFrame (land() pose le titre à la frame suivante).
+  const frames = () => act(() => new Promise(resolve => setTimeout(resolve, 50)));
+
+  it('ne saute pas à l’ancre quand la largeur franchit 760 px (rotation, redimensionnement)', async () => {
+    const setMobile = mockMedia(false);
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    window.history.replaceState(null, '', '/#vitae');
+    render(<RulesTab setActiveTab={() => {}} />);
+    await frames();
+    expect(scroll).toHaveBeenCalled(); // l'ancre du chargement est bien posée
+    const other = screen.getAllByRole('link', {name: /Gestion de la Soif/})[0]; // lien du sommaire
+    other.focus();
+    scroll.mockClear();
+    setMobile(true);
+    await frames();
+    setMobile(false);
+    await frames();
+    expect(scroll).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(other);
+    delete Element.prototype.scrollIntoView;
+  });
+
+  it('garde le focus sur le bouton d’accordéon qui ouvre une section', async () => {
+    mockMedia(true);
+    render(<RulesTab setActiveTab={() => {}} />);
+    const toggle = screen.getByRole('button', {name: /La Bête et la Frénésie/});
+    toggle.focus();
+    fireEvent.click(toggle);
+    await frames();
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(document.activeElement).toBe(toggle);
   });
 });

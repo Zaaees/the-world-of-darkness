@@ -51,25 +51,32 @@ export default function RulesTab({ setActiveTab }) {
     }
 
     // Pose le titre de la section sous l'en-tête collant (scroll-margin-top) et lui rend le focus.
-    const land = useCallback((id, instant) => {
+    // focus : vrai pour une navigation (sommaire, ancre, « Suite ») ; faux pour l'accordéon, dont le bouton garde le focus.
+    const land = useCallback((id, instant, focus = true) => {
         requestAnimationFrame(() => {
             const title = document.getElementById(`h-${id}`);
             if (!title) return;
             title.scrollIntoView?.({ behavior: instant || reducedMotion() ? 'auto' : 'smooth', block: 'start' });
-            title.focus?.({ preventScroll: true });
+            if (focus) title.focus?.({ preventScroll: true });
         });
     }, []);
 
+    // Le mode courant est lu par go() sans en dépendre : go() reste stable, et l'effet d'ancre ne se rejoue pas quand
+    // la largeur franchit 760 px (rotation, redimensionnement : ni défilement, ni focus déplacé).
+    const mobileRef = useRef(mobile);
+    useEffect(() => { mobileRef.current = mobile; }, [mobile]);
+
     const go = useCallback((id, instant) => {
         if (!IDS.includes(id)) return;
-        if (mobile) { setTocOpen(false); setOpen(id); }
+        if (mobileRef.current) { setTocOpen(false); setOpen(id); }
         if (window.location.hash !== `#${id}`) {
             window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#${id}`);
         }
         land(id, instant);
-    }, [mobile, land]);
+    }, [land]);
 
-    // Ancre : au chargement et à chaque changement (lien partagé, retour arrière).
+    // Ancre : une fois au chargement, puis à chaque hashchange (lien partagé, retour arrière), jamais sur un
+    // changement de largeur (go et land sont stables).
     useEffect(() => {
         const initial = hashId();
         if (initial) land(initial, true);
@@ -113,7 +120,7 @@ export default function RulesTab({ setActiveTab }) {
     const toggle = (id) => {
         const opening = open !== id;
         setOpen(opening ? id : null);
-        if (opening) land(id);
+        if (opening) land(id, false, false); // défile au besoin ; le focus reste sur le bouton
     };
 
     const isShown = id => !mobile || open === id;
