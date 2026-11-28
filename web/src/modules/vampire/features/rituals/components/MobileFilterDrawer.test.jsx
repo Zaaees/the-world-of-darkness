@@ -136,4 +136,49 @@ describe('MobileFilterDrawer', () => {
             expect(dialog.getAttribute('aria-labelledby')).toBe('filter-drawer-title');
         });
     });
+
+    describe('Focus (fenêtre modale)', () => {
+        function Harness() {
+            const [open, setOpen] = React.useState(false);
+            return (
+                <>
+                    <button type="button" onClick={() => setOpen(true)}>Filtres</button>
+                    <MobileFilterDrawer isOpen={open} onClose={() => setOpen(false)} />
+                </>
+            );
+        }
+
+        test('moves focus inside on open and back to « Filtres » on close', () => {
+            render(<Harness />);
+            const opener = screen.getByRole('button', { name: 'Filtres' });
+            opener.focus();
+            fireEvent.click(opener);
+            const dialog = screen.getByRole('dialog');
+            expect(dialog.contains(document.activeElement)).toBe(true);
+            fireEvent.keyDown(document.activeElement, { key: 'Escape' });
+            expect(screen.queryByRole('dialog')).toBeNull();
+            expect(document.activeElement).toBe(opener);
+        });
+
+        test('Escape closes even when focus is outside the drawer', () => {
+            render(<MobileFilterDrawer isOpen={true} onClose={mockOnClose} />);
+            document.body.focus();
+            fireEvent.keyDown(document.body, { key: 'Escape' });
+            expect(mockOnClose).toHaveBeenCalledTimes(1);
+        });
+
+        test('keeps Tab inside the drawer (wraps both ways)', () => {
+            render(<MobileFilterDrawer isOpen={true} onClose={mockOnClose} />);
+            const dialog = screen.getByRole('dialog');
+            const focusable = dialog.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            expect(first).not.toBe(last);
+            last.focus();
+            fireEvent.keyDown(last, { key: 'Tab' });
+            expect(document.activeElement).toBe(first);
+            fireEvent.keyDown(first, { key: 'Tab', shiftKey: true });
+            expect(document.activeElement).toBe(last);
+        });
+    });
 });

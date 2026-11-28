@@ -88,7 +88,7 @@ const RitualReader = ({ ritual, onClose }) => {
                             <span><SiteText contentKey="vampire.text.01499" /><CatalogText scope={"vampire"} value={ritual.level} /></span>
                             {ritual.discipline && <>{' · '}<span><CatalogText scope={"vampire"} value={getDisciplineName(ritual.discipline)} /></span></>}
                         </p>
-                        <h2 className="reader__title" id={titleId}><CatalogText scope={"vampire"} value={ritual.name} /></h2>
+                        <h2 className="reader__title" id={titleId} tabIndex={-1}><CatalogText scope={"vampire"} value={ritual.name} /></h2>
                     </div>
                 </div>
                 {onClose && (

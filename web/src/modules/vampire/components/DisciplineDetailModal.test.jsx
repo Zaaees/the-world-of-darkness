@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import DisciplineDetailModal from './DisciplineDetailModal';
+import { updateContentState } from '../../../core/content/store';
 
 afterEach(cleanup);
 
@@ -83,5 +84,15 @@ describe('DisciplineDetailModal activation', () => {
     expect(screen.queryByRole('button', { name: /Utiliser/ })).toBeNull();
     expect(screen.queryByText(/Vitae :/)).toBeNull();
     expect(screen.queryByText(/Après usage/)).toBeNull();
+  });
+});
+
+describe('DisciplineDetailModal texts', () => {
+  afterEach(() => updateContentState({ values: {} }));
+
+  it('writes the cost through an editable text (03108), not a hard-coded « Vitae »', () => {
+    updateContentState({ values: { 'vampire.text.03108': { value: '{v0} pts de sang' } } });
+    render(<DisciplineDetailModal power={spiritsTouch} discipline={auspex} onClose={() => {}} />);
+    expect(screen.getByText('3 pts de sang')).toBeTruthy();
   });
 });

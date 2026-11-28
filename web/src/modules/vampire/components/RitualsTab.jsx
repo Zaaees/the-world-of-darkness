@@ -3,7 +3,7 @@ import CatalogText from '../../../core/content/CatalogText';
 import { useSiteContent, siteText } from '../../../core/content/store';
 import SiteText from '../../../core/content/SiteText';
 import { apiFetch } from '../../../core/api';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { BookOpen, ListFilter } from 'lucide-react';
 import { getAllRituals } from '../../../data/rituals';
 import { getAvailableDisciplines } from '../../../data/disciplines';
@@ -30,6 +30,27 @@ export default function RitualsTab({ userId, guildId, isCainMode, isGm = false, 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
+    const rootRef = useRef(null);
+    const lastOpenedRef = useRef(null);
+    const selectedId = selectedRitual?.id ?? null;
+
+    // Ouvrir ou fermer un rituel remplace l'index par le lecteur (et inversement) : la carte cliquée disparaît.
+    // À l'ouverture, le focus va au titre du lecteur ; à la fermeture, il revient à la carte de ce rituel,
+    // ou au champ de recherche si elle n'est plus affichée.
+    useEffect(() => {
+        const root = rootRef.current;
+        if (!root) return;
+        if (selectedId !== null) {
+            lastOpenedRef.current = selectedId;
+            root.querySelector('.reader__title')?.focus();
+            return;
+        }
+        if (lastOpenedRef.current === null) return;
+        const openedId = String(lastOpenedRef.current);
+        lastOpenedRef.current = null;
+        const card = [...root.querySelectorAll('button.rcard')].find(b => b.dataset.ritualId === openedId);
+        (card || root.querySelector('.search__in'))?.focus();
+    }, [selectedId]);
 
     useEffect(() => {
         const fetchRituals = async () => {
@@ -150,7 +171,7 @@ export default function RitualsTab({ userId, guildId, isCainMode, isGm = false, 
     // Grimoire (disciplines v7, scènes 3 et 4) : index (recherche unique, filtres à gauche ou dans le tiroir mobile)
     // puis lecteur à côté de la liste ; la page défile, aucun cadre à hauteur fixe.
     return (
-        <div className="grimoire">
+        <div className="grimoire" ref={rootRef}>
             <div className={`band band--altar${selectedRitual ? ' band--thin' : ''}`} aria-hidden="true" />
             <div className="content content--overlap">
                 {header}

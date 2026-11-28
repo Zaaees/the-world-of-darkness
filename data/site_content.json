@@ -26830,5 +26830,14 @@
     "public": false,
     "catalog": false,
     "variables": []
+  },
+  "vampire.text.03108": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/DisciplineDetailModal.jsx",
+    "default": "{v0} Vitae",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v0"]
   }
 }

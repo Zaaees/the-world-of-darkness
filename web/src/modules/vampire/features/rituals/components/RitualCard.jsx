@@ -18,6 +18,7 @@ const RitualCard = ({ ritual }) => {
             className={`rcard${isActive ? ' is-active' : ''}`}
             aria-label={siteText("vampire.text.01494", { v0: displayText("vampire", ritual.name) })}
             aria-current={isActive ? 'true' : undefined}
+            data-ritual-id={ritual.id}
             onClick={() => useGrimoireStore.getState().setSelectedRitual(ritual)}
         >
             <Sigil discipline={ritual.discipline} size="sm" />

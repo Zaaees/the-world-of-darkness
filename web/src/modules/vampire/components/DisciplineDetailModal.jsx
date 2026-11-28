@@ -102,7 +102,7 @@ const DisciplineDetailModal = ({ power, discipline = null, onClose, vitae = null
                 </header>
 
                 <dl className="meta">
-                    <div><dt><SiteText contentKey="vampire.text.01250" /></dt><dd>{cost > 0 ? `${cost} Vitae` : siteText("vampire.text.01251")}</dd></div>
+                    <div><dt><SiteText contentKey="vampire.text.01250" /></dt><dd>{cost > 0 ? siteText("vampire.text.03108", { v0: cost }) : siteText("vampire.text.01251")}</dd></div>
                     <div><dt><SiteText contentKey="vampire.text.01252" /></dt><dd><CatalogText scope={"vampire"} value={durationLabel} /></dd></div>
                     {knowsVitae && (
                         <div className={`meta__res${canPay ? '' : ' meta__res--low'}`}>
