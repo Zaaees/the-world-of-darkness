@@ -83,7 +83,7 @@ const npcDetail = id => {
 
 const gmBonds = {
     bonds: [
-        { id: 1, thrall_id: '100000000000000011', thrall_name: '[placeholder joueur A]', regnant_kind: 'npc', regnant_ref: 'npc_1731000001', regnant_name: '[placeholder PNJ 1]', regnant_potency: 5, stage: 3, defy_cost: 5 },
+        { id: 1, thrall_id: '100000000000000011', thrall_name: '[placeholder joueur A]', regnant_kind: 'npc', regnant_ref: 'npc_1731000001', regnant_name: '[placeholder PNJ 1]', regnant_potency: 4, stage: 3, defy_cost: 4 },
         { id: 2, thrall_id: '100000000000000012', thrall_name: '[placeholder joueur B]', regnant_kind: 'player', regnant_ref: '100000000000000013', regnant_name: '[placeholder joueur C]', regnant_potency: null, stage: 1, defy_cost: 2 },
         { id: 3, thrall_id: '100000000000000014', thrall_name: '[placeholder joueur D]', regnant_kind: 'npc', regnant_ref: 'npc_1731000004', regnant_name: '[placeholder PNJ 4]', regnant_potency: 2, stage: 2, defy_cost: 2 },
     ].map(b => ({ guild_id: GUILD_ID, ...b })),
@@ -171,7 +171,7 @@ const SCENES = {
             ] });
             d.bonds = {
                 bound_to: [
-                    { id: 1, thrall_id: USER_ID, thrall_name: '[placeholder personnage]', regnant_kind: 'npc', regnant_ref: 'npc_1731000001', regnant_name: '[placeholder PNJ 1]', regnant_potency: 5, stage: 3, defy_cost: 5 },
+                    { id: 1, thrall_id: USER_ID, thrall_name: '[placeholder personnage]', regnant_kind: 'npc', regnant_ref: 'npc_1731000001', regnant_name: '[placeholder PNJ 1]', regnant_potency: 4, stage: 3, defy_cost: 4 },
                     { id: 4, thrall_id: USER_ID, thrall_name: '[placeholder personnage]', regnant_kind: 'player', regnant_ref: '100000000000000013', regnant_name: '[placeholder joueur C]', regnant_potency: null, stage: 1, defy_cost: 2 },
                 ],
                 drank_from_me: [
@@ -180,11 +180,19 @@ const SCENES = {
             };
         },
         steps: [tab('Goules & Liens')] },
+    'liens-creer': { label: 'Goules & Liens, formulaire « Nouvelle Goule » (Vitae 10 → 7)', data: d => SCENES.liens.data(d),
+        steps: [tab('Goules & Liens'), { click: { sel: 'button.reg__new' } }] },
+    'liens-court': { label: 'Goules & Liens, Vitae 2 / 18 : « Créer Goule » indisponible', data: d => { SCENES.liens.data(d); d.vitae = vitaeFor(4, 2); },
+        steps: [tab('Goules & Liens'), { click: { sel: 'button.reg__new' } }] },
     regles: { label: 'Règlement (bouton d\'en-tête)', steps: [tab('Règlement')] },
+    'regles-ancre': { label: 'Règlement ouvert par l\'ancre #hunting', hash: 'hunting', steps: [tab('Règlement')] },
     clan: { label: 'Sélection de clan (aucun clan choisi)',
         data: d => { d.profile.clan = null; d.character.clan = null; },
         // Facultatif : la scène reste utile même si l'étiquette du bouton change.
         steps: [{ optional: true, click: { sel: '[role="radio"][aria-label="Choisir Toreador"]' } }] },
+    'clan-etreinte': { label: 'Choix du clan, étape 2 : l\'Étreinte (Toreador, réponses vides)',
+        data: d => { d.profile.clan = null; d.character.clan = null; },
+        steps: [{ click: { sel: '[role="radio"][aria-label="Choisir Toreador"]' } }, { click: { sel: 'button.cbar__go' } }] },
     'cain-liste': { label: 'Mode CAIN — liste des PNJ', data: d => { d.profile = { ...GM_PROFILE }; } },
     'cain-pnj': { label: 'Mode CAIN — PNJ ouvert (fiche publique publiée)', query: { npc_id: 'npc_1731000001' },
         data: d => { d.profile = { ...GM_PROFILE }; } },
@@ -341,6 +349,7 @@ if (!scene) {
     );
     ready = true;
 } else {
+    if (scene.hash) history.replaceState(null, '', `${location.pathname}${location.search}#${scene.hash}`);
     if (scene.query) {
         const url = new URL(location.href);
         for (const [k, v] of Object.entries(scene.query)) url.searchParams.set(k, v);

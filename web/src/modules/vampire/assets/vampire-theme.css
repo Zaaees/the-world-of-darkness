@@ -1231,3 +1231,464 @@
   .vampire-ui .grimoire .rmeta { grid-template-columns: 1fr; }
   .vampire-ui .grimoire .rite li { font-size: 17px; }
 }
+
+/* ---------- 26. Goules & Liens (liens v5 : registre, nouvelle goule, libération, liens de sang) ---------- */
+/* Contrastes (maquette) : losanges et marques de stade or #A88B57 sur nuit 6,11 · surface 5,69 ; Goule de l'Esprit en contour
+   or pointillé 1,5 px ; bouton bloqué : texte gris #9A9090 sur nuit 6,37, contour #6a4a50 (décor, l'état est écrit) ;
+   « Libérer » confirmé : ivoire sur #3a1d24 13,1, contour #D85A66 4,86 ; écart de Soif « +1 » en or, pas de second rouge.
+   Rouge : Soif (aperçus), et une seule action principale par écran (« Créer Goule »). « Nouvelle Goule » en contour or. */
+.vampire-ui .liens .band--corridor { height: 150px; background-image: url('../../../assets/atmosphere/ghoul-corridor.jpg'); background-size: cover; background-position: center 62%; filter: saturate(.6) brightness(.72); -webkit-mask-image: linear-gradient(#000 30%, transparent); mask-image: linear-gradient(#000 30%, transparent); }
+.vampire-ui .liens .content { padding-top: 8px; }
+.vampire-ui .liens :is(.ghoul__name, .bond__name, .tally, .conseq__line b, .gform__title, .bonds__empty, .bond__line, .ghoul__notes, .ghoul__role) { font-variant-numeric: lining-nums tabular-nums; }
+.vampire-ui .liens :is(#reg-title, #bonds-title) { scroll-margin-top: calc(var(--mast-h) + 16px); }
+.vampire-ui .liens .jumpl { display: none; }
+.vampire-ui .liens .liens__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px; align-items: start; }
+.vampire-ui .liens .liens__solo { max-width: 760px; }
+.vampire-ui .liens .btn .ic { width: 17px; height: 17px; }
+.vampire-ui .liens .btn--sm { min-height: 44px; padding: 0 16px; font-size: 15px; }
+.vampire-ui .liens .btn.is-blocked[aria-disabled="true"] { opacity: 1; background: transparent; border: 1px solid #6a4a50; color: var(--vp-muted); }
+.vampire-ui .liens .sep { color: var(--vp-gold-dim); margin: 0 .4em; }
+.vampire-ui .liens .alert { margin: 0 0 14px; padding: 12px 14px; background: var(--vp-night); font-size: 15px; }
+.vampire-ui .liens .notice { flex-wrap: nowrap; margin: 0; color: var(--vp-ivory); }
+.vampire-ui .liens .notice svg { flex: none; width: 20px; height: 20px; }
+.vampire-ui .liens .notice p { flex: 1 1 0; }
+.vampire-ui .liens .why { display: flex; gap: 10px; align-items: center; margin: 0; font-size: 15px; color: var(--vp-muted); }
+.vampire-ui .liens .why--lock { color: var(--vp-ivory); }
+.vampire-ui .liens .why--lock svg { flex: none; width: 17px; height: 17px; color: var(--vp-gold); }
+.vampire-ui .liens .iconbtn { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: var(--vp-muted); cursor: pointer; }
+.vampire-ui .liens .iconbtn:hover { color: var(--vp-ivory); }
+.vampire-ui .liens .iconbtn:focus-visible { outline: 2px solid var(--vp-ivory); outline-offset: 3px; }
+/* Aperçu de dépense (repris de Disciplines v7) : « Vitae 10 → 7 / 18 · Soif 2 → 3 » ; la hausse dite en or (« +1 ») */
+.vampire-ui .liens .conseq { display: grid; gap: 10px; padding: 14px 16px; background: var(--vp-night); border: 1px solid var(--vp-line); }
+.vampire-ui .liens .conseq__line { margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 16px; color: var(--vp-muted); }
+.vampire-ui .liens .conseq__line > .nowrap { display: inline-flex; align-items: center; gap: 8px; }
+.vampire-ui .liens .conseq__line b { color: var(--vp-ivory); font-size: 18px; }
+.vampire-ui .liens .conseq__line b.conseq__to { font-size: 20px; }
+.vampire-ui .liens .conseq__line svg { display: inline-block; width: 16px; height: 16px; color: var(--vp-gold); }
+.vampire-ui .liens .conseq__line .sep { margin: 0; }
+.vampire-ui .liens .conseq__k { flex-basis: 100%; }
+.vampire-ui .liens .conseq__up { margin-left: 4px; padding: 3px 6px; border: 1px solid rgba(168,139,87,.7); font: 600 13px/1 var(--font-sans); letter-spacing: .06em; color: var(--vp-gold); font-variant-numeric: lining-nums tabular-nums; }
+.vampire-ui .liens .conseq__pips { gap: 6px; }
+.vampire-ui .liens .conseq__pips i { width: 12px; height: 21px; }
+/* Registre */
+.vampire-ui .liens .reg__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 24px; }
+.vampire-ui .liens .reg__head .h-block, .vampire-ui .liens .bonds .h-block { font-size: 34px; }
+.vampire-ui .liens .tallies { display: flex; flex-wrap: wrap; gap: 10px 32px; margin: 0 0 12px; }
+.vampire-ui .liens .tally { margin: 0; display: flex; align-items: center; gap: 12px; font-size: 16px; color: var(--vp-ivory); }
+.vampire-ui .liens .tally b { font-weight: 600; margin-left: 4px; }
+.vampire-ui .liens .tmarks { display: inline-flex; gap: 9px; padding-left: 4px; }
+.vampire-ui .liens .tmarks i { width: 10px; height: 10px; border: 1px solid var(--vp-gold); transform: rotate(45deg); }
+.vampire-ui .liens .tmarks i.on { background: var(--vp-gold); }
+.vampire-ui .liens .tmarks--mind i { border: 1.5px dashed var(--vp-gold); }
+.vampire-ui .liens .tmarks--mind i.on { background: rgba(168,139,87,.35); }
+.vampire-ui .liens .cost { margin: 0; font-size: 15px; color: var(--vp-muted); max-width: 46ch; }
+.vampire-ui .liens .reg__new { flex: none; }
+.vampire-ui .liens .reg__full { flex: none; display: flex; align-items: center; gap: 10px; margin: 6px 0 0; padding: 12px 16px; border: 1px solid var(--vp-line-strong); font-size: 15px; color: var(--vp-ivory); max-width: 340px; }
+.vampire-ui .liens .reg__full svg { flex: none; width: 17px; height: 17px; color: var(--vp-gold); }
+.vampire-ui .liens .about { margin: 0 0 28px; padding: 16px 0 18px; border-block: 1px solid var(--vp-line); }
+.vampire-ui .liens .about .caps { margin: 0 0 10px; }
+.vampire-ui .liens .about ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.vampire-ui .liens .about li { position: relative; padding-left: 20px; font-size: 15px; color: var(--vp-muted); }
+.vampire-ui .liens .about li::before { content: ''; position: absolute; left: 2px; top: .62em; width: 6px; height: 6px; background: var(--vp-gold); transform: rotate(45deg); }
+/* Cartes de goule : sang (marques or), Esprit (contour pointillé, étiquette or), édition, libération */
+.vampire-ui .liens .ghouls { display: grid; gap: 18px; }
+.vampire-ui .liens .ghoul { position: relative; padding: 24px 26px 18px; border: 1px solid var(--vp-line); background: var(--vp-surface); }
+.vampire-ui .liens .ghoul__kind { display: inline-block; margin: 0 0 14px; padding: 6px 10px; border: 1px dashed rgba(168,139,87,.75); background: var(--vp-night); font: 600 13px/1 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--vp-gold); }
+.vampire-ui .liens .ghoul--mind { background: transparent; border-style: dashed; border-color: #4a4048; }
+.vampire-ui .liens .ghoul__head { margin-bottom: 10px; }
+.vampire-ui .liens .ghoul__name { margin: 0; font: 500 28px/1.1 var(--font-display); color: var(--vp-ivory); overflow-wrap: anywhere; }
+.vampire-ui .liens .ghoul__role { margin: 4px 0 0; font: italic 400 17px/1.4 var(--font-narrative); color: var(--vp-muted); }
+.vampire-ui .liens .ghoul__desc { margin: 0 0 14px; font-size: 16px; color: var(--vp-ivory); }
+.vampire-ui .liens .ghoul__bond { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font: 600 13px/1.3 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--vp-gold); }
+.vampire-ui .liens .ghoul__bond--mind .dash { flex: none; width: 28px; border-top: 1.5px dashed var(--vp-gold); }
+.vampire-ui .liens .ghoul__meta { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; padding-top: 12px; border-top: 1px solid var(--vp-line); font-size: 15px; color: var(--vp-muted); }
+.vampire-ui .liens .ghoul__disc b { color: var(--vp-ivory); font-weight: 600; }
+.vampire-ui .liens .ghoul__disc .sep { margin: 0 .4em; }
+.vampire-ui .liens .ghoul__disc--none { font-style: italic; }
+.vampire-ui .liens .ghoul__status { display: inline-flex; align-items: center; gap: 8px; }
+.vampire-ui .liens .ghoul__notes { margin: 12px 0 0; font: italic 400 17px/1.6 var(--font-narrative); color: var(--vp-muted); }
+.vampire-ui .liens .ghoul__foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; }
+.vampire-ui .liens .btn--free { color: var(--vp-muted); gap: 8px; font-size: 15px; }
+.vampire-ui .liens .btn--free:hover { color: var(--vp-blood-text); }
+.vampire-ui .liens .ghoul--edit { display: grid; gap: 16px; }
+.vampire-ui .liens .ghoul--edit .ghoul__kind { justify-self: start; margin: 0; }
+.vampire-ui .liens .ghoul--edit .ghoul__foot { justify-content: flex-start; }
+.vampire-ui .liens .release { margin-top: 16px; padding: 16px 18px; border: 1px solid #3b2228; border-left: 2px solid var(--vp-blood); background: var(--vp-corrupt); }
+.vampire-ui .liens .release__q { margin: 0 0 14px; font: 500 21px/1.35 var(--font-narrative); color: var(--vp-ivory); }
+.vampire-ui .liens .release__actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.vampire-ui .liens .btn--release { background: #3a1d24; border-color: var(--vp-blood-text); color: var(--vp-ivory); }
+.vampire-ui .liens .btn--release:hover { background: #4a222b; }
+.vampire-ui .liens .ghouls-empty { padding: 28px 0; border-block: 1px solid var(--vp-line); }
+.vampire-ui .liens .ghouls-empty__t { margin: 0 0 6px; font: 500 24px/1.2 var(--font-display); color: var(--vp-ivory); }
+.vampire-ui .liens .ghouls-empty p:last-child { margin: 0; font-size: 15px; color: var(--vp-muted); }
+/* Formulaire de création */
+.vampire-ui .liens .gform { display: grid; gap: 18px; margin-bottom: 28px; padding: 24px 26px 26px; border: 1px solid var(--vp-line-strong); background: var(--vp-surface); }
+.vampire-ui .liens .gform__head { display: flex; justify-content: space-between; align-items: center; margin: -6px -10px -4px 0; }
+.vampire-ui .liens .gform__title { margin: 0; font: 500 26px/1.15 var(--font-display); color: var(--vp-ivory); }
+.vampire-ui .liens .kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.vampire-ui .liens .kind { position: relative; display: flex; gap: 14px; align-items: flex-start; padding: 16px; min-height: 44px; border: 1px solid var(--vp-line-strong); background: var(--vp-night); cursor: pointer; }
+.vampire-ui .liens .kind input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.vampire-ui .liens .kind:focus-within { outline: 2px solid var(--vp-ivory); outline-offset: 3px; }
+.vampire-ui .liens .kind__dot { flex: none; width: 14px; height: 14px; margin-top: 4px; border: 1px solid var(--vp-gold); transform: rotate(45deg); }
+.vampire-ui .liens .kind__dot--mind { border-style: dashed; border-width: 1.5px; }
+.vampire-ui .liens .kind.is-on { border-color: var(--vp-gold); box-shadow: inset 2px 0 var(--vp-gold); }
+.vampire-ui .liens .kind.is-on .kind__dot { background: var(--vp-gold); }
+.vampire-ui .liens .kind.is-on .kind__dot--mind { background: rgba(168,139,87,.45); }
+.vampire-ui .liens .kind__txt { display: grid; gap: 4px; }
+.vampire-ui .liens .kind__txt b { font-weight: 600; font-size: 16px; color: var(--vp-ivory); }
+.vampire-ui .liens .kind__txt > span { font-size: 15px; color: var(--vp-muted); line-height: 1.45; }
+.vampire-ui .liens .kind.is-off { cursor: not-allowed; border-style: dashed; }
+.vampire-ui .liens .kind.is-off input { cursor: not-allowed; }
+.vampire-ui .liens .kind.is-off b { color: var(--vp-muted); }
+.vampire-ui .liens .kind__txt > .kind__lim { margin-top: 4px; font: 600 13px/1.3 var(--font-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--vp-ivory); }
+.vampire-ui .liens .help--err { display: flex; gap: 10px; align-items: center; color: var(--vp-ivory); }
+.vampire-ui .liens .gform__cost { display: grid; gap: 12px; }
+.vampire-ui .liens .gform__note { margin: 0; font-size: 15px; color: var(--vp-ivory); }
+.vampire-ui .liens .gform__actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.vampire-ui .liens .nocost { display: flex; gap: 10px; align-items: center; margin: 0; font-size: 15px; color: var(--vp-muted); }
+.vampire-ui .liens .nocost svg { flex: none; width: 17px; height: 17px; color: var(--vp-gold); }
+/* Liens de sang : stades en marques or de 1 à 3, le stade 3 plus lourd (filet plein, texte plus grand, EB Garamond) */
+.vampire-ui .liens .bonds { padding-left: 32px; border-left: 1px solid var(--vp-line); }
+.vampire-ui .liens .bonds__grp { margin: 26px 0 12px; }
+.vampire-ui .liens .bonds__grp:first-of-type { margin-top: 4px; }
+.vampire-ui .liens .bonds__list { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+.vampire-ui .liens .bond { padding: 0 0 14px; border-bottom: 1px solid var(--vp-line); }
+.vampire-ui .liens .bond__top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 14px; }
+.vampire-ui .liens .bond__name { min-width: 0; font: 500 22px/1.2 var(--font-display); color: var(--vp-ivory); overflow-wrap: anywhere; }
+.vampire-ui .liens .npc { display: block; margin: 8px 0 0; font: 600 13px/1 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--vp-gold); white-space: nowrap; }
+.vampire-ui .liens .npc .sep { margin: 0 .3em; }
+.vampire-ui .liens .bond__line { margin: 8px 0 0; font: 400 17px/1.6 var(--font-narrative); color: var(--vp-muted); }
+.vampire-ui .liens .bond--2 { padding-left: 14px; border-left: 2px solid rgba(168,139,87,.7); }
+.vampire-ui .liens .bond--2 .bond__name { font-size: 25px; }
+.vampire-ui .liens .bond--3 { padding: 20px 20px 20px 22px; border: 1px solid #4a3d2c; border-left: 2px solid var(--vp-gold); background: var(--vp-surface); }
+.vampire-ui .liens .bond--3 .bond__name { font-size: 28px; }
+.vampire-ui .liens .bond--3 .bond__line { font-size: 23px; line-height: 1.45; color: var(--vp-ivory); margin-top: 14px; }
+.vampire-ui .liens .defy { display: grid; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--vp-line); }
+.vampire-ui .liens .defy__rule { margin: 0; font-size: 16px; color: var(--vp-ivory); }
+.vampire-ui .liens .defy__help { margin: 0; font-size: 15px; color: var(--vp-muted); }
+.vampire-ui :is(.liens, .rules) .stage { display: inline-flex; align-items: center; gap: 10px; font: 600 13px/1 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--vp-gold); white-space: nowrap; }
+.vampire-ui :is(.liens, .rules) .smarks { display: inline-flex; gap: 5px; }
+.vampire-ui :is(.liens, .rules) .smarks i { width: 9px; height: 16px; border: 1px solid var(--vp-gold); transform: skewX(-12deg); }
+.vampire-ui :is(.liens, .rules) .smarks i.on { background: var(--vp-gold); }
+.vampire-ui :is(.liens, .rules) .stage--3 .smarks i { width: 11px; height: 20px; }
+.vampire-ui .liens .bonds__msg { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 15px; color: var(--vp-muted); font-style: italic; }
+.vampire-ui .liens .bonds__empty { margin: 0; font: italic 400 22px/1.5 var(--font-narrative); color: var(--vp-ivory); }
+.vampire-ui .liens .bonds__mj { display: flex; gap: 10px; align-items: flex-start; margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--vp-line); font-size: 15px; line-height: 1.55; color: var(--vp-muted); }
+.vampire-ui .liens .bonds__mj svg { flex: none; width: 17px; height: 17px; margin-top: 2px; color: var(--vp-gold); }
+@media (min-width: 761px) and (max-width: 1080px) {
+  .vampire-ui .liens .liens__grid { grid-template-columns: 1fr; gap: 40px; }
+  .vampire-ui .liens .bonds { padding-left: 0; border-left: 0; }
+}
+@media (max-width: 760px) {
+  .vampire-ui .liens .band--corridor { display: none; }
+  .vampire-ui .liens .content { padding-top: 18px; }
+  .vampire-ui .liens .jumpl { display: flex; margin: 0 0 22px; border-bottom: 1px solid var(--vp-line); }
+  .vampire-ui .liens .jumpl a { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; color: var(--vp-ivory); text-decoration: none; font-size: 15px; font-weight: 500; }
+  .vampire-ui .liens .jumpl a + a { border-left: 1px solid var(--vp-line); color: var(--vp-gold); }
+  .vampire-ui .liens .liens__grid { grid-template-columns: 1fr; gap: 40px; }
+  .vampire-ui .liens .reg__head { flex-direction: column; align-items: stretch; gap: 18px; }
+  .vampire-ui .liens .reg__head .h-block, .vampire-ui .liens .bonds .h-block { font-size: 30px; }
+  .vampire-ui .liens .reg__new { width: 100%; }
+  .vampire-ui .liens .reg__full { max-width: none; }
+  .vampire-ui .liens .tallies { flex-direction: column; gap: 10px; }
+  .vampire-ui .liens .ghoul { padding: 20px 16px 14px; }
+  .vampire-ui .liens .ghoul__name { font-size: 25px; }
+  .vampire-ui .liens .gform { padding: 20px 16px 22px; }
+  .vampire-ui .liens .kinds { grid-template-columns: 1fr; }
+  .vampire-ui .liens .gform__actions .btn { flex: 1 1 100%; }
+  .vampire-ui .liens .bonds { padding-left: 0; border-left: 0; padding-top: 28px; border-top: 1px solid var(--vp-gold); }
+  .vampire-ui .liens .bond--3 { padding: 18px 16px; }
+  .vampire-ui .liens .bond--3 .bond__line { font-size: 21px; }
+  .vampire-ui .liens .conseq__line .sep { display: none; }
+}
+
+/* ---------- 27. Règlement (liens v5, scène 4 : sommaire collant suivi, sections en filets, accordéon mobile) ---------- */
+/* Contrastes : section courante du sommaire ivoire 15,09 + filet or 2 px ; lien « Suite » or sur nuit 6,11, cible 52 px ;
+   marques de Soif « plage » : contour #D85A66 plein, hachures rgba(216,90,102,.38) ; récits en EB Garamond, règles en Manrope. */
+.vampire-ui .rules { padding-top: 36px; }
+.vampire-ui .rules :is(.sec__title, .toc a, .sub, .ranks__v, .tier__pct, .sec__next-t, .toc__cur) { font-variant-numeric: lining-nums tabular-nums; }
+.vampire-ui .rules__head { margin: 8px 0 22px; padding-bottom: 22px; border-bottom: 1px solid var(--vp-line); }
+.vampire-ui .rules__sub { margin: 10px 0 0; font: italic 400 21px/1.4 var(--font-narrative); color: var(--vp-muted); }
+.vampire-ui .rules__grid { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 56px; align-items: start; }
+.vampire-ui .rules .toc { position: sticky; top: calc(var(--mast-h) + 24px); z-index: 20; }
+.vampire-ui .rules .toc__sum { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; cursor: pointer; list-style: none; border-bottom: 1px solid var(--vp-gold); }
+.vampire-ui .rules .toc__sum::-webkit-details-marker { display: none; }
+.vampire-ui .rules .toc__sum:focus-visible { outline: 2px solid var(--vp-ivory); outline-offset: 3px; }
+.vampire-ui .rules .toc__sum .chev { flex: none; width: 16px; height: 16px; color: var(--vp-muted); }
+.vampire-ui .rules .toc[open] .toc__sum .chev { transform: rotate(180deg); }
+.vampire-ui .rules .toc__lbl { display: grid; gap: 4px; min-width: 0; }
+.vampire-ui .rules .toc__cur { display: none; }
+.vampire-ui .rules .toc ol { margin: 0; padding: 0; list-style: none; }
+.vampire-ui .rules .toc a { display: flex; gap: 8px; align-items: center; min-height: 44px; padding: 6px 0; border-bottom: 1px solid var(--vp-line); color: var(--vp-muted); text-decoration: none; font-size: 15px; line-height: 1.3; }
+.vampire-ui .rules .toc a:hover { color: var(--vp-ivory); }
+.vampire-ui .rules .toc a:focus-visible { outline: 2px solid var(--vp-ivory); outline-offset: 3px; }
+.vampire-ui .rules .toc a[aria-current="true"] { color: var(--vp-ivory); font-weight: 600; box-shadow: inset 2px 0 var(--vp-gold); padding-left: 10px; }
+.vampire-ui .rules__body { max-width: 720px; }
+.vampire-ui .rules .sec { padding: 8px 0 52px; }
+.vampire-ui .rules .sec + .sec { padding-top: 44px; border-top: 1px solid var(--vp-line); }
+.vampire-ui .rules .sec__title { margin: 0 0 22px; font: 500 34px/1.15 var(--font-display); color: var(--vp-ivory); scroll-margin-top: calc(var(--mast-h) + 16px); }
+.vampire-ui .rules .sec__title:focus { outline: none; }
+.vampire-ui .rules .sec p { margin: 0 0 14px; font-size: 17px; line-height: 1.7; color: #d8d0c4; }
+.vampire-ui .rules .sec strong { color: var(--vp-ivory); font-weight: 600; }
+.vampire-ui .rules .sec code { padding: 1px 6px; border: 1px solid var(--vp-line-strong); background: var(--vp-surface); font: 500 15px/1 ui-monospace, Consolas, monospace; color: var(--vp-ivory); }
+.vampire-ui .rules .sec .lead { font: 400 21px/1.6 var(--font-narrative); color: var(--vp-ivory); }
+.vampire-ui .rules .sub { margin: 30px 0 12px; font: 500 25px/1.2 var(--font-display); color: var(--vp-ivory); }
+.vampire-ui .rules .sec__next { display: none; }
+/* I. Cartes-liens vers les onglets */
+.vampire-ui .rules .lcards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
+.vampire-ui .rules .lcard { position: relative; display: grid; gap: 8px; align-content: start; padding: 18px 44px 18px 18px; min-height: 44px; border: 1px solid var(--vp-line); background: var(--vp-surface); text-align: left; cursor: pointer; color: var(--vp-muted); }
+.vampire-ui .rules .lcard:hover { border-color: var(--vp-gold); }
+.vampire-ui .rules .lcard:focus-visible { outline: 2px solid var(--vp-ivory); outline-offset: 3px; }
+.vampire-ui .rules .lcard__t { display: flex; align-items: center; gap: 10px; font: 500 22px/1.2 var(--font-display); color: var(--vp-ivory); }
+.vampire-ui .rules .lcard__t svg { flex: none; width: 18px; height: 18px; color: var(--vp-gold); }
+.vampire-ui .rules .lcard__b { font-size: 15px; line-height: 1.55; }
+.vampire-ui .rules .lcard__b strong { color: var(--vp-ivory); }
+.vampire-ui .rules .lcard__i { display: block; margin-top: 8px; font-style: italic; }
+.vampire-ui .rules .lcard__go { position: absolute; right: 16px; top: 20px; color: var(--vp-gold); }
+.vampire-ui .rules .lcard__go svg { width: 18px; height: 18px; }
+.vampire-ui .rules .lcard:last-child:nth-child(odd) { grid-column: 1 / -1; }
+/* II. Définitions en filets */
+.vampire-ui .rules .defs { margin: 18px 0 0; display: grid; }
+.vampire-ui .rules .defs > div { padding: 14px 0; border-top: 1px solid var(--vp-line); }
+.vampire-ui .rules .defs dt { margin-bottom: 6px; font: 600 13px/1.3 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--vp-gold); }
+.vampire-ui .rules .defs dd { margin: 0; font-size: 16px; line-height: 1.7; color: #d8d0c4; }
+.vampire-ui .rules .defs--num > div { padding: 16px 0; }
+.vampire-ui .rules .defs--num dd p { margin: 0; font-size: 16px; }
+/* III. Menu / Boutons */
+.vampire-ui .rules .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 20px; }
+.vampire-ui .rules .pair__i { padding-top: 14px; border-top: 1px solid var(--vp-gold); }
+.vampire-ui .rules .pair__i h3 { margin: 0 0 10px; font: 500 22px/1.25 var(--font-display); color: var(--vp-ivory); }
+.vampire-ui .rules .pair__i p { font-size: 16px; }
+/* IV. Coûts */
+.vampire-ui .rules .costs { margin: 18px 0 0; padding: 0; list-style: none; }
+.vampire-ui .rules .costs li { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 24px; padding: 18px 0; border-top: 1px solid var(--vp-line); }
+.vampire-ui .rules .costs li > div:only-child { grid-column: 1 / -1; }
+.vampire-ui .rules .costs h3 { margin: 0 0 6px; font: 500 22px/1.25 var(--font-display); color: var(--vp-ivory); }
+.vampire-ui .rules .costs p { margin: 0; font-size: 16px; }
+.vampire-ui .rules .costs .costs__v { align-self: start; padding: 10px 12px; border-left: 2px solid var(--vp-gold); font-size: 15px; color: var(--vp-muted); font-variant-numeric: lining-nums tabular-nums; }
+.vampire-ui .rules .regen { margin: 12px 0 0; }
+.vampire-ui .rules .regen > div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--vp-line); font-size: 16px; }
+.vampire-ui .rules .regen dt { color: #d8d0c4; }
+.vampire-ui .rules .regen dd { margin: 0; color: var(--vp-ivory); font-weight: 600; white-space: nowrap; }
+/* V. Paliers de Puissance, progression, résistance */
+.vampire-ui .rules .ranks { margin: 16px 0 8px; padding: 0; list-style: none; border-top: 1px solid var(--vp-gold); }
+.vampire-ui .rules .ranks li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--vp-line); }
+.vampire-ui .rules .ranks li div { display: grid; gap: 2px; }
+.vampire-ui .rules .ranks li b { font-weight: 600; color: var(--vp-ivory); }
+.vampire-ui .rules .ranks li div span { font: italic 400 17px/1.45 var(--font-narrative); color: var(--vp-muted); }
+.vampire-ui .rules .ranks li.ranks__h { padding: 10px 0; font: 600 13px/1 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--vp-gold); }
+.vampire-ui .rules .ranks__v { flex: none; min-width: 52px; text-align: right; font: 500 34px/1 var(--font-display); color: var(--vp-ivory); }
+.vampire-ui .rules .steps-l { margin: 0 0 8px; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 16px; }
+.vampire-ui .rules .steps-l li { counter-increment: s; position: relative; padding-left: 40px; font-size: 16px; line-height: 1.7; color: #d8d0c4; }
+.vampire-ui .rules .steps-l li::before { content: counter(s); position: absolute; left: 0; top: 0; font: 500 24px/1.2 var(--font-display); color: var(--vp-gold); font-variant-numeric: lining-nums; }
+.vampire-ui .rules #bloodpotency .sub { margin-top: 44px; }
+.vampire-ui .rules .sec p.diab { margin: 32px 0 0; padding-top: 22px; border-top: 1px solid var(--vp-line); }
+.vampire-ui .rules .rcard { margin-top: 40px; }
+.vampire-ui .rules .rcard .sub, .vampire-ui .rules #bloodpotency .rcard .sub { margin-top: 0; }
+.vampire-ui .rules .sec p.formula { margin: 12px 0; padding: 12px 14px; border: 1px solid var(--vp-line-strong); background: var(--vp-night); font-size: 16px; }
+.vampire-ui .rules .ex { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 15px; color: var(--vp-muted); }
+.vampire-ui .rules .sec p.rnote { font-size: 15px; color: var(--vp-muted); }
+.vampire-ui .rules .sec p.rnote strong { color: var(--vp-gold); font-weight: 600; letter-spacing: .04em; }
+.vampire-ui .rules .bul { margin: 0 0 14px; padding: 0; list-style: none; display: grid; gap: 8px; }
+.vampire-ui .rules .bul li { position: relative; padding-left: 20px; font-size: 16px; line-height: 1.7; color: #d8d0c4; }
+.vampire-ui .rules .bul li::before { content: ''; position: absolute; left: 2px; top: .7em; width: 6px; height: 6px; background: var(--vp-gold); transform: rotate(45deg); }
+/* VI. Lien de sang, paliers de Vitae avec l'instrument de Soif, chasse */
+.vampire-ui .rules .bondrule { margin-top: 30px; padding: 22px 24px 8px; border: 1px solid #4a3d2c; border-left: 2px solid var(--vp-gold); background: var(--vp-surface); }
+.vampire-ui .rules .bondrule .sub { margin-top: 0; }
+.vampire-ui .rules .sec p.bondrule__intro { font: italic 400 22px/1.5 var(--font-narrative); color: var(--vp-ivory); }
+.vampire-ui .rules .bondrule__scale { display: flex; flex-wrap: wrap; gap: 14px 28px; margin: 4px 0 18px; padding: 12px 0; border-block: 1px solid var(--vp-line); }
+.vampire-ui .rules .tiers { margin: 18px 0 30px; padding: 0; list-style: none; display: grid; }
+.vampire-ui .rules .tier { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 24px; padding: 18px 0; border-top: 1px solid var(--vp-line); }
+.vampire-ui .rules .tier__gauge { display: grid; gap: 8px; align-content: start; }
+.vampire-ui .rules .tier__pct { font: 500 28px/1 var(--font-display); color: var(--vp-ivory); }
+.vampire-ui .rules .tier__pips i { width: 11px; height: 19px; }
+.vampire-ui .rules .thirst-pips i.span { border: 1px solid var(--vp-blood-text); background: repeating-linear-gradient(135deg, rgba(216,90,102,.38) 0 2px, transparent 2px 5px); }
+.vampire-ui .rules .tier__soif { font-size: 15px; color: var(--vp-muted); }
+.vampire-ui .rules .tier__txt h4 { margin: 0 0 6px; font: 500 22px/1.2 var(--font-display); color: var(--vp-ivory); }
+.vampire-ui .rules .sec .tier__txt p { margin: 0; font: 400 18px/1.6 var(--font-narrative); color: #d8d0c4; }
+.vampire-ui .rules .tier--corrupt { padding: 18px 16px; background: var(--vp-corrupt); box-shadow: inset 2px 0 var(--vp-blood); border-top-color: #3b2228; }
+.vampire-ui .rules .tier--corrupt h4 { color: var(--vp-blood-text); }
+.vampire-ui .rules .must { letter-spacing: .08em; }
+.vampire-ui .rules .hunt { padding-top: 6px; }
+/* VII. La Bête */
+.vampire-ui .rules .triggers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 20px 0 26px; }
+.vampire-ui .rules .triggers > div { padding: 4px 22px 4px 0; margin-right: 22px; border-right: 1px solid var(--vp-line); }
+.vampire-ui .rules .triggers > div:last-child { border-right: 0; margin-right: 0; }
+.vampire-ui .rules .triggers dt { margin-bottom: 8px; font: 500 24px/1.2 var(--font-display); color: var(--vp-ivory); }
+.vampire-ui .rules .triggers dd { margin: 0; font: 400 18px/1.6 var(--font-narrative); color: #d8d0c4; }
+.vampire-ui .rules .card--corrupt .h-block { margin-bottom: 12px; }
+.vampire-ui .rules .sec .card--corrupt > p:not(.rnote) { font: 400 19px/1.65 var(--font-narrative); color: var(--vp-ivory); }
+@media (min-width: 761px) and (max-width: 1080px) {
+  .vampire-ui .rules__grid { grid-template-columns: 210px minmax(0, 1fr); gap: 36px; }
+}
+@media (max-width: 760px) {
+  .vampire-ui .rules { padding-top: 18px; padding-bottom: 32px; }
+  .vampire-ui .rules__head { margin-bottom: 0; padding-bottom: 16px; }
+  .vampire-ui .rules__head .h-display { font-size: 2.6rem; }
+  .vampire-ui .rules__sub { font-size: 19px; }
+  .vampire-ui .rules__grid { grid-template-columns: 1fr; gap: 0; }
+  /* Sommaire collant opaque (la page ne se lit plus au travers), replié : il affiche la section courante */
+  .vampire-ui .rules .toc { top: var(--mast-h); margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter); background: var(--vp-night); border-bottom: 1px solid var(--vp-line); }
+  .vampire-ui .rules .toc[open] { box-shadow: 0 1px 0 var(--vp-gold), 0 18px 24px rgba(0,0,0,.6); }
+  .vampire-ui .rules .toc ol { max-height: calc(100vh - var(--mast-h) - 72px); overflow-y: auto; background: var(--vp-night); }
+  .vampire-ui .rules .toc__sum { min-height: 56px; border-bottom: 0; }
+  .vampire-ui .rules .toc[open] .toc__sum { border-bottom: 1px solid var(--vp-gold); }
+  .vampire-ui .rules .toc__cur { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 500 17px/1.2 var(--font-display); color: var(--vp-ivory); }
+  .vampire-ui .rules .toc__cur:empty, .vampire-ui .rules .toc[open] .toc__cur { display: none; }
+  .vampire-ui .rules .sec, .vampire-ui .rules .sec + .sec { padding: 0; border-top: 1px solid var(--vp-line); }
+  .vampire-ui .rules .sec:first-child { border-top: 0; }
+  .vampire-ui .rules .sec:last-child { border-bottom: 1px solid var(--vp-line); }
+  .vampire-ui .rules .sec__title { margin: 0; font-size: 25px; scroll-margin-top: calc(var(--mast-h) + 65px); }
+  .vampire-ui .rules .sec__toggle { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 64px; padding: 12px 0; border: 0; background: none; color: var(--vp-ivory); font: inherit; text-align: left; cursor: pointer; }
+  .vampire-ui .rules .sec__toggle .ttl { flex: 1; }
+  .vampire-ui .rules .sec__toggle .chev { flex: none; width: 20px; height: 20px; color: var(--vp-muted); transition: transform .3s ease; }
+  .vampire-ui .rules .sec__toggle[aria-expanded="true"] .chev { transform: rotate(180deg); color: var(--vp-gold); }
+  .vampire-ui .rules .sec__toggle:focus-visible { outline: 2px solid var(--vp-ivory); outline-offset: 3px; }
+  .vampire-ui .rules .sec.is-open .sec__title { border-bottom: 1px solid var(--vp-gold); margin-bottom: 18px; }
+  .vampire-ui .rules .sec__body { padding-bottom: 28px; }
+  .vampire-ui .rules .sec__next { display: flex; align-items: center; gap: 10px; min-height: 52px; margin-top: 22px; padding: 12px 0 0; border-top: 1px solid var(--vp-line); color: var(--vp-gold); text-decoration: none; font-size: 15px; }
+  .vampire-ui .rules .sec__next:focus-visible { outline: 2px solid var(--vp-ivory); outline-offset: 3px; }
+  .vampire-ui .rules .sec__next-t { flex: 1; font: 500 20px/1.25 var(--font-display); color: var(--vp-ivory); }
+  .vampire-ui .rules .sec__next svg { flex: none; width: 18px; height: 18px; }
+  .vampire-ui .rules .lcards, .vampire-ui .rules .pair { grid-template-columns: 1fr; }
+  .vampire-ui .rules .lcard:last-child:nth-child(odd) { grid-column: auto; }
+  .vampire-ui .rules .costs li { grid-template-columns: 1fr; gap: 10px; }
+  .vampire-ui .rules .tier { grid-template-columns: 1fr; gap: 10px; }
+  .vampire-ui .rules .tier__gauge { grid-template-columns: auto auto 1fr; align-items: center; gap: 12px; }
+  .vampire-ui .rules .triggers { grid-template-columns: 1fr; }
+  .vampire-ui .rules .triggers > div { border-right: 0; margin: 0; padding: 14px 0; border-top: 1px solid var(--vp-line); }
+  .vampire-ui .rules .bondrule { padding: 18px 16px 4px; }
+  .vampire-ui .rules #bloodpotency .sub { margin-top: 36px; }
+}
+
+/* ---------- 28. Seuil : choix du clan et Étreinte (liens v5, scènes clan-1 et clan-2) ---------- */
+/* Contrastes : « Continuer vers l'Étreinte » en contour or (ivoire sur nuit 15,09, contour 6,11) : le rouge reste à l'acte
+   irréversible (« Confirmer l'Incarnation ») ; la Malédiction est le seul bloc teinté sang ; barre basse opaque. */
+.vampire-ui .clanpage { overflow-x: clip; }  /* le halo de la lampe (::before, inset -10 %) ne doit pas élargir la page */
+.vampire-ui .clanpage .threshold { height: 220px; margin-bottom: -150px; background: center / cover no-repeat; filter: saturate(.5) brightness(.6); -webkit-mask-image: linear-gradient(#000 0%, rgba(0,0,0,.55) 45%, transparent 100%); mask-image: linear-gradient(#000 0%, rgba(0,0,0,.55) 45%, transparent 100%); }
+.vampire-ui .clanpage .threshold--passage { background-image: url('../../../assets/atmosphere/nocturnal-passage.jpg'); background-position: center 40%; }
+.vampire-ui .clanpage .threshold--mirror { background-image: url('../../../assets/atmosphere/absent-reflection.jpg'); background-position: center 35%; }
+.vampire-ui .clanpage :is(.clan__name, .cdet__name, .cbar__name, .emb__aname, .q__n, .steps__n, .cdet__quote, .emb__quote, .emb__aquote) { font-variant-numeric: lining-nums; }
+.vampire-ui .clanpage .content { position: relative; isolation: isolate; padding-top: 36px; }
+.vampire-ui .clanpage .content::before { content: ''; position: absolute; inset: -40px -10% auto; height: 420px; z-index: -1; background: radial-gradient(closest-side at 22% 45%, rgba(var(--vp-lamp), .07), transparent); pointer-events: none; }
+.vampire-ui .clanpage .steps { display: inline-flex; margin: 0 0 26px -14px; padding: 10px 14px 0; list-style: none; background: linear-gradient(rgba(11,10,12,.78), rgba(11,10,12,.62)); }
+.vampire-ui .clanpage .steps li { display: flex; align-items: center; gap: 10px; padding: 0 22px 10px 0; margin-right: 22px; border-bottom: 1px solid var(--vp-line); font: 600 13px/1.2 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--vp-muted); }
+.vampire-ui .clanpage .steps li.is-cur { color: var(--vp-ivory); border-bottom: 2px solid var(--vp-gold); }
+.vampire-ui .clanpage .steps li.is-done { color: var(--vp-gold); }
+.vampire-ui .clanpage .steps__n { font: 500 20px/1 var(--font-display); letter-spacing: 0; color: var(--vp-gold); }
+.vampire-ui .clanpage .notice { flex-wrap: nowrap; color: var(--vp-ivory); }
+.vampire-ui .clanpage .notice svg { flex: none; width: 20px; height: 20px; }
+.vampire-ui .clanpage .notice p { flex: 1 1 0; }
+.vampire-ui .clanpage .notice--seal { margin: 0; font-size: 17px; font-weight: 500; }
+.vampire-ui .clanpage .alert { margin: 0 0 14px; padding: 12px 14px; background: var(--vp-night); font-size: 15px; }
+.vampire-ui .clanpage .btn .ic { width: 17px; height: 17px; }
+.vampire-ui .clanpage .btn.is-blocked[aria-disabled="true"] { opacity: 1; background: transparent; border: 1px solid #6a4a50; color: var(--vp-muted); }
+.vampire-ui .clanpage .why { margin: 0 0 14px; font-size: 15px; color: var(--vp-muted); }
+/* Étape 1 : index des clans en filets + panneau de détail collant (desktop) */
+.vampire-ui .clansel__head { max-width: 760px; margin-bottom: 30px; }
+.vampire-ui .clansel__head .h-display { font-size: clamp(2.4rem, 5vw, 4rem); }
+.vampire-ui .clansel__lead { margin: 16px 0 22px; font: 400 20px/1.65 var(--font-narrative); color: var(--vp-ivory); }
+.vampire-ui .clansel__step { margin: 16px 0 0; font-size: 15px; color: var(--vp-muted); }
+.vampire-ui .clansel__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px; align-items: start; padding-bottom: 24px; }
+.vampire-ui .clansel .clans { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--vp-line); }
+.vampire-ui .clansel .clan { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border-bottom: 1px solid var(--vp-line); }
+.vampire-ui .clansel .clan__pick { display: flex; gap: 16px; align-items: flex-start; padding: 16px 8px 16px 2px; min-height: 44px; cursor: pointer; }
+.vampire-ui .clansel .clan__pick:focus-visible { outline: 2px solid var(--vp-ivory); outline-offset: 3px; }
+.vampire-ui .clansel .clan__pick:hover .clan__name { color: var(--vp-gold-hover); }
+.vampire-ui .clansel .clan__mark { flex: none; width: 12px; height: 12px; margin-top: 10px; border: 1px solid var(--vp-pip-empty); transform: rotate(45deg); }
+.vampire-ui .clansel .clan__txt { display: grid; gap: 3px; min-width: 0; }
+.vampire-ui .clansel .clan__name { display: flex; align-items: center; gap: 8px; font: 500 24px/1.15 var(--font-display); color: var(--vp-ivory); }
+.vampire-ui .clansel .clan__title { font: 600 13px/1.3 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--vp-gold); }
+.vampire-ui .clansel .clan__short { font-size: 15px; color: var(--vp-muted); line-height: 1.45; }
+.vampire-ui .clansel .clan__more { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px 0 12px; border: 0; background: none; color: var(--vp-muted); font-size: 15px; cursor: pointer; white-space: nowrap; }
+.vampire-ui .clansel .clan__more:hover { color: var(--vp-ivory); }
+.vampire-ui .clansel .clan__more:focus-visible { outline: 2px solid var(--vp-ivory); outline-offset: 3px; }
+.vampire-ui .clansel .clan__more .chev { width: 16px; height: 16px; }
+.vampire-ui .clansel .clan__more[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.vampire-ui .clansel .clan.is-read { background: linear-gradient(90deg, rgba(168,139,87,.06), transparent 70%); }
+.vampire-ui .clansel .clan.is-read .clan__more { color: var(--vp-ivory); }
+.vampire-ui .clansel .clan.is-sel .clan__pick { box-shadow: inset 2px 0 var(--vp-gold); padding-left: 14px; }
+.vampire-ui .clansel .clan.is-sel .clan__mark { background: var(--vp-gold); border-color: var(--vp-gold); }
+.vampire-ui .clansel .clan.is-sel .clan__name { font-weight: 600; }
+.vampire-ui .clansel .glyph { width: 15px; height: 15px; color: var(--vp-gold); }
+.vampire-ui .clansel .glyph--t { width: auto; height: auto; font: 500 24px/1 var(--font-display); }
+.vampire-ui .clansel__panel { position: sticky; top: calc(var(--mast-h) + 20px); max-height: calc(100vh - var(--mast-h) - 40px); overflow-y: auto; scrollbar-width: thin; padding: 4px 4px 4px 32px; border-left: 1px solid var(--vp-line); }
+.vampire-ui .clansel .cdet .caps { margin: 0 0 6px; }
+.vampire-ui .clansel .cdet__name { margin: 0; font: 600 54px/1 var(--font-display); color: var(--vp-ivory); }
+.vampire-ui .clansel .cdet__quote { margin: 18px 0; padding: 0 0 0 18px; border-left: 1px solid var(--vp-gold); font: italic 500 27px/1.35 var(--font-display); color: var(--vp-ivory); }
+.vampire-ui .clansel .cdet__desc { margin: 0 0 22px; font: 400 19px/1.75 var(--font-narrative); color: var(--vp-ivory); }
+.vampire-ui .clansel .cdet h3.caps { margin: 0 0 8px; }
+.vampire-ui .clansel .cdet__spec { margin: 0 0 22px; font-size: 16px; line-height: 1.7; color: #d8d0c4; }
+.vampire-ui .clansel .cdet__bane { margin-bottom: 22px; padding: 22px 24px; }
+.vampire-ui .clansel .cdet__bane .bane__k { color: var(--vp-blood-text); margin: 0 0 4px; }
+.vampire-ui .clansel .cdet__bane .h-block { font-size: 26px; margin-bottom: 10px; }
+.vampire-ui .clansel .cdet__bane p:last-child { margin: 0; font-size: 16px; line-height: 1.7; color: #d8d0c4; }
+.vampire-ui .clansel .cdet__rp p { margin: 0; font: italic 400 19px/1.6 var(--font-narrative); color: var(--vp-ivory); }
+.vampire-ui .clansel .cdet__choose { margin-top: 22px; }
+/* Barre « Continuer vers l'Étreinte » : collante en bas, opaque */
+.vampire-ui .clanpage .cbar { position: sticky; bottom: 0; z-index: 25; border-top: 1px solid var(--vp-gold); background: var(--vp-night); }
+.vampire-ui .clanpage .cbar__in { max-width: var(--content-max); margin: 0 auto; padding: 14px var(--gutter); display: flex; align-items: center; gap: 16px; }
+.vampire-ui .clanpage .cbar__mark { flex: none; width: 12px; height: 12px; background: var(--vp-gold); transform: rotate(45deg); }
+.vampire-ui .clanpage .cbar__who { flex: 1; min-width: 0; }
+.vampire-ui .clanpage .cbar__name { margin: 0; font: 500 26px/1.1 var(--font-display); color: var(--vp-ivory); }
+.vampire-ui .clanpage .cbar__title { margin: 2px 0 0; font: 600 13px/1.2 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--vp-gold); }
+.vampire-ui .clanpage .cbar__go { flex: none; min-height: 54px; padding: 0 26px; gap: 10px; font-size: 16px; }
+.vampire-ui .clanpage .cbar__err { max-width: calc(var(--content-max) - 2 * var(--gutter)); margin: 0 auto 14px; }
+/* Étape 2 : colonne du formulaire + rappel du clan choisi, collant (desktop) */
+.vampire-ui .embrace .emb__grid { display: grid; grid-template-columns: minmax(0, 760px) minmax(0, 1fr); gap: 56px; align-items: start; }
+.vampire-ui .embrace .emb__head { max-width: 760px; margin-bottom: 26px; }
+.vampire-ui .embrace .emb__clan { margin: 0 0 12px; display: flex; flex-wrap: wrap; align-items: center; }
+.vampire-ui .embrace .emb__clan .sep { color: var(--vp-gold-dim); margin: 0 .5em; }
+.vampire-ui .embrace .emb__title { font-size: clamp(2.8rem, 6vw, 4.6rem); }
+.vampire-ui .embrace .emb__lead { margin: 18px 0 0; font: 400 22px/1.6 var(--font-narrative); color: var(--vp-ivory); }
+.vampire-ui .embrace .emb__quote { margin: 18px 0 0; padding-left: 18px; border-left: 1px solid var(--vp-gold); font: italic 500 22px/1.4 var(--font-display); color: var(--vp-muted); }
+.vampire-ui .embrace .emb__step { margin: 14px 0 34px; font-size: 15px; color: var(--vp-muted); }
+.vampire-ui .embrace .emb__aside { position: sticky; top: calc(var(--mast-h) + 32px); padding: 6px 0 6px 32px; border-left: 1px solid var(--vp-line); }
+.vampire-ui .embrace .emb__aside .caps { margin: 0 0 6px; }
+.vampire-ui .embrace .emb__aname { margin: 0; font: 600 48px/1 var(--font-display); color: var(--vp-ivory); }
+.vampire-ui .embrace .emb__aquote { margin: 20px 0 24px; padding-left: 16px; border-left: 1px solid var(--vp-gold); font: italic 500 22px/1.4 var(--font-display); color: var(--vp-ivory); }
+.vampire-ui .embrace .emb__bane { padding: 14px 16px; background: var(--vp-corrupt); box-shadow: inset 2px 0 var(--vp-blood); }
+.vampire-ui .embrace .emb__bane .bane__k { margin: 0 0 4px; color: var(--vp-blood-text); }
+.vampire-ui .embrace .emb__bane-n { margin: 0; font: 500 21px/1.3 var(--font-display); color: var(--vp-ivory); }
+.vampire-ui .embrace .origin { max-width: 760px; }
+.vampire-ui .embrace .origin__intro { margin: 0 0 28px; font-size: 16px; line-height: 1.7; color: #d8d0c4; }
+.vampire-ui .embrace .q { margin-bottom: 30px; }
+.vampire-ui .embrace .q__label { display: flex; gap: 16px; margin-bottom: 12px; font: 400 20px/1.55 var(--font-narrative); color: var(--vp-ivory); }
+.vampire-ui .embrace .q__n { flex: none; font: 500 30px/1 var(--font-display); color: var(--vp-gold); }
+.vampire-ui .embrace .q__area { width: 100%; min-height: 140px; font-size: 17px; line-height: 1.6; resize: vertical; }
+.vampire-ui .embrace .q__count { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 15px; color: var(--vp-muted); font-variant-numeric: lining-nums tabular-nums; }
+.vampire-ui .embrace .q__count b { color: var(--vp-ivory); font-weight: 600; }
+.vampire-ui .embrace .q.is-ok .q__count svg { width: 16px; height: 16px; color: var(--vp-gold); }
+.vampire-ui .embrace .final { max-width: 760px; margin-top: 12px; padding-top: 28px; border-top: 1px solid var(--vp-gold); }
+.vampire-ui .embrace .notice--final { align-items: flex-start; margin-bottom: 18px; }
+.vampire-ui .embrace .notice--final .caps { margin: 0 0 6px; }
+.vampire-ui .embrace .notice--final p + p { font: 400 19px/1.55 var(--font-narrative); }
+.vampire-ui .embrace .final__actions { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+@media (min-width: 1081px) { .vampire-ui .embrace .emb__head .emb__quote { display: none; } }
+@media (max-width: 1080px) {
+  .vampire-ui .embrace .emb__grid { grid-template-columns: 1fr; }
+  .vampire-ui .embrace .emb__aside { display: none; }
+}
+@media (max-width: 760px) {
+  .vampire-ui .clanpage .threshold { height: 150px; margin-bottom: -110px; }
+  .vampire-ui .clanpage .content { padding-top: 18px; }
+  .vampire-ui .clanpage .steps { margin-left: -16px; padding-left: 16px; padding-right: 16px; }
+  .vampire-ui .clansel__grid { grid-template-columns: 1fr; }
+  .vampire-ui .clansel .cdet--inline { grid-column: 1 / -1; padding: 4px 0 22px; }
+  .vampire-ui .clansel .cdet__name { font-size: 40px; }
+  .vampire-ui .clansel .cdet__quote { font-size: 23px; }
+  .vampire-ui .clansel .clan__more { gap: 0; padding: 0 12px; min-width: 44px; justify-content: center; }
+  .vampire-ui .clansel .clan__more-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .vampire-ui .clansel .clan__more .chev { width: 20px; height: 20px; }
+  .vampire-ui .clansel .clan__name { font-size: 22px; }
+  /* Barre basse : une rangée, opaque (71 px) */
+  .vampire-ui .clanpage .cbar__in { flex-wrap: nowrap; padding: 8px var(--gutter); gap: 10px; min-height: 71px; }
+  .vampire-ui .clanpage .cbar__mark { display: none; }
+  .vampire-ui .clanpage .cbar__name { font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vampire-ui .clanpage .cbar__title { letter-spacing: .08em; line-height: 15px; }
+  .vampire-ui .clanpage .cbar__go { width: auto; min-height: 48px; padding: 0 12px; font-size: 15px; }
+  .vampire-ui .embrace .emb__lead { font-size: 20px; }
+  .vampire-ui .embrace .q__label { font-size: 18px; gap: 12px; }
+  .vampire-ui .embrace .final__actions { flex-direction: column-reverse; }
+  .vampire-ui .embrace .final__actions .btn { width: 100%; }
+}
