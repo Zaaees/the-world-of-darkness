@@ -471,7 +471,7 @@ class VampirePanel(ui.View):
 
         # Jauge de Vitae (Ex-Soif)
         embed.add_field(
-            name="Réserve de Vitae",
+            name="Vitae",
             value=self._create_soif_bar(),
             inline=False,
         )

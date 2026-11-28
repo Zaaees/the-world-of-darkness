@@ -1,11 +1,13 @@
 """Statut de synchronisation du post public d'un PNJ (`forum_sync`) et messages de Vitae."""
 import logging
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import pytest
 
 import api_server
 from modules.vampire import api
-from tests.test_blood_bonds import db, run, add_npc, seed, G  # noqa: F401
+from tests.test_blood_bonds import BIG_ID, db, run, add_npc, seed, G  # noqa: F401
 from tests.test_character_forum import (  # noqa: F401
     call, call_server, forum_doubles, gm_auth,
 )
@@ -104,3 +106,30 @@ def test_modify_vitae_refusal_says_vitae(db):
     with pytest.raises(ValueError) as exc:
         run(database.modify_vitae(10, G, -3))
     assert str(exc.value) == VITAE_REFUSAL
+
+
+# --- ID Discord en chaînes ------------------------------------------------------------------------
+def test_put_and_publish_give_the_npc_forum_post_id_as_a_string(db, gm_auth, monkeypatch):
+    add_npc('npc_a', 'Larsen', 4)
+    run(database.update_npc('npc_a', status='public'))
+    monkeypatch.setattr(api_server, 'publish_npc_to_discord', AsyncMock(return_value=BIG_ID))
+    app = {'bot': SimpleNamespace(get_guild=lambda gid: SimpleNamespace())}
+    status, body = call_server(api_server.update_npc_handler, body={'description': 'x'}, match_info=INFO, app=app)
+    assert status == 200 and body['forum_post_id'] == str(BIG_ID)
+    assert run(database.get_npc('npc_a'))['forum_post_id'] == BIG_ID
+    status, body = call_server(api_server.publish_npc_handler, match_info=INFO, app=app)
+    assert (status, body) == (200, {'success': True, 'forum_post_id': str(BIG_ID)})
+    status, body = call_server(api_server.get_npc_handler, match_info=INFO)
+    assert body['npc']['forum_post_id'] == str(BIG_ID)
+    status, body = call_server(api_server.get_npcs_handler)
+    assert body['npcs'][0]['forum_post_id'] == str(BIG_ID)
+
+
+def test_vampire_panel_gauge_is_named_vitae():
+    from modules.vampire.views.panel import VampirePanel
+
+    async def go():
+        panel = VampirePanel(1, G, 3, 'ventrue', 0, 6, bonds={'bound_to': [], 'drank_from_me': []})
+        return [f.name for f in panel.create_embed().fields]
+    names = run(go())
+    assert 'Vitae' in names and not any('Réserve' in n for n in names)

@@ -678,10 +678,15 @@ async def get_player_rituals_handler(request):
 # ============================================
 
 
-def _npc_with_string_public_post_id(npc: dict) -> dict:
-    """Copie du PNJ dont l'ID du post public est une chaîne (ou null) : précision des ID Discord en JS."""
-    post_id = npc.get("public_post_id")
-    return {**npc, "public_post_id": str(post_id) if post_id else None}
+def _string_id(value):
+    """ID Discord en chaîne (ou null) : un entier perd sa précision en JS au-delà de 2^53."""
+    return str(value) if value else None
+
+
+def _npc_with_string_post_ids(npc: dict) -> dict:
+    """Copie du PNJ dont les ID de posts (forum des PNJ, post public) sont des chaînes ou null."""
+    return {**npc, "forum_post_id": _string_id(npc.get("forum_post_id")),
+            "public_post_id": _string_id(npc.get("public_post_id"))}
 
 
 async def get_npcs_handler(request):
@@ -693,7 +698,7 @@ async def get_npcs_handler(request):
     user_id, guild_id, _ = auth
 
     try:
-        npcs = [_npc_with_string_public_post_id(npc) for npc in await get_npcs(guild_id)]
+        npcs = [_npc_with_string_post_ids(npc) for npc in await get_npcs(guild_id)]
         return web.json_response({"success": True, "npcs": npcs})
     except Exception as e:
         logger.error(f"Erreur get_npcs: {e}", exc_info=True)
@@ -744,7 +749,7 @@ async def get_npc_handler(request):
         npc = await get_npc(npc_id)
         if not npc or int(npc["guild_id"]) != auth[1]:
              return web.json_response({"success": False, "error": "PNJ introuvable"}, status=404)
-        return web.json_response({"success": True, "npc": _npc_with_string_public_post_id(npc)})
+        return web.json_response({"success": True, "npc": _npc_with_string_post_ids(npc)})
     except Exception as e:
         logger.error(f"Erreur get_npc: {e}", exc_info=True)
         return web.json_response({"success": False, "error": str(e)}, status=500)
@@ -875,7 +880,7 @@ async def update_npc_handler(request):
                     forum_post_id = await publish_npc_to_discord(bot, guild, updated_npc, diff_text=diff_text)
                     
                     if forum_post_id:
-                        result["forum_post_id"] = forum_post_id
+                        result["forum_post_id"] = _string_id(forum_post_id)
                         if forum_post_id != updated_npc.get("forum_post_id"):
                              # Si l'ID du post a changé (ex: recréation), on met à jour la DB
                              await update_npc(npc_id, forum_post_id=forum_post_id, status="public")
@@ -920,7 +925,7 @@ async def publish_npc_handler(request):
         if forum_post_id:
             # Enregistrer l'ID du post
             await update_npc(npc_id, forum_post_id=forum_post_id, status="public")
-            return web.json_response({"success": True, "forum_post_id": forum_post_id})
+            return web.json_response({"success": True, "forum_post_id": _string_id(forum_post_id)})
         else:
             return web.json_response({"success": False, "error": "Échec publication Discord"}, status=500)
             
