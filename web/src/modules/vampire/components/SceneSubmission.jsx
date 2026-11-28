@@ -2,11 +2,17 @@ import CatalogText from '../../../core/content/CatalogText';
 // site-content: migrated
 import { siteText, useSiteContent } from '../../../core/content/store';
 import SiteText from '../../../core/content/SiteText';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { Send, X } from 'lucide-react';
 
+// Fenêtre « Soumettre » (vitae v7) : rappel de l'action, aide sur le lien de scène par appareil,
+// « Envoyer au MJ » seul bouton rouge. Échap, piège de tabulation et retour du focus conservés.
+// Pendant l'envoi, les boutons passent en aria-disabled (jamais disabled natif) et ignorent les clics.
 export default function SceneSubmission({ action, onClose, onSubmit }) {
-    useSiteContent();
+  useSiteContent();
   const dialog = useRef(null);
+  const titleId = useId();
+  const helpId = useId();
   const [values, setValues] = useState({ sceneLink: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -16,29 +22,58 @@ export default function SceneSubmission({ action, onClose, onSubmit }) {
     return () => previous?.focus();
   }, []);
   const submit = async e => {
-    e.preventDefault(); setBusy(true); setError('');
+    e.preventDefault();
+    if (busy) return;
+    setBusy(true); setError('');
     try { await onSubmit(values); onClose(); }
     catch (err) { setError(err.message); }
     finally { setBusy(false); }
   };
+  const close = () => { if (!busy) onClose(); };
   const keys = e => {
-    if (e.key === 'Escape' && !busy) onClose();
+    if (e.key === 'Escape') close();
     if (e.key !== 'Tab') return;
-    const items = [...dialog.current.querySelectorAll('input,textarea,button:not(:disabled)')];
+    const items = [...dialog.current.querySelectorAll('input,textarea,button')];
     const first = items[0], last = items[items.length - 1];
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   };
-  return <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-    <section ref={dialog} role="dialog" aria-modal="true" aria-labelledby="scene-title" onKeyDown={keys} className="bg-stone-950 border border-stone-700 rounded p-5 w-full max-w-xl max-h-[90vh] overflow-y-auto">
-      <h2 id="scene-title" className="text-xl font-serif"><SiteText contentKey="vampire.text.01472" /><CatalogText scope={"vampire"} value={action.name} /></h2>
-      <form onSubmit={submit} className="space-y-4 mt-3">
-        <div>
-          <label htmlFor="scene-sceneLink" className="block mb-1"><CatalogText scope="vampire" value="Lien de la scène Discord" /></label>
-          <input id="scene-sceneLink" type="url" required value={values.sceneLink} onChange={e => setValues({ sceneLink: e.target.value })} className="w-full bg-stone-900 rounded p-2" />
+  const unavailable = busy ? 'true' : undefined;
+  return <div className="overlay">
+    <section ref={dialog} role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={keys} className="dialog">
+      <button type="button" className="dialog__x" aria-label={siteText("vampire.text.01248")} aria-disabled={unavailable} onClick={close}>
+        <X className="ic" aria-hidden="true" />
+      </button>
+      <p className="caps"><SiteText contentKey="vampire.text.01472" /></p>
+      <h2 id={titleId} className="dialog__title"><CatalogText scope={"vampire"} value={action.name} /></h2>
+      {(action.points > 0 || action.description) && <div className="recap">
+        {action.points > 0 && <span className="act__pts">+{action.points}</span>}
+        {action.description && <p><CatalogText scope={"vampire"} value={action.description} /></p>}
+      </div>}
+      <form onSubmit={submit} className="dialog__form">
+        <div className={`field${error ? ' field--error' : ''}`}>
+          <label htmlFor="scene-sceneLink"><CatalogText scope="vampire" value="Lien de la scène Discord" /></label>
+          <input id="scene-sceneLink" className="input" type="url" required value={values.sceneLink}
+            aria-describedby={helpId} aria-invalid={error ? 'true' : undefined}
+            onChange={e => setValues({ sceneLink: e.target.value })} />
+          <p className="help" id={helpId}>
+            <span className="help--pc"><SiteText contentKey="vampire.text.03082" /></span>
+            <span className="help--touch"><SiteText contentKey="vampire.text.03083" /></span>
+            {' '}<SiteText contentKey="vampire.text.03084" />
+          </p>
         </div>
-        {error && <p role="alert" className="text-red-300"><CatalogText scope={"vampire"} value={error} /></p>}
-        <div className="flex gap-3"><button type="button" disabled={busy} onClick={onClose} className="border rounded px-4 py-2"><SiteText contentKey="vampire.text.01474" /></button><button disabled={busy} className="bg-red-900 rounded px-4 py-2">{busy?siteText("vampire.text.01475"):siteText("vampire.text.01476")}</button></div>
+        {error && <p className="alert" role="alert">
+          <span className="err-ic" aria-hidden="true">!</span>
+          <span className="err-tag"><SiteText contentKey="vampire.text.01283" /></span>
+          <CatalogText scope={"vampire"} value={error} />
+        </p>}
+        <div className="dialog__actions">
+          <button type="button" className="btn btn--outline" aria-disabled={unavailable} onClick={close}><SiteText contentKey="vampire.text.01474" /></button>
+          <button type="submit" className="btn btn--primary" aria-disabled={unavailable} aria-busy={unavailable}>
+            {busy ? <span className="spinner spinner--ivory" aria-hidden="true" /> : <Send className="ic" aria-hidden="true" />}
+            {busy ? siteText("vampire.text.01475") : siteText("vampire.text.01476")}
+          </button>
+        </div>
       </form>
     </section>
   </div>;

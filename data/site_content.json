@@ -13027,7 +13027,7 @@
   },
   "vampire.text.01561": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
     "default": "Zénith Atteint",
     "maxLength": 12000,
     "public": false,
@@ -13036,7 +13036,7 @@
   },
   "vampire.text.01562": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
     "default": "Votre sang a atteint le dernier niveau de cette progression. Votre héritage reste à écrire.",
     "maxLength": 12000,
     "public": false,
@@ -13045,7 +13045,7 @@
   },
   "vampire.text.01563": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
     "default": "Épaississement du Sang",
     "maxLength": 12000,
     "public": false,
@@ -13063,7 +13063,7 @@
   },
   "vampire.text.01565": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
     "default": "Prochain Stade : ",
     "maxLength": 12000,
     "public": false,
@@ -13072,7 +13072,7 @@
   },
   "vampire.text.01566": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
     "default": "Max",
     "maxLength": 12000,
     "public": false,
@@ -13351,7 +13351,7 @@
   },
   "vampire.text.01597": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/BloodStory.jsx",
     "default": "Malédiction du Clan",
     "maxLength": 12000,
     "public": false,
@@ -13360,7 +13360,7 @@
   },
   "vampire.text.01598": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/VitaeTab.jsx",
     "default": "Actions",
     "maxLength": 12000,
     "public": false,
@@ -13369,7 +13369,7 @@
   },
   "vampire.text.01599": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/VitaeTab.jsx",
     "default": "Votre parcours de puissance est accompli. Les voies d’héritage de votre clan restent ouvertes au récit.",
     "maxLength": 12000,
     "public": false,
@@ -13378,7 +13378,7 @@
   },
   "vampire.text.01600": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/BloodMemory.jsx",
     "default": "Mémoire du Sang",
     "maxLength": 12000,
     "public": false,
@@ -13387,7 +13387,7 @@
   },
   "vampire.text.01601": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/BloodMemory.jsx",
     "default": "Aucun événement enregistré",
     "maxLength": 12000,
     "public": false,
@@ -25677,7 +25677,7 @@
   },
   "vampire.text.02989": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
     "default": "Clé de rang {v0} accomplie : le prochain seuil s’ouvrira dès qu’il sera atteint.",
     "maxLength": 12000,
     "public": false,
@@ -25688,7 +25688,7 @@
   },
   "vampire.text.02990": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
     "default": "Clé de rang {v0} manquante : accomplissez la voie de votre clan de ce rang, sinon vos points attendent au seuil.",
     "maxLength": 12000,
     "public": false,
@@ -26380,6 +26380,285 @@
     "default": "Ouverture de la fiche…",
     "maxLength": 12000,
     "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03058": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "La progression de votre sang, en or. La Soif, en rouge en haut de page, monte quand votre Vitae baisse.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03059": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "Voir les actions",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03060": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "Où en est votre sang",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03061": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "{v1} points avant {v2}.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v1", "v2"]
+  },
+  "vampire.text.03062": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "{v1} points avant le seuil de {v2}.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v1", "v2"]
+  },
+  "vampire.text.03063": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "Plus de points à gagner ni de clé de rang.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03064": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "Seuil ouvert",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03065": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "Seuil fermé",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03066": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "Accomplie par",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03067": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "voie du clan, rang {v1}",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v1"]
+  },
+  "vampire.text.03068": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "Elle ouvre le passage à",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03069": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "action qui l'accomplit :",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03070": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "Rien en attente pour l'instant.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03071": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "Comment montent vos points",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03072": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "Vivez une action en scène sur Discord",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03073": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "Soumettez-la au MJ avec le lien de la scène",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03074": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "Le MJ la valide",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03075": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "Vos points montent",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03076": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/BloodActions.jsx",
+    "default": "{v1} disponibles",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v1"]
+  },
+  "vampire.text.03077": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/BloodActions.jsx",
+    "default": "1 disponible",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03078": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/BloodActions.jsx",
+    "default": "{v1} en attente",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v1"]
+  },
+  "vampire.text.03079": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/BloodActions.jsx",
+    "default": "1 héritage",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03080": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/BloodActions.jsx",
+    "default": "{v1} héritages",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v1"]
+  },
+  "vampire.text.03081": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/BloodMemory.jsx",
+    "default": "Dernier événement :",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03082": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/SceneSubmission.jsx",
+    "default": "Sur ordinateur : clic droit sur le premier message de la scène, puis « Copier le lien du message ».",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03083": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/SceneSubmission.jsx",
+    "default": "Sur téléphone : appui long sur le premier message de la scène, puis « Copier le lien du message ».",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03084": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/SceneSubmission.jsx",
+    "default": "Format : https://discord.com/channels/…/…/…",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03085": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "{v1} sur {v2}, seuil ouvert",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v1", "v2"]
+  },
+  "vampire.text.03086": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "{v1} sur {v2}, seuil fermé : au-delà de {v2}, les points attendent",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v1", "v2"]
+  },
+  "vampire.text.03087": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "Stades du sang",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03088": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeTab.jsx",
+    "default": "Votre sang",
+    "maxLength": 12000,
+    "public": false,
     "catalog": false,
     "variables": []
   }

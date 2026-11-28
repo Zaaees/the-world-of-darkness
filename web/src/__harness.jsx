@@ -135,6 +135,22 @@ const SCENES = {
     vitae: { label: 'Onglet Vitae (historique, clé de Puissance accomplie)',
         data: d => { Object.assign(d.character, { saturationPoints: 41, history: vitaeHistory, completedActions: ['vitae_first_hunt'], pendingActions: ['vitae_masquerade'] }); },
         steps: [tab('Vitae')] },
+    'vitae-palier': { label: 'Onglet Vitae, palier (Puissance 3, 112 / 120, clé de rang manquante, voie du clan ouverte)',
+        data: d => { d.vitae = vitaeFor(3, 4); Object.assign(d.character, { bloodPotency: 3, saturationPoints: 112, history: vitaeHistory.slice(0, 5), completedActions: ['vitae_first_hunt'] }); },
+        steps: [tab('Vitae')] },
+    'vitae-zenith': { label: 'Onglet Vitae, Zénith (Puissance 5, Vitae 17 / 25)',
+        data: d => { d.vitae = vitaeFor(5, 17); Object.assign(d.character, { bloodPotency: 5, saturationPoints: 0, history: vitaeHistory.slice(0, 5) }); },
+        steps: [tab('Vitae')] },
+    'vitae-soumettre': { label: 'Onglet Vitae, fenêtre « Soumettre » ouverte sur « Le prix de la muse »',
+        data: d => { Object.assign(d.character, { saturationPoints: 41, history: vitaeHistory, pendingActions: ['vitae_masquerade'] }); },
+        steps: [tab('Vitae'), { click: { sel: '.cat--clan .cat__head' } }, { click: { sel: '.act:nth-child(2) .btn', within: '.cat--clan' } }] },
+    'vitae-erreur': { label: 'Onglet Vitae, fenêtre « Soumettre » avec l’erreur du serveur',
+        data: d => { d.actionError = 'Indiquez un lien de scène Discord de ce serveur.'; Object.assign(d.character, { saturationPoints: 41, history: vitaeHistory }); },
+        steps: [tab('Vitae'), { click: { sel: '.cat--clan .cat__head' } }, { click: { sel: '.act:nth-child(2) .btn', within: '.cat--clan' } },
+            { type: { sel: '#scene-sceneLink', value: 'https://discord.com/channels/1/2' } }, { click: 'Envoyer au MJ' }] },
+    'vitae-etats': { label: 'Onglet Vitae, états : actes sans retour ouverts, Mémoire du Sang ouverte',
+        data: d => { Object.assign(d.character, { saturationPoints: 41, history: vitaeHistory, pendingActions: ['vitae_masquerade'] }); },
+        steps: [tab('Vitae'), { click: { sel: '.cat--irreversible .cat__head' } }, { click: { sel: '.cat--general .cat__head' } }, { click: { sel: '.memory__head' } }] },
     disciplines: { label: 'Onglet Disciplines (Tremere, Puissance 3, Vitae 7 / 12)', data: asTremere, steps: [tab('Disciplines')] },
     grimoire: { label: 'Onglet Grimoire (Tremere, rituels connus)', data: asTremere, steps: [tab('Grimoire')] },
     liens: { label: 'Onglet Goules & Liens (Ventrue, Puissance 4, Vitae 10 / 18)',
@@ -219,7 +235,7 @@ function route(url, method) {
     if (p === '/api/character-sheet') return method === 'POST' ? json({ success: true, saved: true, published: true, name_synced: true }) : json(data.sheet);
     if (p === '/api/vampire/vitae') return json({ success: true, ...data.vitae, upkeep_lost: 0 });
     if (p === '/api/vampire/bonds') return json({ success: true, ...data.bonds });
-    if (p === '/api/vampire/actions') return json({ success: true, submitted: true }, 202);
+    if (p === '/api/vampire/actions') return data.actionError ? json({ success: false, error: data.actionError }, 400) : json({ success: true, submitted: true }, 202);
     if (p === '/api/gm/npcs') return json({ success: true, npcs });
     if (p.startsWith('/api/gm/npcs/')) return json({ success: true, npc: npcDetail(p.split('/')[4]) });
     if (p === '/api/gm/bonds') return json({ success: true, ...gmBonds });

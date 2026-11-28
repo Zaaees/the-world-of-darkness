@@ -5,10 +5,11 @@ import SiteText from '../../../core/content/SiteText';
 import { beginOAuthState } from '../../../core/auth/authUtils';
 import SceneSubmission from '../components/SceneSubmission';
 import { apiFetch } from '../../../core/api';
-import { BLOOD_ACTIONS, BLOOD_ACTION_CATEGORIES, SATURATION_THRESHOLDS, getClanActions, normalizeClan } from '../../../data/bloodActions';
-import { ActionCategory } from '../components/BloodActions';
+import { normalizeClan } from '../../../data/bloodActions';
+import { BLOOD_STAGES } from '../lib/bloodStages';
+import VitaeTab from '../components/VitaeTab';
 import React, { useState, useEffect, useCallback } from 'react';
-import { Droplet, Activity, User, Crown, Shield, Flame, HeartPulse, ChevronDown, ChevronUp, Save, RefreshCw, Star, Heart, Users, Skull, ArrowLeft } from 'lucide-react';
+import { Activity, Save, RefreshCw, ArrowLeft } from 'lucide-react';
 import DisciplinesTab from '../components/DisciplinesTab';
 import LoginPage from './LoginPage';
 import SheetMast from '../components/SheetMast';
@@ -23,7 +24,6 @@ import CharacterSheet from '../components/CharacterSheet';
 import NpcPublicPanel from '../components/NpcPublicPanel';
 import ClanSelection from './ClanSelectionPage';
 import GmDashboard from '../../../core/components/GmDashboard';
-import { getClanDescription } from '../../../data/clanDescriptions';
 
 import { API_URL, DISCORD_CLIENT_ID, REDIRECT_URI } from '../../../config';
 import { useUserRoles } from '../../../core/hooks/useUserRoles';
@@ -44,103 +44,6 @@ const getDiscordAuthUrl = () => {
 };
 
 
-// --- LOGIQUE V5 NARRATIVE ---
-
-
-
-const BLOOD_STAGES = {
-  1: {
-    title: "Sang Fluide (Niveau 1)",
-    rank: "Sang Fluide",
-    icon: Droplet,
-    description: "Votre sang est encore très proche de celui des mortels, fluide et rouge vif. Bien que vous soyez un cadavre ambulant, votre physiologie mime encore la vie. Vous pouvez vous nourrir de sang animal pour survivre, ce qui est une bénédiction rare. Vos pouvoirs sont limités, mais votre corps n'a pas encore les exigences monstrueuses des anciens.",
-    color: "text-red-300"
-  },
-  2: {
-    title: "Sang Vif (Niveau 2)",
-    rank: "Sang Vif",
-    icon: User,
-    description: "Le sang commence à s'épaissir. Votre corps rejette désormais le sang animal comme de l'eau insipide ; seul le sang humain peut soutenir votre nature. En contrepartie, vous cicatrisez bien plus vite que les nouveau-nés et pouvez canaliser la Vitae pour des exploits physiques brefs mais surhumains.",
-    color: "text-red-400"
-  },
-  3: {
-    title: "Sang Fort (Niveau 3)",
-    rank: "Sang Fort",
-    icon: Activity,
-    description: "Vous êtes un prédateur abouti. Votre sang est dense, chargé d'une énergie statique qui met mal à l'aise les mortels autour de vous. Vous résistez mieux aux pouvoirs mentaux des autres vampires. Votre organisme est une machine de survie efficace, capable de recoudre des plaies graves en quelques secondes, mais la Soif est plus présente, plus pressante.",
-    color: "text-red-500"
-  },
-  4: {
-    title: "Sang Puissant (Niveau 4)",
-    rank: "Sang Puissant",
-    icon: Shield,
-    description: "Votre sang est sombre, presque noir, et visqueux comme de l'huile moteur. Vous êtes une créature de légende. Le sang froid (poches médicales) ne vous nourrit plus du tout ; il vous faut la chaleur de la vie. Votre simple présence physique impose le respect ou la terreur. Vous êtes extrêmement difficile à détruire, votre chair se tricotant à une vitesse effrayante.",
-    color: "text-red-600"
-  },
-  5: {
-    title: "Zénith Sanguin (Niveau 5)",
-    rank: "Zénith",
-    icon: Crown,
-    description: "L'apogée de votre potentiel biologique. Votre sang est si puissant qu'il brûle presque dans vos veines. Pour être rassasié, vous devez tuer vos victimes ou boire le sang d'autres vampires. Vous êtes un titan parmi les damnés, capable de prouesses quasi-divines, mais votre lien avec l'humanité est ténu. Vous êtes, par essence, un monstre.",
-    color: "text-red-700"
-  }
-};
-
-// --- DÉFINITION DES ACTIONS ---
-
-const CATEGORY_ICONS = { unique: Star, general: Flame, resonance: Heart, irreversible: Skull, social: Users };
-const ACTION_CATEGORIES = Object.entries(BLOOD_ACTION_CATEGORIES)
-  .filter(([id]) => id !== 'clan')
-  .map(([id, category]) => ({ ...category, id, icon: CATEGORY_ICONS[id],
-    actions: BLOOD_ACTIONS.filter(action => action.category === id) }));
-
-// --- COMPOSANTS UI ---
-
-const BloodGauge = ({ current, max, isMutating, level }) => {
-    useSiteContent();
-  if (level >= 5) {
-    return (
-      <div className="mb-6 p-6 bg-red-950/20 border border-red-900 rounded-lg flex flex-col items-center justify-center text-center shadow-[0_0_30px_rgba(120,0,0,0.1)]">
-        <Crown className="text-red-600 mb-3 animate-pulse" size={32} />
-        <h3 className="text-red-500 font-serif text-lg tracking-widest uppercase"><SiteText contentKey="vampire.text.01561" /></h3>
-        <p className="text-stone-500 text-xs mt-2 max-w-xs"><SiteText contentKey="vampire.text.01562" /></p>
-      </div>
-    );
-  }
-
-  const percentage = Math.min((current / max) * 100, 100);
-
-  return (
-    <div className="mb-8 select-none">
-      <div className="flex justify-between items-end mb-2">
-        <span className="text-xs font-serif text-stone-500 uppercase tracking-widest"><SiteText contentKey="vampire.text.01563" /></span>
-        <span className="text-lg font-serif text-red-500 font-bold">{current} <span className="text-stone-600 text-sm">/ {max}</span></span>
-      </div>
-
-      <div className="h-4 bg-stone-900 rounded-full overflow-hidden border border-stone-800 relative shadow-inner">
-        <div className="absolute inset-0 opacity-20" style={{ backgroundImage: 'radial-gradient(circle, #330000 1px, transparent 1px)', backgroundSize: '4px 4px' }}></div>
-
-        <div
-          className={`h-full transition-all duration-700 ease-out relative ${isMutating ? 'bg-red-600' : 'bg-red-900'}`}
-          style={{ width: `${percentage}%` }}
-        >
-          {isMutating && (
-            <div className="absolute inset-0 animate-pulse bg-white/10"></div>
-          )}
-        </div>
-      </div>
-
-      {isMutating ? (
-        <div className="mt-3 flex items-center justify-center gap-2 text-red-400 text-xs font-bold uppercase tracking-widest animate-pulse">
-          <HeartPulse size={14} /><SiteText contentKey="vampire.text.01564" /></div>
-      ) : (
-        <div className="mt-2 text-right">
-          <span className="text-[10px] text-stone-600 uppercase"><SiteText contentKey="vampire.text.01565" /><CatalogText scope={"vampire"} value={BLOOD_STAGES[level + 1]?.title || siteText("vampire.text.01566")} /></span>
-        </div>
-      )}
-    </div>
-  );
-};
 
 // Composant pour une action
 const DEFAULT_CHARACTER = {
@@ -163,7 +66,6 @@ export default function VampireSheet() {
   const [memberInfo, setMemberInfo] = useState(null);
   const [guildId, setGuildId] = useState(null); // Stocké séparément pour éviter crash si memberInfo null
   const [character, setCharacter] = useState(null);
-  const [historyOpen, setHistoryOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [lastSaved, setLastSaved] = useState(null);
@@ -740,8 +642,6 @@ export default function VampireSheet() {
   // Protection contre les crashs si BP > 5 (ex: Caïn)
   const effectiveBP = Math.min(activeChar.bloodPotency || 1, 5);
   const currentStage = BLOOD_STAGES[effectiveBP] || BLOOD_STAGES[1];
-  const maxPoints = SATURATION_THRESHOLDS[effectiveBP] || 100;
-  const CurrentIcon = currentStage.icon;
 
   // Utiliser le nom Discord avec accents (global_name) au lieu du username brut
   const displayName = discordUser.global_name || memberInfo?.display_name || discordUser.username;
@@ -749,7 +649,6 @@ export default function VampireSheet() {
     ? `https://cdn.discordapp.com/avatars/${discordUser.id}/${discordUser.avatar}.png`
     : `https://cdn.discordapp.com/embed/avatars/${parseInt(discordUser.discriminator || '0') % 5}.png`);
 
-  const clanActions = getClanActions(activeChar.clan);
   // La Vitae du bot est celle du joueur connecté : jamais montrée ni dépensée sur un PNJ ou en mode Caïn.
   const playerVitae = !npcCharacter && !isCainMode ? vitaeState : null;
 
@@ -933,7 +832,7 @@ export default function VampireSheet() {
             />
           )}
 
-          <main data-active-tab={activeTab} className={activeTab === 'character' ? 'vp-content' : `vp-content mx-auto p-6 space-y-10 ${activeTab === 'rules' || activeTab === 'rituals' ? 'max-w-[1600px]' : 'max-w-2xl'}`}>
+          <main data-active-tab={activeTab} className={activeTab === 'character' || activeTab === 'sheet' ? 'vp-content' : `vp-content mx-auto p-6 space-y-10 ${activeTab === 'rules' || activeTab === 'rituals' ? 'max-w-[1600px]' : 'max-w-2xl'}`}>
 
             {actionToSubmit && <SceneSubmission action={actionToSubmit} onClose={() => setActionToSubmit(null)} onSubmit={context => handleSubmitAction(actionToSubmit, context)} />}
             {/* ONGLET RÈGLEMENT */}
@@ -981,116 +880,7 @@ export default function VampireSheet() {
 
             {/* ONGLET VITAE */}
             {activeTab === 'sheet' && (
-              <>
-                {/* JAUGE & NARRATION */}
-                <section>
-                  <BloodGauge current={activeChar.saturationPoints} max={maxPoints} isMutating={false} level={activeChar.bloodPotency} />
-                  {effectiveBP < 5 && !npcCharacter && (() => {
-                    // Clé de rang : la voie de clan du rang courant ouvre le seuil ; les points s'accumulent en attendant.
-                    const keyId = `vitae_${normalizeClan(activeChar.clan || '')}_${effectiveBP}`;
-                    const hasKey = (activeChar.history || []).some(h => h && h.reward && !h.refused && h.actionId === keyId);
-                    return (
-                      <p className={`-mt-4 mb-6 text-xs flex items-center gap-2 ${hasKey ? 'text-green-500/80' : 'text-amber-400/80'}`}>
-                        <span aria-hidden="true">🔑</span>
-                        {siteText(hasKey ? "vampire.text.02989" : "vampire.text.02990", { v0: effectiveBP })}
-                      </p>
-                    );
-                  })()}
-
-                  <div className="vp-blood-story bg-gradient-to-br from-stone-900/40 to-stone-950/40 rounded border border-stone-800 p-6 mt-4 relative overflow-hidden">
-                    <div className="absolute top-0 right-0 p-4 opacity-5">
-                      <CurrentIcon size={100} />
-                    </div>
-
-                    <h2 className={`font-serif text-xl mb-4 ${currentStage.color} flex items-center gap-2`}>
-                      <CatalogText scope={"vampire"} value={currentStage.title} />
-                    </h2>
-
-                    <p className="text-sm text-stone-300 leading-relaxed font-serif italic border-l-2 border-red-900/30 pl-4">
-                      "<CatalogText scope={"vampire"} value={currentStage.description} />"
-                    </p>
-                  </div>
-                </section>
-
-                {/* MALÉDICTION DU CLAN */}
-                {activeChar.clan && getClanDescription(activeChar.clan) && (
-                  <section>
-                    <div className="flex items-center gap-3 mb-4">
-                      <Skull size={16} className="text-red-700" />
-                      <h3 className="text-sm font-serif text-red-700 uppercase tracking-widest"><SiteText contentKey="vampire.text.01597" /></h3>
-                      <div className="h-px bg-red-900/30 flex-1"></div>
-                    </div>
-
-                    <div className="bg-red-950/20 border border-red-900/30 rounded-lg p-5">
-                      <h4 className="text-red-500 font-serif text-lg mb-3">
-                        <CatalogText scope={"vampire"} value={getClanDescription(activeChar.clan).bane} />
-                      </h4>
-                      <p className="text-stone-400 text-sm leading-relaxed">
-                        <CatalogText scope={"vampire"} value={getClanDescription(activeChar.clan).baneDescription} />
-                      </p>
-                    </div>
-                  </section>
-                )}
-
-                <ActionCategory category={{ id: 'clan', name: 'L’héritage de votre sang', icon: Droplet,
-                  description: activeChar.bloodPotency >= 5 ? 'Votre puissance ne croît plus ; votre histoire continue.' : 'Des voies propres à votre lignée, enrichies à chaque niveau.', actions: activeChar.bloodPotency >= 5 ? clanActions.filter(action => action.minBp === 5) : clanActions }}
-                  character={activeChar} completedActions={activeChar.completedActions || []} pendingActions={activeChar.pendingActions || []}
-                  submittingAction={submittingAction} onSubmitAction={setActionToSubmit} />
-
-                {/* ACTIONS PAR CATÉGORIE */}
-                <section className="vp-vitae-actions">
-                  <div className="vp-vitae-photograph" aria-hidden="true" />
-                  <div className="flex items-center gap-3 mb-6">
-                    <h3 className="text-sm font-serif text-stone-500 uppercase tracking-widest"><SiteText contentKey="vampire.text.01598" /></h3>
-                    <div className="h-px bg-stone-900 flex-1"></div>
-                  </div>
-
-                  {activeChar.bloodPotency >= 5 ? (
-                    <div className="text-center text-xs text-stone-600 italic py-4"><SiteText contentKey="vampire.text.01599" /></div>
-                  ) : (
-                    ACTION_CATEGORIES.map(category => (
-                      <ActionCategory
-                        key={category.id}
-                        category={category}
-                        character={activeChar}
-                        completedActions={activeChar.completedActions || []}
-                        pendingActions={activeChar.pendingActions || []}
-                        submittingAction={submittingAction}
-                        onSubmitAction={setActionToSubmit}
-                      />
-                    ))
-                  )}
-                </section>
-
-                {/* LOG */}
-                <section className="border-t border-stone-900 pt-2">
-                  <button
-                    onClick={() => setHistoryOpen(!historyOpen)}
-                    className="w-full text-center py-2 text-xs uppercase tracking-widest text-stone-600 hover:text-stone-400 transition-colors flex items-center justify-center gap-2"
-                  >
-                    {historyOpen ? <ChevronUp size={12} /> : <ChevronDown size={12} />}<SiteText contentKey="vampire.text.01600" /></button>
-
-                  {historyOpen && (
-                    <div className="mt-4 space-y-3 bg-stone-950/50 p-4 rounded border border-stone-900 max-h-60 overflow-y-auto">
-                      {[...(activeChar.history || [])].reverse().map((h, i) => (
-                        <div key={i} className="flex justify-between items-center text-xs border-b border-stone-900 pb-2 last:border-0">
-                          <span className={
-                            h.type === 'levelup' ? 'text-red-400 font-bold' :
-                              h.type === 'pending' ? 'text-yellow-500' :
-                                'text-stone-400'
-                          }>
-                            {h.text}
-                          </span>
-                          <span className="text-stone-700 font-mono">{new Date(h.date).toLocaleDateString()}</span>
-                        </div>
-                      ))}
-                      {(!activeChar.history || activeChar.history.length === 0) && (
-                        <div className="text-center text-stone-600 text-xs italic"><SiteText contentKey="vampire.text.01601" /></div>
-                      )}
-                    </div>
-                  )}
-                </section>
-              </>
+              <VitaeTab character={activeChar} isNpc={Boolean(npcCharacter)} submittingAction={submittingAction} onSubmitAction={setActionToSubmit} />
             )}
 
             {/* ONGLET DISCIPLINES */}
