@@ -30,7 +30,7 @@ from utils.database import (
     delete_npc,
 )
 from utils.character_forum import (
-    PublicPostMissing, sync_npc_public, unpublish_npc_public, validate_public_fields,
+    sync_npc_public, unpublish_npc_public, validate_public_fields,
 )
 from utils.sheet_manager import process_discord_sheet_update, upload_image_to_discord, publish_npc_to_discord, SHEET_LOG_CHANNEL_ID
 
@@ -881,18 +881,11 @@ async def update_npc_handler(request):
                              await update_npc(npc_id, forum_post_id=forum_post_id, status="public")
 
         # Met à jour le post public s'il existe, seulement pour ce qui a changé ; un échec
-        # Discord n'annule rien. Un post supprimé à la main est oublié, pas recréé.
-        if updated_npc and updated_npc.get("public_post_id"):
-            bot = request.app.get("bot")
-            public_guild = bot.get_guild(guild_id) if bot else None
-            if public_guild:
-                try:
-                    await sync_npc_public(public_guild, old_npc, updated_npc)
-                except PublicPostMissing:
-                    logger.warning("Post public du PNJ %s introuvable, publication oubliée.", npc_id)
-                    await update_npc(npc_id, public_post_id=None)
-                except Exception:
-                    logger.exception("Mise à jour du post public du PNJ %s impossible", npc_id)
+        # Discord n'annule rien. Un post supprimé à la main n'est pas recréé ici : le PNJ
+        # reste publié (`forum_sync: "missing"`) et POST /public le republie.
+        bot = request.app.get("bot")
+        public_guild = bot.get_guild(guild_id) if bot else None
+        result["forum_sync"] = await sync_npc_public(public_guild, old_npc, updated_npc or {})
 
         return web.json_response(result)
     except Exception as e:

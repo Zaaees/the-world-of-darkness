@@ -1346,7 +1346,7 @@ async def modify_vitae(user_id: int, guild_id: int, amount: int):
         row = await cursor.fetchone()
         current, bp = (row[0], row[1]) if row else (0, 1)
         if current + amount < 0:
-            raise ValueError("Réserve de Vitae insuffisante. Aucune dépense effectuée.")
+            raise ValueError("Vitae insuffisante. Aucune dépense effectuée.")
         value = min(current + amount, get_max_vitae(bp))
         await db.execute("""INSERT INTO vampire_soif (user_id, guild_id, soif_level, blood_potency, saturation_points, last_updated)
             VALUES (?, ?, ?, ?, 0, CURRENT_TIMESTAMP)

@@ -96,7 +96,7 @@ async def character_handler(request):
             try:
                 vitae = await modify_vitae(int(user_id), guild_id, -GHOUL_BLOOD_COST * len(charged))
             except ValueError:
-                raise ValueError(f"Réserve de Vitae insuffisante : lier une goule de sang coûte {GHOUL_BLOOD_COST} Vitae.")
+                raise ValueError(f"Vitae insuffisante : lier une goule de sang coûte {GHOUL_BLOOD_COST} Vitae.")
         await sheets_request('save', userId=user_id, data={'ghouls': ghouls})
         return web.json_response({'success': True, 'ghouls': ghouls, 'vitae': vitae})
     except ValueError as exc:

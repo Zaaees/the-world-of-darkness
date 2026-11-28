@@ -242,24 +242,48 @@ async def publish_npc_public(guild, npc: dict, recreate: bool = True) -> int:
 _NPC_PUBLIC_BODY_FIELDS = ('name', 'clan', 'image_url', 'public_text')
 
 
-async def sync_npc_public(guild, old_npc: dict, npc: dict) -> None:
-    """Après une modification d'un PNJ publié, met son post public à jour au plus juste.
-
-    Nom, clan, image ou texte public changés : publication complète. Sinon, si les tags
-    changent (camp, Puissance révélée ou cachée, rang révélé) : titre et tags seulement.
-    Sinon rien. Un post disparu n'est jamais recréé : `PublicPostMissing` est levée.
-    """
+async def _push_npc_public(guild, old_npc: dict, npc: dict) -> None:
+    """Envoie à Discord ce qui a changé ; lève `PublicPostMissing` si le post a disparu."""
     if any(old_npc.get(k) != npc.get(k) for k in _NPC_PUBLIC_BODY_FIELDS):
         await publish_npc_public(guild, npc, recreate=False)
-        return
-    tag_names = npc_tags(npc)
-    if npc_tags(old_npc) == tag_names:
         return
     thread = await _fetch_post(guild, npc['public_post_id'])
     if thread is None:
         raise PublicPostMissing(f"Post public {npc['public_post_id']} du PNJ {npc.get('id')} introuvable.")
-    tags = await ensure_tags(thread.parent, tag_names)
+    tags = await ensure_tags(thread.parent, npc_tags(npc))
     await _apply_title_and_tags(thread, post_title(npc.get('clan'), npc['name']), tags)
+
+
+async def sync_npc_public(guild, old_npc: dict, npc: dict) -> str:
+    """Après une modification d'un PNJ, met son post public à jour au plus juste ; ne lève jamais.
+
+    Nom, clan, image ou texte public changés : publication complète. Sinon, si les tags
+    changent (camp, Puissance révélée ou cachée, rang révélé) : titre et tags seulement.
+    Sinon rien. Renvoie :
+    - `"none"` : le PNJ n'est pas publié ;
+    - `"ok"` : post à jour (ou rien à changer) ;
+    - `"missing"` : post supprimé à la main ; il n'est pas recréé ici et le PNJ reste publié,
+      `POST /api/gm/npcs/{id}/public` le recrée ;
+    - `"failed"` : Discord a échoué ou le serveur est injoignable (`guild` absent).
+    """
+    if not npc.get('public_post_id'):
+        return 'none'
+    changed = (any(old_npc.get(k) != npc.get(k) for k in _NPC_PUBLIC_BODY_FIELDS)
+               or npc_tags(old_npc) != npc_tags(npc))
+    if not changed:
+        return 'ok'
+    if guild is None:
+        logger.warning("Serveur Discord injoignable, post public du PNJ %s non mis à jour.", npc.get('id'))
+        return 'failed'
+    try:
+        await _push_npc_public(guild, old_npc, npc)
+    except PublicPostMissing:
+        logger.warning("Post public %s du PNJ %s introuvable, à republier.", npc['public_post_id'], npc.get('id'))
+        return 'missing'
+    except Exception:
+        logger.exception("Mise à jour du post public du PNJ %s impossible", npc.get('id'))
+        return 'failed'
+    return 'ok'
 
 
 async def unpublish_npc_public(guild, npc: dict) -> None:

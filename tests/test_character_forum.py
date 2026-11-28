@@ -647,11 +647,11 @@ def test_npc_update_of_secrets_does_not_touch_the_public_post(db, gm_auth, forum
 
 
 @pytest.mark.parametrize('body', [{'name': 'Larsen le Sourd'}, {'camp': 'anarch'}])
-def test_npc_update_forgets_a_public_post_deleted_by_hand(db, gm_auth, forum_doubles, body):
+def test_npc_update_keeps_a_public_post_deleted_by_hand_to_republish(db, gm_auth, forum_doubles, body):
     add_npc('npc_a', 'Larsen', 4)
     run(database.update_npc('npc_a', public_text='Texte.', public_post_id=555))    # 555 absent de Discord
     assert call_server(api_server.update_npc_handler, body=body, match_info={'npc_id': 'npc_a'})[0] == 200
-    assert run(database.get_npc('npc_a'))['public_post_id'] is None
+    assert run(database.get_npc('npc_a'))['public_post_id'] == 555    # reste publié : « Republier »
     assert forum_doubles.created == [] and forum_doubles.updated == []
 
 

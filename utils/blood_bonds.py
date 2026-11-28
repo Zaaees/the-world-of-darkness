@@ -84,7 +84,7 @@ async def offer_blood(guild_id: int, regnant_id: int, regnant_name: str, regnant
         soif = await cursor.fetchone()
         current, bp = (soif[0], soif[1]) if soif else (0, 1)
         if current - DRAUGHT_COST < 0:
-            raise ValueError("Réserve de Vitae insuffisante. Aucune dépense effectuée.")
+            raise ValueError("Vitae insuffisante. Aucune dépense effectuée.")
         vitae = min(current - DRAUGHT_COST, database.get_max_vitae(bp))
         await db.execute(
             """INSERT INTO vampire_soif (user_id, guild_id, soif_level, blood_potency, saturation_points, last_updated)
