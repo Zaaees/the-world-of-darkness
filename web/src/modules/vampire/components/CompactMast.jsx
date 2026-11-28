@@ -38,7 +38,7 @@ export default function CompactMast({
             player={isPlayer ? player : null} avatarUrl={avatarUrl} avatarAlt={avatarAlt} />
         )}
         <div className="mast__side">
-          {isPlayer && vitae != null && <ThirstInstrument vitae={vitae} max={max || vitaeMax(potency)} variant="mast" />}
+          {isPlayer && vitae != null && <ThirstInstrument vitae={vitae} max={max ?? vitaeMax(potency)} variant="mast" />}
           <MastTools rulesActive={rulesActive} onRules={onRules} onLogout={onLogout}>{children}</MastTools>
         </div>
       </div>

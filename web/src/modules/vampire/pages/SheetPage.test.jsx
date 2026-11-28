@@ -4,7 +4,7 @@ import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import SheetPage from './SheetPage';
 
 // Mock child components to avoid deep rendering issues
-vi.mock('../components/DisciplinesTab', () => ({ default: () => <div data-testid="disciplines-tab">Disciplines</div> }));
+vi.mock('../components/DisciplinesTab', () => ({ default: ({ vitae, maxVitae, onUsePower }) => <div data-testid="disciplines-tab" data-vitae={String(vitae)} data-max={String(maxVitae)} data-spend={onUsePower ? 'yes' : 'no'}>Disciplines</div> }));
 vi.mock('../components/GhoulsTab', () => ({ default: () => <div data-testid="ghouls-tab">Ghouls</div> }));
 vi.mock('../components/RitualsTab', () => ({ default: () => <div data-testid="rituals-tab">Rituals</div> }));
 vi.mock('../components/RulesTab', () => ({ default: () => <div data-testid="rules-tab">Rules</div> }));
@@ -122,6 +122,35 @@ describe('SheetPage', () => {
         expect(screen.queryByTestId('gm-dashboard')).not.toBeInTheDocument();
         fireEvent.click(screen.getByRole('button', { name: /Règlement/i }));
         expect(screen.getByTestId('gm-dashboard')).toBeInTheDocument();
+    });
+
+    it("never hands the GM's own Vitae to an NPC sheet's Disciplines", async () => {
+        Storage.prototype.getItem = vi.fn(key => key === 'discord_token' ? 'fake-token' : null);
+        mockFetch.mockImplementation(async url => {
+            let data = { success: true };
+            if (url.includes('discord.com/')) data = { id: '123', username: 'MJ' };
+            else if (url.endsWith('/api/guild')) data = { success: true, guild_id: '456' };
+            else if (url.endsWith('/api/vampire/profile')) data = { success: true, has_vampire_role: true, is_gm: true, clan: 'brujah' };
+            else if (url.endsWith('/api/vampire/character')) data = { success: true, character: { name: 'MJ', clan: 'brujah', race: 'vampire' } };
+            else if (url.endsWith('/api/vampire/vitae')) data = { success: true, vitae: 6, max_vitae: 8 };
+            return { ok: true, json: async () => data };
+        });
+        render(<SheetPage />);
+        // Personnage du MJ : sa Vitae est lue et montrée dans l'en-tête et dans Disciplines.
+        fireEvent.click(await screen.findByRole('tab', { name: 'Disciplines' }));
+        await waitFor(() => expect(screen.getByTestId('disciplines-tab')).toHaveAttribute('data-vitae', '6'));
+        expect(screen.getByTestId('disciplines-tab')).toHaveAttribute('data-spend', 'yes');
+        expect(screen.getByRole('meter')).toBeInTheDocument();
+        // PNJ ouvert depuis CAIN : ni la Vitae du MJ, ni sa dépense, ni son instrument.
+        fireEvent.click(screen.getByRole('button', { name: /^MJ$/ }));
+        fireEvent.click(await screen.findByRole('button', { name: 'Choisir un PNJ' }));
+        fireEvent.click(screen.getByRole('tab', { name: 'Disciplines' }));
+        const tab = screen.getByTestId('disciplines-tab');
+        expect(tab).toHaveAttribute('data-vitae', 'null');
+        expect(tab).toHaveAttribute('data-max', 'null');
+        expect(tab).toHaveAttribute('data-spend', 'no');
+        expect(screen.queryByRole('meter')).not.toBeInTheDocument();
+        expect(mockFetch.mock.calls.some(([url, o]) => url.endsWith('/api/vampire/vitae') && o?.method === 'POST')).toBe(false);
     });
 
     beforeEach(() => {

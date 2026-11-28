@@ -748,6 +748,8 @@ export default function VampireSheet() {
     : `https://cdn.discordapp.com/embed/avatars/${parseInt(discordUser.discriminator || '0') % 5}.png`);
 
   const clanActions = getClanActions(activeChar.clan);
+  // La Vitae du bot est celle du joueur connecté : jamais montrée ni dépensée sur un PNJ ou en mode Caïn.
+  const playerVitae = !npcCharacter && !isCainMode ? vitaeState : null;
 
   // En-tête : joueur (instrument Soif / Vitae), tableau de bord MJ ou PNJ ouvert.
   const mastMode = npcCharacter ? 'npc' : isCainMode ? 'gm' : 'player';
@@ -762,7 +764,7 @@ export default function VampireSheet() {
       } : {
         name: activeChar.name, clan: activeChar.clan, potency: activeChar.bloodPotency, stage: currentStage.rank,
         player: memberInfo?.display_name, avatarUrl, avatarAlt: displayName,
-        vitae: vitaeState ? vitaeState.vitae : null, max: vitaeState ? vitaeState.max_vitae : null,
+        vitae: playerVitae ? playerVitae.vitae : null, max: playerVitae ? playerVitae.max_vitae : null,
       }),
   };
 
@@ -1113,9 +1115,9 @@ export default function VampireSheet() {
                 clan={activeChar.clan}
                 bloodPotency={isCainMode && !npcCharacter ? 5 : activeChar.bloodPotency}
                 isCainMode={npcCharacter?.id === 'cain_legendary'}
-                vitae={vitaeState ? vitaeState.vitae : null}
-                maxVitae={vitaeState ? vitaeState.max_vitae : null}
-                onUsePower={vitaeState ? usePower : null}
+                vitae={playerVitae ? playerVitae.vitae : null}
+                maxVitae={playerVitae ? playerVitae.max_vitae : null}
+                onUsePower={playerVitae ? usePower : null}
               />
             )}
 

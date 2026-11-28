@@ -20,7 +20,7 @@ export default function SheetMast({
         <MastIdentity name={name} clan={clan} potency={potency} stage={stage} player={player}
           avatarUrl={avatarUrl} avatarAlt={avatarAlt} />
         <div className="mast__side">
-          {vitae != null && <ThirstInstrument vitae={vitae} max={max || vitaeMax(potency)} variant="mast" />}
+          {vitae != null && <ThirstInstrument vitae={vitae} max={max ?? vitaeMax(potency)} variant="mast" />}
           <MastTools rulesActive={rulesActive} onRules={onRules} onLogout={onLogout}>{children}</MastTools>
         </div>
       </div>

@@ -44,6 +44,13 @@ describe('CompactMast', () => {
     expect(screen.getByRole('meter')).toHaveAttribute('aria-valuetext', 'Soif 1 sur 5, Vitae 9 sur 12');
   });
 
+  it('garde un max de Vitae à 0 venu du serveur : Soif 5, sans le remplacer par la Puissance', () => {
+    render(<CompactMast {...base} vitae={4} max={0} potency={3} />);
+    const meter = screen.getByRole('meter');
+    expect(meter).toHaveAttribute('aria-valuenow', '5');
+    expect(meter.getAttribute('aria-valuetext')).toMatch(/^Soif 5 sur 5, Vitae 4 sur 0/);
+  });
+
   it('en mode gm, ni instrument ni « Joué par »', () => {
     const { container } = render(<CompactMast {...base} mode="gm" name="Tableau de Bord MJ" />);
     expect(screen.queryByRole('meter')).toBeNull();
