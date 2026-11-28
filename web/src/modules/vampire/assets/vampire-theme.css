@@ -338,3 +338,161 @@
   .vampire-ui .mast.mast--compact .who__line > .sep.who__gen { display: none; }
   .vampire-ui .mast.mast--compact .who__line > .nowrap.who__gen { display: block; overflow: hidden; text-overflow: ellipsis; }
 }
+
+/* =====================================================================
+   PAGES — composants communs aux pages Vampire (maquettes fiche v7, vitae v7, disciplines v7, liens v5, cain v3),
+   placés après le socle : à spécificité égale, les sélecteurs .mast.mast--compact du socle (§15 à §17) passent devant.
+   ===================================================================== */
+
+/* ---------- 18. En-tête compact collant (fiche v7) ---------- */
+/* Nom, clan et Soif restent visibles ; hauteur --mast-h (socle). Tout ce qui colle dessous en dérive. */
+.vampire-ui .mast--compact { position: sticky; top: 0; z-index: 30; background: rgba(11,10,12,.96); }
+.vampire-ui .mast--compact .mast__photo { opacity: .45; }
+.vampire-ui .mast--compact .mast__inner { align-items: center; }
+.vampire-ui .mast--compact .who { align-items: center; gap: 16px; }
+.vampire-ui .mast--compact .who__avatar { width: 48px; height: 48px; font-size: 20px; }
+.vampire-ui .mast--compact .who__name { font-size: 1.9rem; }
+.vampire-ui .mast--compact .who__line { margin-top: 4px; }
+.vampire-ui .mast--compact .thirst { padding: 9px 14px; }
+.vampire-ui .mast--compact .thirst .thirst-pips i { width: 11px; height: 19px; }
+/* Onglets : ils gardent leur largeur ; la rangée défile (seul défilement horizontal admis sur mobile) au lieu de les écraser. */
+.vampire-ui .tab { flex: none; }
+/* En-tête complet : l'espace après chaque puce sert de point de coupure ; la marge de droite la compense. */
+.vampire-ui .mast:not(.mast--compact) .who__line .sep { margin-right: .1em; }
+/* Mobile : puces un peu resserrées, pour que « Clan • Puissance n • Stade » tienne sur une ligne à 375 px (277 px de large). */
+@media (max-width: 760px) { .vampire-ui .mast:not(.mast--compact) .who__line .sep { margin-left: .3em; margin-right: 0; } }
+/* Outil actif (« Règlement » ouvert, liens v5 scène 4) : ivoire et filet or, comme l'onglet actif. */
+.vampire-ui .btn--link.is-on { color: var(--vp-ivory); box-shadow: inset 0 -2px var(--vp-gold); }
+/* Aperçu d'une dépense dans l'instrument (« Vitae 7 → 4 · Soif 2 → 3 ») : sous la Vitae, sur toute la largeur. */
+.vampire-ui .thirst__preview { grid-column: 1 / -1; font: 500 15px/1.3 var(--font-sans); color: var(--vp-ivory); }
+@media (max-width: 760px) {
+  .vampire-ui .mast--compact .mast__inner { flex-direction: row; flex-wrap: nowrap; padding: 10px var(--gutter); gap: 10px; }
+  .vampire-ui .mast--compact .who, .vampire-ui .mast--compact .who > div { min-width: 0; }
+  .vampire-ui .mast--compact .who__avatar { display: none; }
+  .vampire-ui .mast--compact .who__name { font-size: 1.35rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vampire-ui .mast--compact .who__line { font-size: 13px; letter-spacing: .06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vampire-ui .mast--compact .mast__side { width: auto; flex: none; }
+  .vampire-ui .mast--compact .thirst { padding: 8px 10px; gap: 8px; flex: none; }
+  .vampire-ui .mast--compact .thirst__label { display: inline; font-size: 13px; }
+  .vampire-ui .mast--compact .thirst .thirst-pips i { width: 9px; height: 16px; }
+  .vampire-ui .mast--compact .thirst__value { font-size: 15px; }
+}
+
+/* ---------- 19. En-tête compact MJ et PNJ (cain v3) ---------- */
+.vampire-ui .mast--gm { background: rgba(11,10,12,.97); }
+.vampire-ui .gm-id { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.vampire-ui .gm-id__txt { min-width: 0; }
+.vampire-ui .gm-seal { flex: none; width: 22px; height: 22px; border: 1px solid var(--vp-gold); transform: rotate(45deg); position: relative; }
+.vampire-ui .gm-seal::after { content: ''; position: absolute; inset: 5px; background: var(--vp-gold); }
+.vampire-ui .gm-kicker { margin: 0 0 4px; font: 600 13px/1 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; color: var(--vp-gold); }
+.vampire-ui .gm-title { margin: 0; font: 600 30px/1 var(--font-display); color: var(--vp-ivory); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vampire-ui .mast--gm .who > div { min-width: 0; }
+.vampire-ui .mast--gm .who__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vampire-ui .mast--gm .who__line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vampire-ui .who__avatar--npc { width: 48px; height: 48px; }
+/* Bouton MJ : contour or ; allumé en mode Caïn (fond or à 14 %, ivoire 600). Ivoire sur rgba(168,139,87,.14) sur nuit ≈ 12:1 */
+.vampire-ui .btn--mj { gap: 10px; min-width: 64px; }
+.vampire-ui .btn--mj.is-on { background: rgba(168,139,87,.14); font-weight: 600; }
+.vampire-ui .mj-dot { width: 8px; height: 8px; flex: none; background: var(--vp-gold); transform: rotate(45deg); }
+@media (max-width: 760px) {
+  .vampire-ui .mast--gm .mast__inner { padding: 0 var(--gutter); gap: 8px; }
+  .vampire-ui .gm-id { gap: 12px; flex: 1 1 auto; }
+  .vampire-ui .gm-id > .gm-seal { display: none; }
+  .vampire-ui .gm-title { font-size: 1.2rem; }
+  .vampire-ui .gm-kicker { margin-bottom: 3px; }
+  .vampire-ui .mast--gm .who { gap: 10px; flex: 1 1 auto; }
+  .vampire-ui .mast--npc .who__name { font-size: 1.2rem; }
+  .vampire-ui .mast--npc .who__line { white-space: normal; line-height: 16px; letter-spacing: .05em; margin-top: 1px; }
+  .vampire-ui .mast--npc .who__line .sep { margin: 0 .3em; }
+  .vampire-ui .mast.mast--npc .who__line .sep.sep--in { display: inline; margin: 0 .35em; }
+  .vampire-ui .btn--mj { padding: 0 12px; min-width: 56px; }
+  .vampire-ui .btn--mj span { white-space: nowrap; }
+}
+
+/* ---------- 20. Connexion (phase 1, versions/v2.html, écran 1) ---------- */
+/* Composition ancrée à gauche, le titre sort du noir ; un seul halo chaud, au réverbère. Une seule action : Discord,
+   en sang (l'action principale de l'écran). Ivoire sur sang 6,06:1 ; or sur nuit 6,11:1 ; gris sur nuit 6,37:1.
+   Erreur : rouge texte #D85A66 sur nuit 5,24:1. */
+.vampire-ui .login {
+  position: relative; min-height: 100vh; overflow: hidden; isolation: isolate;
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: end;
+  padding: 96px 8vw 15vh;
+}
+.vampire-ui .login__photo {
+  position: absolute; inset: 0; z-index: -3;
+  background: url('../../../assets/atmosphere/nocturnal-city.jpg') 70% 45% / cover;
+  filter: saturate(.62) brightness(.8);
+}
+.vampire-ui .login__lamp {
+  position: absolute; z-index: -2; left: 86.5%; top: 20%; width: 620px; height: 620px; transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(var(--vp-lamp), .34) 0%, rgba(var(--vp-lamp), .12) 22%, rgba(var(--vp-lamp), .04) 45%, transparent 68%);
+  mix-blend-mode: screen; pointer-events: none;
+  animation: vp-lamp 9s ease-in-out infinite alternate;
+}
+.vampire-ui .login__veil {
+  position: absolute; inset: 0; z-index: -1;
+  background:
+    linear-gradient(90deg, var(--vp-night) 0%, rgba(11,10,12,.9) 30%, rgba(11,10,12,.42) 60%, rgba(11,10,12,.18) 100%),
+    linear-gradient(0deg, var(--vp-night) 0%, rgba(11,10,12,.5) 22%, transparent 45%),
+    var(--grain);
+}
+.vampire-ui .login__text { max-width: 500px; }
+.vampire-ui .login__kicker { display: flex; align-items: center; gap: 14px; margin: 0 0 26px; color: var(--vp-gold); font: 600 14px/1.2 var(--font-sans); letter-spacing: .22em; text-transform: uppercase; }
+/* Signature unique des marques de Soif : sur mobile seulement (sur desktop, l'aperçu la porte). */
+.vampire-ui .login__kicker .thirst-pips { display: none; }
+.vampire-ui .login__title {
+  margin: 0; font: 500 clamp(3.6rem, 7vw, 6.6rem)/.9 var(--font-display); letter-spacing: -.01em; color: var(--vp-ivory);
+  text-shadow: 0 0 40px rgba(11,10,12,.8);
+  animation: vp-emerge 2.4s ease-out both;
+}
+.vampire-ui .login__rule { width: 72px; height: 1px; margin: 34px 0 28px; background: var(--vp-gold); }
+.vampire-ui .login__msg { margin: 0 0 34px; color: var(--vp-ivory); font-size: 18px; line-height: 1.65; }
+.vampire-ui .login__error { margin: 0 0 22px; padding: 12px 16px; border-left: 2px solid var(--vp-blood-text); background: rgba(11,10,12,.7); color: var(--vp-blood-text); font-size: var(--fs-small); }
+.vampire-ui .btn-discord {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  min-height: 54px; padding: 0 30px; border: 1px solid var(--vp-blood-edge); border-radius: 0;
+  background: var(--vp-blood); color: var(--vp-ivory); cursor: pointer;
+  font: 600 16px/1 var(--font-sans); letter-spacing: .02em;
+  transition: background-color .4s ease, border-color .4s ease;
+}
+.vampire-ui .btn-discord:hover { background: var(--vp-blood-hover); border-color: var(--vp-blood); }
+.vampire-ui .btn-discord svg { width: 22px; height: 22px; fill: currentColor; }
+.vampire-ui .login__note { margin: 22px 0 0; color: var(--vp-muted); font-size: 15px; }
+/* Aperçu : une page de la fiche laissée dans l'ombre, posée de biais. Image figée (aria-hidden, inert). */
+.vampire-ui .peek {
+  justify-self: center; align-self: center; width: min(430px, 100%);
+  padding: 30px 32px 34px; border: 1px solid rgba(168,139,87,.28);
+  background: var(--grain), rgba(22,19,26,.9);
+  transform: rotate(-4deg) translateY(-2vh);
+  filter: sepia(.18) saturate(.85);
+  pointer-events: none; user-select: none;
+  -webkit-mask-image: radial-gradient(120% 95% at 30% 25%, #000 45%, transparent 88%);
+          mask-image: radial-gradient(120% 95% at 30% 25%, #000 45%, transparent 88%);
+  opacity: .92;
+  animation: vp-emerge 3.2s .6s ease-out both;
+}
+.vampire-ui .peek__who { display: flex; gap: 14px; align-items: center; filter: blur(1.6px); opacity: .7; }
+.vampire-ui .peek__avatar { width: 44px; height: 44px; flex: none; border: 1px solid var(--vp-gold); background: #3a2f2f; }
+.vampire-ui .peek__name { font: 600 26px/1 var(--font-display); }
+/* 11 px dans une image floue et décorative (aria-hidden) : hors de la règle des 13 px, qui vise le texte à lire. */
+.vampire-ui .peek__line { margin-top: 6px; font: 600 11px/1 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--vp-gold); }
+.vampire-ui .peek__thirst { display: flex; align-items: center; gap: 12px; margin: 22px 0 26px; }
+.vampire-ui .peek__thirst b { font: 600 14px/1 var(--font-sans); letter-spacing: .18em; text-transform: uppercase; }
+.vampire-ui .peek__thirst span:last-child { font: 600 16px/1 var(--font-sans); }
+.vampire-ui .peek__corrupt { padding: 18px 20px; background: var(--vp-corrupt); box-shadow: inset 2px 0 var(--vp-blood); }
+.vampire-ui .peek__corrupt h4 { margin: 0 0 10px; font: 500 24px/1.1 var(--font-display); color: var(--vp-blood-text); }
+.vampire-ui .peek__corrupt p { margin: 0; font: 400 16px/1.6 var(--font-narrative); filter: blur(2.2px); opacity: .65; }
+@keyframes vp-lamp { from { opacity: .85; } to { opacity: 1; } }
+@media (max-width: 760px) {
+  .vampire-ui .login { display: flex; flex-direction: column; justify-content: flex-end; padding: 120px 20px 13vh; }
+  .vampire-ui .login__photo { background-position: 62% 30%; filter: saturate(.62) brightness(.72); }
+  .vampire-ui .login__lamp { display: none; }
+  .vampire-ui .login__veil { background: linear-gradient(0deg, var(--vp-night) 34%, rgba(11,10,12,.7) 62%, rgba(11,10,12,.3) 100%), var(--grain); }
+  .vampire-ui .login__kicker { font-size: 13px; letter-spacing: .18em; }
+  .vampire-ui .login__kicker .thirst-pips { display: inline-flex; }
+  .vampire-ui .login__title { font-size: 3.6rem; }
+  .vampire-ui .login__rule { margin: 24px 0 20px; }
+  .vampire-ui .login__msg { font-size: 17px; margin-bottom: 26px; }
+  .vampire-ui .btn-discord { width: 100%; }
+  .vampire-ui .peek { display: none; }
+}

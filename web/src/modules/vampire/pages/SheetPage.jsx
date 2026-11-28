@@ -8,8 +8,12 @@ import { apiFetch } from '../../../core/api';
 import { BLOOD_ACTIONS, BLOOD_ACTION_CATEGORIES, SATURATION_THRESHOLDS, getClanActions, normalizeClan } from '../../../data/bloodActions';
 import { ActionCategory } from '../components/BloodActions';
 import React, { useState, useEffect, useCallback } from 'react';
-import { Droplet, Activity, User, Crown, Shield, Flame, HeartPulse, ChevronDown, ChevronUp, Save, RefreshCw, LogIn, LogOut, Clock, Check, Star, Heart, Zap, Moon, Sparkles, ScrollText, Users, Skull, FileText, Book, ArrowLeft, Share2, Eye } from 'lucide-react';
+import { Droplet, Activity, User, Crown, Shield, Flame, HeartPulse, ChevronDown, ChevronUp, Save, RefreshCw, Star, Heart, Users, Skull, ArrowLeft } from 'lucide-react';
 import DisciplinesTab from '../components/DisciplinesTab';
+import LoginPage from './LoginPage';
+import SheetMast from '../components/SheetMast';
+import CompactMast from '../components/CompactMast';
+import SheetTabs from '../components/SheetTabs';
 
 import GhoulsTab from '../components/GhoulsTab';
 import BloodBondsSection from '../components/BloodBondsSection';
@@ -151,40 +155,6 @@ const DEFAULT_CHARACTER = {
   isMutating: false,
   mutationEndsAt: null,
   ghouls: []
-};
-
-// --- PAGE DE LOGIN ---
-const LoginPage = ({ onLogin, error }) => {
-    useSiteContent();
-  return (
-    <div className="vp-login min-h-screen bg-[#0c0a09] flex flex-col items-center justify-center p-6">
-      <div className="max-w-md w-full text-center">
-        <h1 className="text-4xl font-serif text-red-600 mb-2"><SiteText contentKey="vampire.text.01567" /></h1>
-        <p className="text-stone-500 mb-8"><SiteText contentKey="vampire.text.01568" /></p>
-
-        <div className="bg-stone-900/50 border border-stone-800 rounded-lg p-8 mb-6">
-          <Droplet className="text-red-700 mx-auto mb-4" size={48} />
-          <p className="text-stone-400 text-sm mb-6"><SiteText contentKey="vampire.text.01569" /></p>
-
-          {error && (
-            <div className="bg-red-900/30 border border-red-800 text-red-300 text-sm p-3 rounded mb-4">
-              <CatalogText scope={"vampire"} value={error} />
-            </div>
-          )}
-
-          <button
-            onClick={onLogin}
-            className="w-full bg-[#5865F2] hover:bg-[#4752C4] text-white font-medium py-3 px-6 rounded-lg flex items-center justify-center gap-3 transition-colors"
-          >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" />
-            </svg><SiteText contentKey="vampire.text.01570" /></button>
-        </div>
-
-        <p className="text-stone-600 text-xs"><SiteText contentKey="vampire.text.01571" /></p>
-      </div>
-    </div>
-  );
 };
 
 export default function VampireSheet() {
@@ -570,9 +540,10 @@ export default function VampireSheet() {
     }
   }, [discordUser, npcCharacter, guildId]); // Ajouter npcCharacter et guildId aux dépendances
 
-  // Réserve de Vitae (SQLite du bot) : lue à l'ouverture de l'onglet Disciplines, l'entretien s'y applique.
+  // Vitae (SQLite du bot) : lue à chaque changement d'onglet (l'entretien s'y applique) ; l'instrument Soif / Vitae
+  // de l'en-tête la montre sur tous les onglets du personnage joueur.
   useEffect(() => {
-    if (!discordUser || !guildId || npcCharacter || isCainMode || activeTab !== 'disciplines') return;
+    if (!discordUser || !guildId || npcCharacter || isCainMode) return;
     let cancelled = false;
     (async () => {
       try {
@@ -778,8 +749,64 @@ export default function VampireSheet() {
 
   const clanActions = getClanActions(activeChar.clan);
 
+  // En-tête : joueur (instrument Soif / Vitae), tableau de bord MJ ou PNJ ouvert.
+  const mastMode = npcCharacter ? 'npc' : isCainMode ? 'gm' : 'player';
+  const mastProps = {
+    rulesActive: activeTab === 'rules',
+    onRules: () => setActiveTab(activeTab === 'rules' ? 'character' : 'rules'),
+    onLogout: handleLogout,
+    ...(mastMode === 'gm' ? { name: siteText("vampire.text.00009") }
+      : mastMode === 'npc' ? {
+        name: activeChar.name, clan: activeChar.clan, potency: activeChar.bloodPotency,
+        avatarUrl: activeChar.image_url || null, avatarAlt: activeChar.name,
+      } : {
+        name: activeChar.name, clan: activeChar.clan, potency: activeChar.bloodPotency, stage: currentStage.rank,
+        player: memberInfo?.display_name, avatarUrl, avatarAlt: displayName,
+        vitae: vitaeState ? vitaeState.vitae : null, max: vitaeState ? vitaeState.max_vitae : null,
+      }),
+  };
+
+  const gmToggle = vampireProfile?.is_gm ? (
+    <button
+      type="button"
+      onClick={() => {
+        // Nettoyer l'URL dans tous les cas pour éviter de réouvrir le PNJ au reload
+        const url = new URL(window.location);
+        if (url.searchParams.has('npc_id')) {
+          url.searchParams.delete('npc_id');
+          window.history.pushState({}, '', url);
+        }
+
+        const newMode = npcCharacter ? true : !isCainMode;
+        setIsCainMode(newMode);
+        setActiveTab('character');
+        if (!newMode) {
+          setNpcCharacter(null);
+          setCharacter(null);
+          setError(null);
+          const selectClan = Boolean(vampireProfile?.has_vampire_role && !vampireProfile?.clan);
+          setNeedsClanSelection(selectClan);
+          if (!selectClan && vampireProfile?.has_vampire_role) {
+            setLoading(true);
+            loadCharacter(guildId, vampireProfile, false);
+          }
+        } else {
+          // On passe en mode Caïn, on vide le character pour afficher le dashboard
+          setCharacter(null);
+          setNpcCharacter(null);
+        }
+      }}
+      className={`btn btn--outline btn--mj${isCainMode ? ' is-on' : ''}`}
+      aria-pressed={isCainMode}
+      title={siteText("vampire.text.01587")}
+    >
+      <span className="mj-dot" aria-hidden="true" />
+      <span>{npcCharacter ? siteText("vampire.text.01588") : siteText("vampire.text.01589")}</span>
+    </button>
+  ) : null;
+
   return (
-    <div className="min-h-screen bg-[#0c0a09] text-stone-300 font-sans selection:bg-red-900/50 pb-12">
+    <div className="min-h-screen text-stone-300 selection:bg-red-900/50 pb-12">
 
       {/* STATUS BAR */}
       <div className={`border-b text-xs text-center py-2 flex items-center justify-center gap-2 ${error ? 'bg-red-900/30 border-red-700/50 text-red-200' : 'bg-stone-900/50 border-stone-800 text-stone-500'}`}>
@@ -800,96 +827,13 @@ export default function VampireSheet() {
         )}
       </div>
 
-      {/* HEADER FIXE - Toujours visible pour permettre l'accès au bouton Caïn */}
-      <header className="vp-mast bg-stone-950/80 backdrop-blur border-b border-red-900/10 sticky top-0 z-20 px-6 py-4">
-        <div className="max-w-2xl mx-auto flex justify-between items-center">
-          <div className="flex items-center gap-4">
-            <img
-              src={avatarUrl}
-              alt={displayName}
-              className="w-12 h-12 rounded-full border-2 border-red-900/50"
-            />
-            <div>
-              <div className="text-xl font-serif text-stone-200 truncate w-48" title={activeChar.name}>
-                {activeChar.name || siteText("vampire.text.01581")}
-              </div>
-              <div className="text-xs text-red-700 uppercase tracking-widest font-bold mt-1">
-                {activeChar.clan ? `${activeChar.clan} • ` : siteText("vampire.text.01582")}<SiteText contentKey="vampire.text.01583" />{activeChar.bloodPotency} • <CatalogText scope={"vampire"} value={currentStage.rank} />
-              </div>
-              {memberInfo && (
-                <div className="text-xs text-stone-400 mt-0.5"><SiteText contentKey="vampire.text.01584" /><span className="font-medium text-stone-300">{memberInfo.display_name}</span>
-                </div>
-              )}
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-stone-900 border border-stone-800 flex items-center justify-center text-red-600 shadow-[0_0_15px_rgba(185,28,28,0.2)]">
-              <CurrentIcon size={20} />
-            </div>
-            <button
-              onClick={handleLogout}
-              className="text-stone-600 hover:text-stone-400 transition-colors"
-              title={siteText("vampire.text.01585")}
-            >
-              <LogOut size={18} />
-            </button>
-
-            {/* BOUTON RÈGLEMENT */}
-            <button
-              onClick={() => setActiveTab(activeTab === 'rules' ? 'character' : 'rules')}
-              className={`ml-2 px-3 py-1 rounded text-xs font-serif uppercase tracking-wider border transition-all flex items-center gap-2 ${activeTab === 'rules'
-                ? 'bg-stone-800 border-stone-600 text-stone-200'
-                : 'bg-stone-900 border-stone-800 text-stone-500 hover:border-stone-700 hover:text-stone-300'
-                }`}
-              title={siteText("vampire.text.01586")}
-            >
-              <ScrollText size={12} /><SiteText contentKey="vampire.text.01586" /></button>
-
-            {vampireProfile?.is_gm && (
-              <>
-
-                <button
-                  onClick={() => {
-                    // Nettoyer l'URL dans tous les cas pour éviter de réouvrir le PNJ au reload
-                    const url = new URL(window.location);
-                    if (url.searchParams.has('npc_id')) {
-                      url.searchParams.delete('npc_id');
-                      window.history.pushState({}, '', url);
-                    }
-
-                    const newMode = npcCharacter ? true : !isCainMode;
-                    setIsCainMode(newMode);
-                    setActiveTab('character');
-                    if (!newMode) {
-                      setNpcCharacter(null);
-                      setCharacter(null);
-                      setError(null);
-                      const selectClan = Boolean(vampireProfile?.has_vampire_role && !vampireProfile?.clan);
-                      setNeedsClanSelection(selectClan);
-                      if (!selectClan && vampireProfile?.has_vampire_role) {
-                        setLoading(true);
-                        loadCharacter(guildId, vampireProfile, false);
-                      }
-                    } else {
-                      // On passe en mode Caïn, on vide le character pour afficher le dashboard
-                      setCharacter(null);
-                      setNpcCharacter(null);
-                    }
-                  }}
-                  className={`ml-2 px-3 py-1 rounded text-xs font-serif uppercase tracking-wider border transition-all flex items-center gap-2 ${isCainMode
-                    ? 'bg-red-900/20 border-red-800 text-red-500 shadow-[0_0_10px_rgba(220,38,38,0.2)]'
-                    : 'bg-stone-900 border-stone-800 text-stone-500 hover:border-red-900/50 hover:text-red-400'
-                    }`}
-                  title={siteText("vampire.text.01587")}
-                >
-                  {isCainMode ? <Flame size={12} className="animate-pulse" /> : <Shield size={12} />}
-                  {npcCharacter ? siteText("vampire.text.01588") : siteText("vampire.text.01589")}
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-      </header>
+      {/* EN-TÊTE : fiche complète sur l'onglet Fiche du joueur, compact et collant ailleurs (socle §15 à §17).
+          Toujours visible pour permettre l'accès au bouton MJ. */}
+      {mastMode === 'player' && activeTab === 'character' ? (
+        <SheetMast {...mastProps}>{gmToggle}</SheetMast>
+      ) : (
+        <CompactMast {...mastProps} mode={mastMode}>{gmToggle}</CompactMast>
+      )}
 
       {/* CONTENU PRINCIPAL */}
 
@@ -990,54 +934,18 @@ export default function VampireSheet() {
 
           {/* NAVIGATION PAR ONGLETS - Masquer si on est en sélection de clan */}
           {!needsClanSelection && (
-            <div className="vp-tabs bg-stone-950/50 border-b border-stone-800">
-              <div className="max-w-2xl mx-auto flex">
-                <button
-                  onClick={() => setActiveTab('character')}
-                  className={`flex-1 flex items-center justify-center gap-2 py-3 text-sm font-serif uppercase tracking-wider transition-all border-b-2 ${activeTab === 'character'
-                    ? 'text-red-500 border-red-600 bg-stone-900/30'
-                    : 'text-stone-500 border-transparent hover:text-stone-300 hover:text-stone-300 hover:bg-stone-900/20'
-                    }`}
-                >
-                  <FileText size={16} /><SiteText contentKey="vampire.text.01592" /></button>
-                <button
-                  onClick={() => setActiveTab('sheet')}
-                  className={`flex-1 flex items-center justify-center gap-2 py-3 text-sm font-serif uppercase tracking-wider transition-all border-b-2 ${activeTab === 'sheet'
-                    ? 'text-red-500 border-red-600 bg-stone-900/30'
-                    : 'text-stone-500 border-transparent hover:text-stone-300 hover:text-stone-300 hover:bg-stone-900/20'
-                    }`}
-                >
-                  <Droplet size={16} /><SiteText contentKey="vampire.text.01593" /></button>
-                <button
-                  onClick={() => setActiveTab('disciplines')}
-                  className={`flex-1 flex items-center justify-center gap-2 py-3 text-sm font-serif uppercase tracking-wider transition-all border-b-2 ${activeTab === 'disciplines'
-                    ? 'text-red-500 border-red-600 bg-stone-900/30'
-                    : 'text-stone-500 border-transparent hover:text-stone-300 hover:text-stone-300 hover:bg-stone-900/20'
-                    }`}
-                >
-                  <Sparkles size={16} /><SiteText contentKey="vampire.text.01594" /></button>
-
-                {(['tremere', 'giovanni', 'banu_haqim'].includes(normalizeClan(activeChar.clan || '')) || activeChar.disciplines?.thaumaturgy || activeChar.disciplines?.necromancy || hasRituals || isCainMode) && (
-                  <button
-                    onClick={() => setActiveTab('rituals')}
-                    className={`flex-1 flex items-center justify-center gap-2 py-3 text-sm font-serif uppercase tracking-wider transition-all border-b-2 ${activeTab === 'rituals'
-                      ? 'text-red-500 border-red-600 bg-stone-900/30'
-                      : 'text-stone-500 border-transparent hover:text-stone-300 hover:text-stone-300 hover:bg-stone-900/20'
-                      }`}
-                  >
-                    <Book size={16} /><SiteText contentKey="vampire.text.01595" /></button>
-                )}
-
-                <button
-                  onClick={() => setActiveTab('ghouls')}
-                  className={`flex-1 flex items-center justify-center gap-2 py-3 text-sm font-serif uppercase tracking-wider transition-all border-b-2 ${activeTab === 'ghouls'
-                    ? 'text-red-500 border-red-600 bg-stone-900/30'
-                    : 'text-stone-500 border-transparent hover:text-stone-300 hover:bg-stone-900/20'
-                    }`}
-                >
-                  <Users size={16} /><SiteText contentKey="vampire.text.01596" /></button>
-              </div>
-            </div>
+            <SheetTabs
+              active={activeTab}
+              onChange={setActiveTab}
+              tabs={[
+                { id: 'character', label: <SiteText contentKey="vampire.text.01592" /> },
+                { id: 'sheet', label: <SiteText contentKey="vampire.text.01593" /> },
+                { id: 'disciplines', label: <SiteText contentKey="vampire.text.01594" /> },
+                ...((['tremere', 'giovanni', 'banu_haqim'].includes(normalizeClan(activeChar.clan || '')) || activeChar.disciplines?.thaumaturgy || activeChar.disciplines?.necromancy || hasRituals || isCainMode)
+                  ? [{ id: 'rituals', label: <SiteText contentKey="vampire.text.01595" /> }] : []),
+                { id: 'ghouls', label: <SiteText contentKey="vampire.text.01596" /> },
+              ]}
+            />
           )}
 
           <main data-active-tab={activeTab} className={`vp-content mx-auto p-6 space-y-10 ${activeTab === 'rules' || activeTab === 'rituals' ? 'max-w-[1600px]' : 'max-w-2xl'}`}>

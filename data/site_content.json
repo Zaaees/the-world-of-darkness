@@ -13081,7 +13081,7 @@
   },
   "vampire.text.01567": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/pages/LoginPage.jsx",
     "default": "World of Darkness",
     "maxLength": 12000,
     "public": true,
@@ -13090,7 +13090,7 @@
   },
   "vampire.text.01568": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/pages/LoginPage.jsx",
     "default": "Fiche de Personnage Vampire",
     "maxLength": 12000,
     "public": true,
@@ -13099,8 +13099,8 @@
   },
   "vampire.text.01569": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
-    "default": "Connecte-toi avec Discord pour accéder à ta fiche de personnage et synchroniser tes données avec le bot.",
+    "source": "modules/vampire/pages/LoginPage.jsx",
+    "default": "Surveille ta Soif, consulte tes disciplines et fais évoluer ton personnage, nuit après nuit. Connecte-toi avec Discord pour entrer.",
     "maxLength": 12000,
     "public": true,
     "catalog": false,
@@ -13108,7 +13108,7 @@
   },
   "vampire.text.01570": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/pages/LoginPage.jsx",
     "default": "Se connecter avec Discord",
     "maxLength": 12000,
     "public": true,
@@ -13117,7 +13117,7 @@
   },
   "vampire.text.01571": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/pages/LoginPage.jsx",
     "default": "Tes données sont synchronisées avec le serveur Discord",
     "maxLength": 12000,
     "public": true,
@@ -13207,7 +13207,7 @@
   },
   "vampire.text.01581": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/MastIdentity.jsx",
     "default": "Nom du Vampire",
     "maxLength": 12000,
     "public": false,
@@ -13216,8 +13216,8 @@
   },
   "vampire.text.01582": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
-    "default": "Sans Clan • ",
+    "source": "modules/vampire/components/MastIdentity.jsx",
+    "default": "Sans Clan",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -13225,7 +13225,7 @@
   },
   "vampire.text.01583": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/MastIdentity.jsx",
     "default": "Puissance ",
     "maxLength": 12000,
     "public": false,
@@ -13234,7 +13234,7 @@
   },
   "vampire.text.01584": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/MastIdentity.jsx",
     "default": "Joué par ",
     "maxLength": 12000,
     "public": false,
@@ -13243,7 +13243,7 @@
   },
   "vampire.text.01585": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/MastTools.jsx",
     "default": "Déconnexion",
     "maxLength": 12000,
     "public": false,
@@ -13252,7 +13252,7 @@
   },
   "vampire.text.01586": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/MastTools.jsx",
     "default": "Règlement",
     "maxLength": 12000,
     "public": false,
@@ -26227,5 +26227,23 @@
       "v3",
       "v4"
     ]
+  },
+  "vampire.text.03041": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/SheetTabs.jsx",
+    "default": "Sections de la fiche",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03042": {
+    "scope": "vampire",
+    "source": "modules/vampire/pages/LoginPage.jsx",
+    "default": "Ce que la Bête et la Soif ont changé depuis l'Étreinte, tel que le joueur le décrit.",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
   }
 }
