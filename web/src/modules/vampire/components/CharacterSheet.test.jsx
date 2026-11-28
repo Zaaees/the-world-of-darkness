@@ -59,6 +59,22 @@ describe('CharacterSheet', () => {
     expect(onEditingChange).toHaveBeenLastCalledWith(false);
   });
 
+  it("garde le bouton « Enregistrer et renvoyer sur le forum » après Modifier puis « Fermer sans enregistrer »", async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, options = {}) => ({
+      ok: true, status: 200,
+      json: async () => (String(url).endsWith('/api/vampire/profile') ? { success: true, clan: 'toreador' }
+        : options.method === 'POST' ? { success: true, published: false, name_synced: true }
+          : { success: true, exists: true, data: { name: 'Alice', history: 'Une histoire.' } }),
+    }));
+    render(<CharacterSheet userId="1" guildId="2" />);
+    fireEvent.click(await screen.findByRole('button', { name: /modifier/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Sauvegarder la Fiche/ }));
+    expect(await screen.findByRole('button', { name: 'Enregistrer et renvoyer sur le forum' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /modifier/i }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Fermer sans enregistrer' })[0]);
+    expect(screen.getByRole('button', { name: 'Enregistrer et renvoyer sur le forum' })).toBeInTheDocument();
+  });
+
   it('nom manquant : erreur sous le champ, liée par aria-describedby', async () => {
     const onSave = vi.fn();
     render(<CharacterSheet userId="1" guildId="2" draftId="npc-1" onSave={onSave} initialData={{ name: 'Alice', clan: 'brujah' }} />);

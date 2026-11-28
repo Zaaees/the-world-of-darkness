@@ -130,7 +130,7 @@ export default function CharacterSheet({ userId, guildId, onUpdate, initialData,
   const openEditor = (focusId = null) => {
     focusAfterOpen.current = focusId;
     setSheetData(normalize({ ...savedData, ...readDraft(draftKey) }));
-    setNotice(null);
+    // L'avis (et son bouton de renvoi) reste jusqu'à la prochaine sauvegarde, qui le remplace.
     setError(null);
     setIsEditing(true);
   };
