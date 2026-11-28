@@ -1,365 +1,340 @@
-@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600&display=swap');
 
-/* Scoped to Vampire: status colours, forms, permissions and game behaviour stay
-   owned by their components. Blood is decorative and never covers controls. */
+/* =====================================================================
+   THÈME VAMPIRE — socle visuel de la refonte (refonte/socle/socle.css, règles dans socle.md).
+   Chaque règle est limitée à .vampire-ui (posée par modules/vampire/routes.jsx) : rien ne fuit
+   vers le module Loup-Garou ni vers le reste du site (vérifié par modules/vampire/theme.test.jsx).
+   Les noms de classes et de jetons sont ceux du socle, à l'identique : les pages s'y réfèrent.
+   Adaptations au portage :
+   - :root et body du socle → .vampire-ui (jetons, fond, couleur, police) ;
+   - la règle html (text-size-adjust) est déjà posée par le préambule de Tailwind : retirée ;
+   - la remise à zéro des contrôles est en :where() (spécificité nulle) pour ne pas écraser
+     les utilitaires Tailwind des composants pas encore restylés ;
+   - l'annotation de maquette .mock-sep n'est pas reprise ; l'animation s'appelle vp-emerge
+     (les noms d'@keyframes sont globaux).
+   Contrastes mesurés : voir refonte/socle/socle.md.
+   ===================================================================== */
+
+/* ---------- 1. Jetons ---------- */
 .vampire-ui {
-  --vp-ink: #141314;
-  --vp-paper: #e2dcd0;
-  --vp-muted: #b3aaa1;
-  --vp-red: #cb8980;
-  --vp-line: #403636;
-  background: url('../../../assets/atmosphere/paper-grain.svg'), var(--vp-ink);
-  color: var(--vp-paper);
-  font-family: 'Manrope', sans-serif;
-  color-scheme: dark;
+  /* Hauteur de l'en-tête compact collant : tous les décalages collants (colonnes, ancres, scroll-margin) s'y réfèrent */
+  --mast-h: 80px;
+  /* Couleurs */
+  --vp-night: #0B0A0C;       /* fond */
+  --vp-surface: #16131A;     /* surfaces (cartes) */
+  --vp-surface-2: #1E1A22;   /* survol, surface secondaire */
+  --vp-corrupt: #1B1218;     /* surface teintée sang (la Bête, la corruption) */
+  --vp-line: #2C2630;        /* filets neutres */
+  --vp-line-strong: #463c45; /* filet au survol */
+  --vp-ivory: #E8E0D4;       /* texte principal */
+  --vp-muted: #9A9090;       /* texte secondaire */
+  --vp-blood: #9E1B2B;       /* sang : FORMES seulement (cases pleines, bouton principal, filet de corruption) */
+  --vp-blood-hover: #7A1421;
+  --vp-blood-edge: #b8323f;  /* bord du bouton principal */
+  --vp-blood-text: #D85A66;  /* rouge lisible pour du TEXTE (corruption, erreurs) */
+  --vp-gold: #A88B57;        /* or vieilli : filets, prestige, libellés */
+  --vp-gold-hover: #bb9d68;
+  --vp-gold-dim: #6b5a3c;    /* séparateurs or discrets (•) */
+  --vp-pip-empty: #7A6C70;   /* contour des cases vides de la jauge */
+  --vp-paper: #CDC3AE;       /* papier : accent seulement (initiale d'avatar, filet) */
+  --vp-lamp: 255, 196, 120;  /* halo chaud (rgb) — un seul point de lumière par écran */
+
+  /* Typographies */
+  --font-display: 'Cormorant Garamond', 'EB Garamond', Georgia, serif; /* titres, nom du personnage */
+  --font-narrative: 'EB Garamond', Georgia, serif;                    /* blocs narratifs ≥ 18 px */
+  --font-sans: 'Manrope', system-ui, sans-serif;                      /* interface, données, libellés */
+
+  /* Tailles */
+  --fs-caps: 13px;     /* petites capitales (libellés) : minimum absolu */
+  --fs-small: 15px;    /* phrases secondaires : minimum pour une phrase */
+  --fs-body: 16px;     /* interface */
+  --fs-prose: 19px;    /* narratif desktop (18 px mobile) */
+  --fs-h-block: 30px;  /* titre de bloc (26 px mobile) */
+
+  /* Espacements (multiples de 4) */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px;
+  --sp-8: 32px; --sp-10: 40px; --sp-12: 48px; --sp-16: 64px;
+  --gutter: 32px;         /* marge latérale desktop (16 px mobile) */
+  --content-max: 1120px;
+  --target: 44px;         /* cible tactile minimale */
+
+  --grain: url('../../../assets/atmosphere/paper-grain.svg');
+}
+
+/* ---------- 2. Base ---------- */
+/* Ce que le socle pose sur body : .vampire-ui couvre toute la hauteur d'écran à sa place. */
+.vampire-ui {
   min-height: 100vh;
+  color-scheme: dark;
+  background: var(--grain), var(--vp-night);
+  color: var(--vp-ivory);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.vampire-ui *, .vampire-ui *::before, .vampire-ui *::after { box-sizing: border-box; }
+/* Finition (2026-11-28) : chiffres alignés partout (« PNJ 1 », pas l'elzévirien « ı » de Cormorant, dont c'est le réglage par défaut).
+   Le raccourci « font: … » d'une règle remet font-feature-settings ET font-variant-numeric à leur valeur initiale sur
+   l'élément qu'il touche : un réglage hérité ne suffit pas (vérifié dans Chrome), d'où le sélecteur universel et
+   !important. font-variant-numeric (tabular-nums des pages) reste libre et se cumule. */
+.vampire-ui, .vampire-ui *, .vampire-ui *::before, .vampire-ui *::after { font-feature-settings: "lnum" 1 !important; }
+/* Spécificité nulle : les classes du socle et les utilitaires Tailwind passent devant. */
+.vampire-ui :where(button, input, select, textarea) { font: inherit; color: inherit; }
+.vampire-ui :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--vp-ivory); outline-offset: 3px; }  /* summary : correctif v6 (2026-11-28) */
+.vampire-ui svg.ic { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.vampire-ui .nowrap { white-space: nowrap; }
+.vampire-ui .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.vampire-ui .wrap { max-width: var(--content-max); margin: 0 auto; padding-inline: var(--gutter); }
+
+/* ---------- 3. Typographie ---------- */
+.vampire-ui .h-display { margin: 0; font: 600 clamp(2.2rem, 4.2vw, 3.5rem)/1 var(--font-display); }
+.vampire-ui .h-block { margin: 0; font: 500 var(--fs-h-block)/1.15 var(--font-display); }
+/* Filet or sous un titre de bloc */
+.vampire-ui .h-block--rule::after { content: ''; display: block; width: 36px; height: 1px; margin: 14px 0 18px; background: var(--vp-gold); }
+.vampire-ui .caps { font: 600 var(--fs-caps)/1.2 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; color: var(--vp-gold); }
+.vampire-ui .caps--muted { color: var(--vp-muted); letter-spacing: .2em; }
+.vampire-ui .prose { margin: 0; font: 400 var(--fs-prose)/1.75 var(--font-narrative); color: var(--vp-ivory); }
+.vampire-ui .prose + .prose { margin-top: 1em; }
+.vampire-ui .note { font-size: var(--fs-small); color: var(--vp-muted); }
+
+/* ---------- 4. Filets ---------- */
+.vampire-ui .rule { height: 1px; background: var(--vp-line); border: 0; margin: 0; }
+.vampire-ui .rule--gold { background: var(--vp-gold); width: 72px; }
+.vampire-ui .lined { border-block: 1px solid var(--vp-line); }
+
+/* ---------- 5. Cartes angulaires (jamais d'arrondi ni d'ombre) ---------- */
+.vampire-ui .card { padding: 28px 30px 32px; border: 1px solid var(--vp-line); background: var(--vp-surface); }
+.vampire-ui .card--corrupt { background: var(--vp-corrupt); border-color: #3b2228; box-shadow: inset 2px 0 var(--vp-blood); }
+.vampire-ui .card--corrupt .h-block { color: var(--vp-blood-text); }
+/* Bloc sans cadre : image + texte posés sur le noir */
+.vampire-ui .chapter { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 44px; align-items: start; }
+.vampire-ui .chapter--flip { grid-template-columns: minmax(0, 1fr) 320px; }
+.vampire-ui .chapter--flip .chapter__img { order: 2; }
+.vampire-ui .chapter__img { margin: 6px; aspect-ratio: 4 / 3; background-size: cover; background-position: center; filter: saturate(.7) brightness(.85); outline: 1px solid var(--vp-line); outline-offset: 6px; }  /* marge = décalage du liseré : le cadre tombe sur la colonne (finition 2026-11-28) */
+
+/* ---------- 6. Boutons ---------- */
+/* Primaire : l'action principale de l'écran, une seule. Fond sang, texte ivoire. */
+.vampire-ui .btn {
+  min-height: var(--target); padding: 0 20px; display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  border: 1px solid transparent; border-radius: 0; cursor: pointer; font: 600 15px/1 var(--font-sans); letter-spacing: .03em;
+  transition: background-color .3s, border-color .3s, color .3s;
+}
+.vampire-ui .btn--primary { background: var(--vp-blood); border-color: var(--vp-blood-edge); color: var(--vp-ivory); min-height: 54px; padding: 0 30px; font-size: 16px; }
+.vampire-ui .btn--primary:hover { background: var(--vp-blood-hover); border-color: var(--vp-blood); }
+/* Secondaire fort : or plein, texte nuit (ex. « Modifier »). */
+.vampire-ui .btn--gold { background: var(--vp-gold); border-color: var(--vp-gold); color: var(--vp-night); }
+.vampire-ui .btn--gold:hover { background: var(--vp-gold-hover); }
+/* Secondaire : contour or, texte ivoire. */
+.vampire-ui .btn--outline { background: transparent; border-color: var(--vp-gold); color: var(--vp-ivory); }
+.vampire-ui .btn--outline:hover { background: rgba(168,139,87,.12); }
+/* Lien : icône + texte gris, sans cadre (outils d'en-tête). */
+.vampire-ui .btn--link { min-width: var(--target); padding: 0 10px; background: none; border: 0; color: var(--vp-muted); font-weight: 500; font-size: 14px; letter-spacing: 0; }
+.vampire-ui .btn--link:hover { color: var(--vp-ivory); }
+/* aria-disabled (correctif v6) : même aspect que disabled, mais le bouton reste focalisable et lit sa raison (aria-describedby). */
+.vampire-ui .btn:disabled, .vampire-ui .btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+.vampire-ui .btn[aria-busy="true"] { cursor: progress; }
+
+/* ---------- 7. Jauge de Soif (motif propre au site) ---------- */
+.vampire-ui .thirst-pips { display: inline-flex; gap: 6px; align-items: center; }
+.vampire-ui .thirst-pips i { width: 10px; height: 17px; border: 1px solid var(--vp-pip-empty); transform: skewX(-12deg); }
+.vampire-ui .thirst-pips i.on { background: var(--vp-blood); border-color: var(--vp-blood-text); }
+.vampire-ui .thirst { display: flex; align-items: center; gap: 16px; padding: 14px 20px; border: 1px solid #3a3036; background: rgba(22,19,26,.88); }
+.vampire-ui .thirst__label { font: 600 14px/1 var(--font-sans); letter-spacing: .2em; text-transform: uppercase; color: var(--vp-ivory); }
+.vampire-ui .thirst .thirst-pips { gap: 7px; }
+.vampire-ui .thirst .thirst-pips i { width: 14px; height: 24px; }
+.vampire-ui .thirst__value { font: 600 20px/1 var(--font-sans); color: var(--vp-ivory); }
+.vampire-ui .thirst__value small { font-size: 15px; font-weight: 500; color: var(--vp-muted); }
+.vampire-ui .thirst-pips i.next { border: 2px dashed var(--vp-blood-text); background: rgba(216,90,102,.16); }  /* contour #D85A66 sur nuit 5,24 / surface 4,88 */
+/* Instrument unique Soif / Vitae : la Soif 0-5 est dérivée de la Vitae (seule valeur stockée).
+   La Vitae s'affiche sous les marques, jamais comme une seconde jauge.
+   Gris #9A9090 sur rgba(22,19,26,.88) ≈ 5,9:1 ; ivoire ≈ 14:1 ; pointillé #D85A66 sur surface 4,88:1 */
+.vampire-ui .thirst { display: grid; grid-template-columns: auto auto auto; align-items: center; row-gap: 10px; }
+.vampire-ui .thirst__vitae { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 5px; padding-top: 9px; border-top: 1px solid var(--vp-line); font: 500 15px/1 var(--font-sans); color: var(--vp-muted); font-variant-numeric: lining-nums tabular-nums; }
+.vampire-ui .thirst__vitae b { font: 600 17px/1 var(--font-sans); color: var(--vp-ivory); }
+/* Soif 5 (finition 2026-11-28) : « frénésie » en petites capitales rouges, rangé au bout de la rangée Vitae
+   (<span class="thirst__frenzy"> dernier enfant de .thirst__vitae ; aria-valuetext « …, frénésie »).
+   Le rouge de la Bête passe par l'instrument ; l'alerte de page reste or. #D85A66 sur rgba(22,19,26,.88) ≈ 4,9:1 */
+.vampire-ui .thirst__frenzy { margin-left: auto; padding-left: 14px; align-self: center; font: 600 13px/1 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--vp-blood-text); white-space: nowrap; }
+/* En-tête compact collant : hauteur fixe --mast-h ; sur desktop l'instrument tient sur une ligne
+   (Soif · marques · 2 / 5 | 7 / 12 Vitae) ; sur mobile, deux rangées serrées. */
+.vampire-ui .mast.mast--compact .mast__inner { height: calc(var(--mast-h) - 1px);  /* + filet bas de 1 px = --mast-h */  padding-top: 0; padding-bottom: 0; flex-wrap: nowrap; }
+@media (min-width: 761px) {
+  .vampire-ui .mast.mast--compact .thirst { grid-template-columns: auto auto auto auto; column-gap: 14px; }
+  .vampire-ui .mast.mast--compact .thirst__vitae { grid-column: auto; align-self: stretch; align-items: center; padding: 0 0 0 14px; border-top: 0; border-left: 1px solid var(--vp-line); }
 }
 
-.vampire-ui .font-sans { font-family: 'Manrope', sans-serif; }
-.vampire-ui .font-serif, .vampire-ui .font-header {
-  font-family: 'EB Garamond', Georgia, serif;
+/* ---------- 8. Onglets ---------- */
+.vampire-ui .tabs { border-bottom: 1px solid var(--vp-line); background: var(--vp-night); }
+.vampire-ui .tabs__inner { max-width: var(--content-max); margin: 0 auto; padding: 0 var(--gutter); display: flex; gap: 34px; overflow-x: auto; scrollbar-width: none; }
+.vampire-ui .tab {
+  position: relative; min-height: 56px; min-width: var(--target); padding: 0 2px; border: 0; background: none; cursor: pointer; white-space: nowrap;
+  font: 500 16px/1 var(--font-sans); color: var(--vp-muted); display: inline-flex; align-items: center; justify-content: center;  /* 44 px de large au moins (« Vitae », « Fiche ») : correctif v6 */
 }
-.vampire-ui :is(.text-stone-200, .text-stone-300) { color: var(--vp-paper); }
-.vampire-ui :is(.text-stone-400, .text-stone-500, .text-stone-600) { color: var(--vp-muted); }
-.vampire-ui :is(.text-red-400, .text-red-500, .text-red-600, .text-red-700) { color: var(--vp-red); }
-.vampire-ui .bg-\[\#0c0a09\] { background-color: var(--vp-ink); }
-.vampire-ui :is(button, a, input, textarea, select):focus-visible {
-  outline: 2px solid var(--vp-paper);
-  outline-offset: 4px;
-}
-.vampire-ui :is(input, textarea, select) { font-size: 1rem; }
-.vampire-ui textarea { line-height: 1.7; }
+.vampire-ui .tab:hover { color: var(--vp-ivory); }
+.vampire-ui .tab[aria-selected="true"] { color: var(--vp-ivory); font-weight: 600; }
+.vampire-ui .tab[aria-selected="true"]::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--vp-gold); }
 
-.vampire-ui .vp-mast {
-  background: #cdc3ae;
-  color: #251e1e;
-  color-scheme: light;
-  backdrop-filter: none;
-  border: 0;
-  padding: 64px 32px 25px;
-  isolation: isolate;
+/* ---------- 9. Accordéon en ligne ---------- */
+.vampire-ui .accordion {
+  width: 100%; min-height: 56px; padding: 0 2px; display: flex; align-items: center; gap: 14px;
+  border: 0; border-block: 1px solid var(--vp-line); background: none; cursor: pointer; text-align: left;
+  font: 500 19px/1.2 var(--font-narrative); color: var(--vp-ivory);
 }
-.vampire-ui .vp-mast::before, .vampire-ui .vp-login > div::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 180px;
-  height: 64px;
-  background: url('./blood-stain.svg') right top / 180px 80px no-repeat;
-  pointer-events: none;
-}
-.vampire-ui .vp-mast::after {
-  content: '';
-  position: absolute;
-  bottom: -1px;
-  left: 0;
-  right: 0;
-  height: 6px;
-  background: var(--vp-ink);
-  clip-path: polygon(0 65%,7% 40%,15% 70%,23% 40%,35% 60%,46% 30%,57% 65%,69% 40%,80% 70%,92% 35%,100% 55%,100% 100%,0 100%);
-  pointer-events: none;
-}
-.vampire-ui .vp-mast > div { max-width: 1120px; gap: 20px; flex-wrap: wrap; }
-.vampire-ui .vp-mast > div > div { flex-wrap: wrap; min-width: 0; }
-.vampire-ui .vp-mast .truncate { width: auto; max-width: min(55vw, 36rem); white-space: normal; overflow-wrap: anywhere; }
-.vampire-ui .vp-mast .text-xl { font-size: 1.9rem; line-height: 1.15; }
-.vampire-ui .vp-mast :is(.text-stone-200, .text-stone-300, .text-stone-400, .text-stone-500, .text-stone-600) { color: #251e1e; }
-.vampire-ui .vp-mast :is(.text-red-600, .text-red-700) { color: #712c30; }
-.vampire-ui .vp-mast button { min-height: 44px; padding: 8px 12px; border-radius: 2px; }
-.vampire-ui .vp-mast button:focus-visible { outline-color: #251e1e; }
-.vampire-ui .vp-mast :is(.bg-stone-800, .bg-stone-900) { background: #ded5c4; border-color: #958677; box-shadow: none; }
-.vampire-ui .vp-mast img { border-color: #8e6862; border-radius: 2px; }
-.vampire-ui .vp-mast .tracking-widest { letter-spacing: .06em; }
+.vampire-ui .accordion:hover { border-color: var(--vp-line-strong); }
+.vampire-ui .accordion > svg:first-child { color: var(--vp-gold); }
+.vampire-ui .accordion .chev { margin-left: auto; color: var(--vp-muted); transition: transform .3s; }
+.vampire-ui .accordion[aria-expanded="true"] .chev { transform: rotate(180deg); }
 
-.vampire-ui .vp-tabs { background: #171515; border-color: var(--vp-line); }
-.vampire-ui .vp-tabs > div { max-width: 1120px; padding-inline: 24px; flex-wrap: wrap; gap: 0 24px; }
-.vampire-ui .vp-tabs button {
-  flex: 0 1 auto;
-  min-height: 48px;
-  padding: 14px 3px;
-  font: 500 .875rem 'Manrope', sans-serif;
-  letter-spacing: normal;
-  text-transform: none;
-}
-.vampire-ui .vp-tabs button svg { display: none; }
-.vampire-ui .vp-tabs .border-red-600 { border-color: var(--vp-red); color: var(--vp-paper); background: transparent; }
-.vampire-ui .vp-content { max-width: 1120px; padding: 36px 32px; }
-.vampire-ui .vp-content:is([data-active-tab='rules'], [data-active-tab='rituals']) { max-width: 1600px; }
-.vampire-ui .vp-content[data-active-tab='sheet'] {
-  display: grid;
-  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
-  gap: 32px 44px;
-  align-items: start;
-}
-.vampire-ui .vp-content[data-active-tab='sheet'] > section { grid-column: 1; margin: 0; min-width: 0; }
-.vampire-ui .vp-content[data-active-tab='sheet'] > .vp-vitae-actions {
-  grid-column: 2;
-  grid-row: 1 / span 4;
-  border-left: 1px solid var(--vp-line);
-  padding-left: 32px;
-}
-.vampire-ui .vp-blood-story { padding: 20px 0 0; border: 0; background: none; border-radius: 0; overflow: visible; }
-.vampire-ui .vp-blood-story > .absolute { display: none; }
-.vampire-ui .vp-blood-story h2 { font-size: clamp(2rem, 3.5vw, 2.8rem); line-height: 1.1; color: #dfb7a9; position: relative; padding-bottom: 17px; }
-.vampire-ui .vp-blood-story h2::after {
-  content: ''; position: absolute; left: 35px; bottom: 6px; width: 2px; height: 14px;
-  background: #872f2d; border-radius: 0 0 70% 80%; box-shadow: 37px -4px 0 -.3px #872f2d;
-  pointer-events: none;
-}
-.vampire-ui .vp-blood-story p { font-size: 1.2rem; line-height: 1.7; font-style: normal; padding: 0; border: 0; }
-.vampire-ui .vp-action { border-radius: 0; border-width: 0 0 1px; padding: 18px 8px; box-shadow: none; }
-.vampire-ui .vp-action:not(:disabled):not(.action-submitting) { background: transparent; border-color: var(--vp-line); }
-.vampire-ui .vp-action:not(:disabled):hover { background: #261c1d; }
-.vampire-ui .vp-action .text-xs { font-size: .8125rem; line-height: 1.65; }
-.vampire-ui .vp-action .font-serif { font-size: 1.2rem; }
-.vampire-ui .vp-action .border-l { border: 0; }
-.vampire-ui .vp-action .border-l > svg { display: none; }
-.vampire-ui .vp-action-category { border-bottom: 1px solid var(--vp-line); margin-bottom: 6px; }
-.vampire-ui .vp-action-category > button { padding-block: 18px; min-height: 48px; }
-.vampire-ui .vp-action-category > button > .w-8 { display: none; }
-.vampire-ui .vp-action-category h4 { font-size: 1.35rem; text-transform: none; letter-spacing: normal; }
-.vampire-ui .vp-action-category > button p { font-size: .8125rem; line-height: 1.6; margin-top: 4px; }
-.vampire-ui .vp-action-category > .pl-11 { padding-left: 0; }
-.vampire-ui .vp-content[data-active-tab='sheet'] > section > .bg-red-950\/20 { background: transparent; border-width: 0 0 1px; border-radius: 0; padding: 0 0 22px; }
+/* ---------- 10. Données en filets (ex. Nom / Âge / Sexe) ---------- */
+.vampire-ui .facts { display: flex; flex-wrap: wrap; margin: 0; border-bottom: 1px solid var(--vp-line); }
+.vampire-ui .facts > div { padding: 18px 34px 18px 0; margin-right: 34px; border-right: 1px solid var(--vp-line); }
+.vampire-ui .facts > div:last-child { border-right: 0; margin-right: 0; }
+.vampire-ui .facts dt { font: 600 13px/1 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; color: var(--vp-gold); margin-bottom: 9px; }
+.vampire-ui .facts dd { margin: 0; font-size: 17px; }
 
-.vampire-ui .vp-character { min-height: 0; padding: 0; }
-.vampire-ui .vp-character h1 { font-size: 2.3rem; line-height: 1.2; color: var(--vp-paper); }
-.vampire-ui .vp-character h1 > svg { display: none; }
-.vampire-ui .vp-character > div:first-child { flex-wrap: wrap; gap: 16px; padding-bottom: 20px; }
-.vampire-ui .vp-character button { min-height: 44px; }
-.vampire-ui .vp-identity { justify-content: flex-start; border-width: 0 0 1px; border-radius: 0; background: none; padding: 20px 0; }
-.vampire-ui .vp-identity > div { text-align: left; }
-.vampire-ui .vp-chapter { border-width: 0 0 1px; border-color: var(--vp-line); border-radius: 0; background: transparent; padding: 20px 0 28px; }
-.vampire-ui .vp-chapter h3 { font-size: 1.5rem; line-height: 1.3; text-transform: none; letter-spacing: normal; border: 0; color: var(--vp-paper); }
-.vampire-ui .vp-chapter .text-red-400 { color: var(--vp-red); }
-.vampire-ui .vp-chapter > div { font: 1.2rem/1.8 'EB Garamond', Georgia, serif; text-align: left; max-width: 72ch; overflow-wrap: anywhere; }
-.vampire-ui .vp-character .md\:grid-cols-2 { grid-template-columns: 1fr; }
-.vampire-ui .vp-login > div { position: relative; border-top: 1px solid #8b5550; padding-top: 80px; }
-.vampire-ui .vp-login h1 { font-size: 3rem; color: var(--vp-paper); }
-.vampire-ui .vp-login > div > .rounded-lg { border-radius: 0; border-width: 1px 0; background: transparent; }
+/* ---------- 11. En-tête de fiche ---------- */
+.vampire-ui .mast { position: relative; isolation: isolate; border-bottom: 1px solid var(--vp-line); }
+.vampire-ui .mast__photo {
+  position: absolute; inset: 0; z-index: -1;
+  background:
+    linear-gradient(0deg, var(--vp-night) 4%, rgba(11,10,12,.74) 55%, rgba(11,10,12,.55) 100%),
+    url('../../../assets/atmosphere/nocturnal-city.jpg') center 38% / cover;
+  filter: saturate(.55);
+}
+.vampire-ui .mast__inner { max-width: var(--content-max); margin: 0 auto; padding: 96px var(--gutter) 30px; display: flex; gap: 32px; align-items: flex-end; justify-content: space-between; }
+.vampire-ui .who { display: flex; gap: 22px; align-items: flex-end; min-width: 0; flex: 1 1 auto; }
+.vampire-ui .who__avatar { width: 80px; height: 80px; flex: none; border: 1px solid var(--vp-gold); background: #3a2f2f; display: grid; place-items: center; font: 500 32px var(--font-display); color: var(--vp-paper); object-fit: cover; }
+.vampire-ui .who__name { margin: 0; font: 600 clamp(2.2rem, 4.2vw, 3.5rem)/1 var(--font-display); overflow-wrap: anywhere; }
+.vampire-ui .who__line { margin: 12px 0 0; font: 600 14px/1.4 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--vp-gold); }
+.vampire-ui .who__line .sep { color: var(--vp-gold-dim); margin: 0 .45em; }
+.vampire-ui .who__player { margin: 4px 0 0; font-size: 15px; color: var(--vp-muted); }
+.vampire-ui .who__player b { color: var(--vp-ivory); font-weight: 500; }
+.vampire-ui .mast__side { display: flex; align-items: center; gap: 22px; flex: none; }
+.vampire-ui .tools { display: flex; align-items: center; gap: 2px; }
 
+/* ---------- 12. Pied de page / statut ---------- */
+.vampire-ui .status { border-top: 1px solid var(--vp-line); }
+.vampire-ui .status p { max-width: var(--content-max); margin: 0 auto; padding: 18px var(--gutter); display: flex; align-items: center; gap: 10px; font-size: var(--fs-small); color: var(--vp-muted); }
+.vampire-ui .status p::before { content: ''; width: 6px; height: 6px; background: var(--vp-gold); transform: rotate(45deg); }
+
+/* ---------- 13. Mouvement ---------- */
+@keyframes vp-emerge { from { opacity: 0; filter: blur(6px); } }
+.vampire-ui .emerge { animation: vp-emerge 2.4s ease-out both; }
+
+/* ---------- 14. Responsive ---------- */
+@media (min-width: 761px) and (max-width: 1080px) {
+  .vampire-ui .mast__inner { flex-wrap: wrap; }
+}
 @media (max-width: 760px) {
-  .vampire-ui .vp-mast { position: relative; padding: 60px 20px 22px; }
-  .vampire-ui .vp-mast > div > div:last-child { gap: 8px; }
-  .vampire-ui .vp-mast .truncate { max-width: calc(100vw - 112px); }
-  .vampire-ui .vp-tabs > div { padding-inline: 18px; gap: 0 18px; }
-  .vampire-ui .vp-content { padding: 28px 20px; }
-  .vampire-ui .vp-content[data-active-tab='sheet'] { display: block; }
-  .vampire-ui .vp-content[data-active-tab='sheet'] > section { margin-bottom: 32px; }
-  .vampire-ui .vp-content[data-active-tab='sheet'] > .vp-vitae-actions { border-left: 0; padding-left: 0; }
+  .vampire-ui { --gutter: 16px; --fs-prose: 18px; --fs-h-block: 26px; --mast-h: 72px; }
+  .vampire-ui .card { padding: 24px 18px 26px; }
+  .vampire-ui .chapter, .vampire-ui .chapter--flip { display: block; }
+  .vampire-ui .chapter__img { display: none; }
+  .vampire-ui .facts > div { padding: 14px 18px 14px 0; margin-right: 18px; }
+  .vampire-ui .facts > div:first-child { flex-basis: 100%; border-right: 0; margin-right: 0; border-bottom: 1px solid var(--vp-line); }
+  .vampire-ui .tabs__inner { gap: 18px; }
+  .vampire-ui .btn--primary { width: 100%; }
+
+  .vampire-ui .mast__inner { padding: 36px var(--gutter) 16px; gap: 16px; flex-direction: column; align-items: stretch; }
+  .vampire-ui .who { gap: 14px; align-items: center; }
+  .vampire-ui .who__avatar { width: 52px; height: 52px; font-size: 22px; }
+  .vampire-ui .who__name { font-size: 2rem; }
+  .vampire-ui .who__line { font-size: 13px; letter-spacing: .08em; margin-top: 6px; }
+  .vampire-ui .who__player { margin-top: 2px; font-size: 14px; }
+  .vampire-ui .mast__side { justify-content: space-between; gap: 8px; }
+  .vampire-ui .thirst { padding: 10px 12px; gap: 10px; flex: 1; justify-content: space-between; }
+  .vampire-ui .thirst .thirst-pips { gap: 5px; }
+  .vampire-ui .thirst .thirst-pips i { width: 11px; height: 20px; }
+  .vampire-ui .thirst__label { font-size: 13px; letter-spacing: .14em; }
+  .vampire-ui .thirst__value { font-size: 17px; }
+  .vampire-ui .thirst { row-gap: 8px !important; }
+  .vampire-ui .mast.mast--compact .thirst { padding: 6px 10px; row-gap: 5px !important; }
+  .vampire-ui .mast.mast--compact .thirst__vitae { padding-top: 5px; }
+  .vampire-ui .thirst__vitae { padding-top: 7px; font-size: 14px; }
+  .vampire-ui .thirst__vitae b { font-size: 15px; }
+  .vampire-ui .btn--link { padding: 0; }
+  .vampire-ui .btn--link .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .vampire-ui *, .vampire-ui *::before, .vampire-ui *::after {
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important;
-  }
+  .vampire-ui, .vampire-ui *, .vampire-ui *::before, .vampire-ui *::after { animation: none !important; transition: none !important; }
 }
 
-/* Archives: decorative layers never participate in hit testing. */
-.vampire-ui .vp-mast {
-  padding-top: 116px;
-  background-image: url('../../../assets/atmosphere/paper-grain.svg'),
-    linear-gradient(180deg, transparent 64px, #cdc3ae 100px),
-    url('../../../assets/atmosphere/nocturnal-city.jpg');
-  background-size: 180px 180px, 100% 100%, cover;
-  background-position: top left, top left, center 43%;
-  background-repeat: repeat, no-repeat, no-repeat;
-  box-shadow: 0 8px 28px #0003;
-}
-.vampire-ui .vp-mast::before { top: 38px; opacity: .8; }
-.vampire-ui .vp-tabs { border-bottom: 1px solid #635044; }
-.vampire-ui .vp-tabs button { transition: color .18s, border-color .18s; }
-.vampire-ui .vp-content { background-image: url('../../../assets/atmosphere/paper-grain.svg'); }
-.vampire-ui .vp-blood-story {
-  padding: 28px 26px;
-  background: url('../../../assets/atmosphere/paper-grain.svg'), #d8cfbc;
-  color: #302724;
-  border: 1px solid #a49880;
-  border-left: 3px solid #743b38;
-  box-shadow: 4px 5px 0 #0003, inset 0 0 40px #8b72591c;
-}
-.vampire-ui .vp-blood-story h2 { color: #71332f; }
-.vampire-ui .vp-blood-story p { color: #302724; }
-.vampire-ui .vp-character h1 { letter-spacing: -.025em; }
-.vampire-ui .vp-identity {
-  padding: 22px;
-  border: 1px solid #615043;
-  border-left: 3px solid #89554e;
-  background: url('../../../assets/atmosphere/paper-grain.svg'), #211d1b;
-}
-.vampire-ui .vp-chapter {
-  padding: 26px 24px 30px;
-  background: url('../../../assets/atmosphere/paper-grain.svg'), #1c1918;
-  border: 1px solid #3e3530;
-  border-top: 1px solid #766052;
-  box-shadow: 3px 4px 0 #0002;
-}
-.vampire-ui .vp-chapter h3::after {
-  content: ''; display: block; width: 52px; margin-top: 14px;
-  border-bottom: 3px double #8f6259; pointer-events: none;
-}
-.vampire-ui .vp-action-category h4 { color: #dbc8ae; }
-.vampire-ui .vp-action:not(:disabled):hover { box-shadow: inset 2px 0 #ac7165; }
-.vampire-ui .vp-login {
-  background: linear-gradient(90deg, #100e0db3, #100e0d45),
-    url('../../../assets/atmosphere/nocturnal-city.jpg') center / cover;
-  padding-block: 64px;
-}
-.vampire-ui .vp-login > div {
-  max-width: 500px;
-  padding: 64px 32px 32px;
-  background: url('../../../assets/atmosphere/paper-grain.svg'), #171413f5;
-  border: 1px solid #685247;
-  border-top: 3px double #ae8b71;
-  box-shadow: 0 24px 80px #0009, 7px 7px 0 #17141388;
-}
-.vampire-ui .vp-login h1 { font-size: clamp(2.6rem, 6vw, 3.6rem); line-height: 1.05; }
-.vampire-ui .vp-login > div > .rounded-lg { padding: 24px 0; border-color: #554038; }
-.vampire-ui .vp-login button { border-radius: 2px; }
-.vampire-ui .vp-lineage { padding-top: 56px; }
-.vampire-ui .vp-lineage > div > .text-center:first-child {
-  padding: 48px 20px 32px;
-  border-top: 1px solid #725649;
-  border-bottom: 3px double #725649;
-  background: linear-gradient(#14131499, #141314ed),
-    url('../../../assets/atmosphere/nocturnal-city.jpg') center 45% / cover;
-}
+/* ---------- 15. En-tête compact mobile : identité (finition 2026-11-28) ---------- */
+/* Nom sur une ligne (1,25 rem) ; dessous, le clan puis la Puissance, une ligne chacun, sans séparateur
+   (plus de puce orpheline en fin de ligne) et sans coupure au milieu d'un segment.
+   Le stade (« Sang Vif »…, marqué .who__gen) reste lu par les lecteurs d'écran (sr-only) sous 560 px, faute de place
+   avec les outils ; de 560 à 760 px il s'affiche sur sa propre ligne, sous « Clan • Puissance n » (correctif v6).
+   Hauteur : 22 + 3 + 2 × 16 = 57 px dans les 71 px de --mast-h (72 px avec le filet). Sélecteurs à .mast.mast--compact :
+   ils passent devant les règles de page. Une espace suit chaque séparateur : sur desktop,
+   la ligne peut ainsi passer à la ligne après une puce. */
+.vampire-ui .mast.mast--compact .who__line .sep { margin-right: .2em; }
 @media (max-width: 760px) {
-  .vampire-ui .vp-mast { padding-top: 104px; }
-  .vampire-ui .vp-login { padding: 32px 18px; }
-  .vampire-ui .vp-login > div { padding: 60px 22px 26px; }
-  .vampire-ui .vp-blood-story, .vampire-ui .vp-chapter { padding-inline: 18px; }
-  .vampire-ui .vp-lineage { padding-top: 24px; }
+  .vampire-ui .mast.mast--compact .who__name { font-size: 1.25rem; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vampire-ui .mast.mast--compact .who__line { margin-top: 3px; font-size: 13px; line-height: 16px; letter-spacing: .06em; white-space: normal; overflow: visible; text-overflow: clip; }
+  .vampire-ui .mast.mast--compact .who__line .sep { display: none; }
+  .vampire-ui .mast.mast--compact .who__line > .nowrap:not(.who__gen) { display: block; overflow: hidden; text-overflow: ellipsis; }
+  .vampire-ui .mast.mast--compact .who__line > .nowrap.who__gen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .vampire-ui .mast.mast--compact .thirst__frenzy { padding-left: 0; letter-spacing: .02em; }  /* v6 : à Soif 5, l'instrument ne s'élargit que de 12 px ; « Puissance n » (92 px) reste entier */
+}
+@media (min-width: 560px) and (max-width: 760px) {
+  .vampire-ui .mast.mast--compact .who__line { white-space: nowrap; }
+  .vampire-ui .mast.mast--compact .who__line > .nowrap:not(.who__gen), .vampire-ui .mast.mast--compact .who__line > .sep:not(.who__gen) { display: inline; }
+  .vampire-ui .mast.mast--compact .who__line > .nowrap.who__gen { position: static; display: block; width: auto; height: auto; clip: auto; overflow: hidden; text-overflow: ellipsis; }
+}
+/* Desktop : le nom reste sur une ligne ; depuis le correctif v6, la place suffit (« frénésie » n'élargit plus
+   l'instrument, outils en icônes de 761 à 1080 px, §16) : les points de suspension ne servent plus que de garde-fou
+   pour un nom hors norme (au-delà d'environ 29 caractères à 1440 px, 36 à 1024 px). La ligne clan peut passer sur
+   deux lignes après un séparateur (66 px dans 79), ce qui n'arrive plus aux largeurs mesurées. */
+@media (min-width: 761px) {
+  .vampire-ui .mast.mast--compact .who > div { min-width: 0; }
+  .vampire-ui .mast.mast--compact .who__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 
-/* Second pass: photographs belong to the dossier, not only its masthead. */
-.vampire-ui .vp-mast::before,
-.vampire-ui .vp-login > div::before {
-  width: 220px;
-  height: 90px;
-  background: url('../../../assets/atmosphere/blood-smear.png') right center / contain no-repeat;
-  opacity: .88;
+/* ---------- 16. En-tête compact : outils, frénésie (correctif v6, 2026-11-28) ---------- */
+/* Desktop et tablette : à Soif 5, « frénésie » passe sous « 0 / n Vitae », dans la même colonne (position absolue :
+   la colonne garde sa largeur, l'instrument ne vole plus de place au nom ; il gagne 16 px de haut, 56 px dans 79). */
+@media (min-width: 761px) {
+  .vampire-ui .mast.mast--compact .thirst--frenzy .thirst__vitae { position: relative; padding-bottom: 19px; }
+  .vampire-ui .mast.mast--compact .thirst--frenzy .thirst__frenzy { position: absolute; left: 14px; bottom: 0; margin: 0; padding: 0; }
 }
-.vampire-ui .vp-mast::before { top: 6px; }
-.vampire-ui .vp-login > div::before { top: 0; height: 64px; }
-.vampire-ui .vp-blood-story h2::after { content: none; }
-.vampire-ui .vp-content[data-active-tab='sheet'] {
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
-  gap: 36px 48px;
+/* Tablette (761-1080 px) : « Règlement » et « Déconnexion » en icônes 44 x 44 (libellé lu, comme sur mobile) ;
+   l'icône de droite s'aligne sur la gouttière (cible débordant de 10 px dans la marge). */
+@media (min-width: 761px) and (max-width: 1080px) {
+  .vampire-ui .mast.mast--compact .mast__inner { padding-right: calc(var(--gutter) - 10px); }
+  .vampire-ui .mast.mast--compact .tools { gap: 0; }
+  .vampire-ui .mast.mast--compact .tools .btn--link { padding: 0; }
+  .vampire-ui .mast.mast--compact .tools .btn--link .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
-.vampire-ui .vp-blood-story::before {
-  content: '';
-  display: block;
-  height: clamp(160px, 17vw, 220px);
-  margin: -28px -26px 28px;
-  background: linear-gradient(0deg, #33251b22, transparent),
-    url('../../../assets/atmosphere/vitae-glass.jpg') center 62% / cover;
-  border-bottom: 1px solid #a49880;
-  pointer-events: none;
-}
-.vampire-ui .vp-blood-story { border-left-width: 1px; box-shadow: 0 12px 35px #0004; }
-.vampire-ui .vp-blood-story h2 { font-size: clamp(1.85rem, 3vw, 2.5rem); }
-.vampire-ui .vp-vitae-photograph {
-  height: clamp(190px, 23vw, 280px);
-  margin-bottom: 30px;
-  background: linear-gradient(0deg, #14131455, transparent 40%),
-    url('../../../assets/atmosphere/nocturnal-passage.jpg') center 48% / cover;
-  border: 1px solid #615043;
-  outline: 1px solid #61504355;
-  outline-offset: -8px;
-  pointer-events: none;
-}
-.vampire-ui .vp-action-category { border-bottom-color: #584337; }
-.vampire-ui .vp-action-category > button { padding-block: 23px; }
-.vampire-ui .vp-action-category h4 { font-size: 1.55rem; }
-.vampire-ui .vp-vitae-actions > div:first-of-type + div { border-color: #665344; }
-.vampire-ui .vp-content[data-active-tab='sheet'] > section > .bg-red-950\/20 {
-  padding: 24px;
-  border: 1px solid #544039;
-  border-left: 2px solid #8e554b;
-  background: url('../../../assets/atmosphere/paper-grain.svg'), #231c1a;
-}
-.vampire-ui .vp-character .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.vampire-ui .vp-character > .space-y-4 { margin-bottom: 24px; }
-.vampire-ui .vp-character > .space-y-4 > * + * { margin-top: 24px; }
-.vampire-ui .vp-character .grid { gap: 24px; }
-.vampire-ui .vp-chapter { box-shadow: none; border-top-color: #776050; }
-.vampire-ui .vp-chapter[data-scene] {
-  display: grid;
-  grid-template-columns: minmax(180px, .65fr) minmax(0, 1.35fr);
-  grid-template-rows: auto 1fr;
-  gap: 0 32px;
-  padding: 0 32px 0 0;
-  min-height: 270px;
-}
-.vampire-ui .vp-chapter[data-scene]::before {
-  content: '';
-  grid-column: 1;
-  grid-row: 1 / span 2;
-  background: url('../../../assets/atmosphere/absent-reflection.jpg') center / cover;
-  border-right: 1px solid #615043;
-  pointer-events: none;
-}
-.vampire-ui .vp-chapter[data-scene='archive']::before {
-  background-image: url('../../../assets/atmosphere/private-archive.jpg');
-}
-.vampire-ui .vp-chapter[data-scene] > h3 { grid-column: 2; padding-top: 30px; }
-.vampire-ui .vp-chapter[data-scene] > div { grid-column: 2; padding-bottom: 30px; }
-.vampire-ui .vp-identity {
-  background: url('../../../assets/atmosphere/paper-grain.svg'), #d1c6b0;
-  border: 1px solid #9c8a70;
-  border-left: 3px solid #773b37;
-  color: #302724;
-  padding-block: 26px;
-}
-.vampire-ui .vp-identity :is(.text-stone-200, .text-stone-300, .text-stone-500) { color: #40352b; }
-.vampire-ui .vp-content:is([data-active-tab='disciplines'], [data-active-tab='ghouls'], [data-active-tab='rituals'])::before {
-  content: '';
-  display: block;
-  height: 170px;
-  margin-bottom: 32px;
-  background: linear-gradient(90deg, #14131455, transparent),
-    var(--vp-rubric-image) center 62% / cover;
-  border-block: 1px solid #665344;
-  pointer-events: none;
-}
-.vampire-ui .vp-content[data-active-tab='disciplines'] {
-  --vp-rubric-image: url('../../../assets/atmosphere/discipline-watch.jpg');
-}
-.vampire-ui .vp-content[data-active-tab='ghouls'] {
-  --vp-rubric-image: url('../../../assets/atmosphere/ghoul-corridor.jpg');
-}
-.vampire-ui .vp-content[data-active-tab='rituals'] {
-  --vp-rubric-image: url('../../../assets/atmosphere/ritual-altar.jpg');
-}
+/* Mobile : les deux outils restent dans l'en-tête de 72 px, en icônes 44 x 44 collées l'une à l'autre ; l'icône de droite
+   s'aligne sur la gouttière. L'instrument se resserre (marques de 8 px, écarts de 6 px) pour laisser au nom 108 px à 375 px. */
 @media (max-width: 760px) {
-  .vampire-ui .vp-blood-story::before { margin-inline: -18px; height: 180px; }
-  .vampire-ui .vp-vitae-photograph { height: 210px; }
-  .vampire-ui .vp-character .md\:grid-cols-2 { grid-template-columns: 1fr; }
-  .vampire-ui .vp-chapter[data-scene] { display: block; padding: 0 18px 24px; }
-  .vampire-ui .vp-chapter[data-scene]::before { height: 190px; margin-inline: -18px; border-right: 0; border-bottom: 1px solid #615043; }
-  .vampire-ui .vp-chapter[data-scene] > div { padding-bottom: 0; }
-  .vampire-ui .vp-mast::before { width: 170px; }
+  .vampire-ui .mast.mast--compact .mast__inner { gap: 8px; padding-right: calc(var(--gutter) - 10px); }
+  .vampire-ui .mast.mast--compact .mast__side { gap: 0; }
+  .vampire-ui .mast.mast--compact .tools { display: flex; gap: 0; }
+  .vampire-ui .mast.mast--compact .thirst { padding: 6px 8px; column-gap: 6px; }
+  .vampire-ui .mast.mast--compact .thirst .thirst-pips { gap: 4px; }
+  .vampire-ui .mast.mast--compact .thirst .thirst-pips i { width: 8px; }
+  .vampire-ui .mast.mast--compact .thirst__label { letter-spacing: .1em; }
 }
 
-/* Absorbed pigment belongs on paper; keep the translucent highlights out of the dark photograph. */
-.vampire-ui .vp-mast::before { content: none; }
-.vampire-ui .vp-blood-story { padding-bottom: 155px; }
-.vampire-ui .vp-blood-story::after {
-  content: '';
-  position: absolute;
-  right: 8px;
-  bottom: 8px;
-  width: min(100%, 320px);
-  height: 135px;
-  background: url('../../../assets/atmosphere/blood-smear.png') right center / 400px auto no-repeat;
-  mix-blend-mode: multiply;
-  opacity: .85;
-  pointer-events: none;
+/* ---------- 17. En-tête compact : nom sur deux lignes sous 540 px ; ligne clan de 761 à 820 px (correctif v7, 2026-11-28) ---------- */
+/* Décision de Zaès (option a) : sous 540 px, le nom passe sur deux lignes au plus (19 px, 2 x 21 px dans les 71 px ;
+   points de suspension au bout de la seconde) ; la ligne clan / Puissance / stade n'est plus affichée mais reste lue par les
+   lecteurs d'écran (sr-only, rien ne disparaît) ; le cadre de l'instrument (bord, fond, marges latérales) est retiré :
+   l'instrument garde « Soif », les marques, la valeur, le filet, « n / max Vitae », « frénésie » à Soif 5 et son
+   aria-valuetext. « Règlement » et « Déconnexion » restent en 44 x 44 (§16). Mesures : voir socle.md. */
+@media (max-width: 539.98px) {
+  .vampire-ui .mast.mast--compact .who__name { font-size: 1.1875rem; line-height: 21px; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; text-overflow: clip; overflow-wrap: anywhere; }
+  .vampire-ui .mast.mast--compact .who__line { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .vampire-ui .mast.mast--compact .thirst { border-color: transparent; border-width: 0; background: none; padding-left: 0; padding-right: 0; }
 }
-.vampire-ui .vp-login > div::before { filter: brightness(.55) saturate(.8); }
-@media (max-width: 760px) {
-  .vampire-ui .vp-mast::before { top: 74px; height: 26px; }
+/* Tablette étroite (761-820 px, iPad portrait 768) : « Clan • Puissance n » sur une ligne (13 px, comme sur mobile),
+   le stade sur la sienne ; 30 + 4 + 2 x 16 = 66 px dans 79. L'avatar est retiré, comme sur mobile :
+   la colonne du nom gagne 64 px, assez pour « Toreador • Puissance 2 » (≈ 190 px). */
+@media (min-width: 761px) and (max-width: 820px) {
+  .vampire-ui .mast.mast--compact .who__avatar { display: none; }
+  .vampire-ui .mast.mast--compact .who__line { font-size: 13px; line-height: 16px; letter-spacing: .06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vampire-ui .mast.mast--compact .who__line > .sep.who__gen { display: none; }
+  .vampire-ui .mast.mast--compact .who__line > .nowrap.who__gen { display: block; overflow: hidden; text-overflow: ellipsis; }
 }
