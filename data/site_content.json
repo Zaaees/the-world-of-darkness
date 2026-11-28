@@ -26655,11 +26655,29 @@
   },
   "vampire.text.03088": {
     "scope": "vampire",
-    "source": "modules/vampire/components/VitaeTab.jsx",
+    "source": "modules/vampire/components/BloodStory.jsx",
     "default": "Votre sang",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
     "variables": []
+  },
+  "vampire.text.03089": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "1 point avant {v2}.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v2"]
+  },
+  "vampire.text.03090": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "1 point avant le seuil de {v2}.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v2"]
   }
 }

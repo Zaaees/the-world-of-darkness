@@ -78,8 +78,8 @@ export default function VitaeProgress({ level, points = 0, threshold, rankKey = 
         <p className="caps now__kicker"><SiteText contentKey="vampire.text.03060" /></p>
         <p className="now__lead">
           {zenith ? siteText('vampire.text.03063')
-            : closed ? siteText('vampire.text.03062', { v1: remaining, v2: max })
-              : siteText('vampire.text.03061', { v1: remaining, v2: nextTitle })}
+            : closed ? siteText(remaining === 1 ? 'vampire.text.03090' : 'vampire.text.03062', { v1: remaining, v2: max })
+              : siteText(remaining === 1 ? 'vampire.text.03089' : 'vampire.text.03061', { v1: remaining, v2: nextTitle })}
         </p>
         {!zenith && rankKey && (
           <div className={`key key--${closed ? 'missing' : 'done'}`}>

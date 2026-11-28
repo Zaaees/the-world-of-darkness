@@ -1,10 +1,12 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent, cleanup, within, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, within, waitFor, act } from '@testing-library/react';
 import { afterEach } from 'vitest';
 import { Droplet } from 'lucide-react';
 import { ActionButton, ActionCategory } from './BloodActions';
 import VitaeTab from './VitaeTab';
 import SceneSubmission from './SceneSubmission';
+import BloodStory from './BloodStory';
+import { BLOOD_STAGES } from '../lib/bloodStages';
 import { BLOOD_ACTIONS, BLOOD_ACTION_CATEGORIES, getClanActions, getActionPoints, isActionCompleted } from '../../../data/bloodActions';
 
 afterEach(cleanup);
@@ -168,5 +170,57 @@ describe('Scene submission dialog', () => {
     expect(onSubmit).toHaveBeenCalledTimes(1);
     resolve();
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+  });
+});
+
+// matchMedia simulé : une seule largeur à la fois, les abonnés sont prévenus quand elle change.
+function mockWidth(compact) {
+  const listeners = new Set();
+  const state = { compact };
+  window.matchMedia = vi.fn(query => ({
+    get matches() { return query === '(max-width: 760px)' ? state.compact : false; },
+    media: query,
+    addEventListener: (_type, fn) => listeners.add(fn),
+    removeEventListener: (_type, fn) => listeners.delete(fn),
+  }));
+  return next => act(() => { state.compact = next; listeners.forEach(fn => fn()); });
+}
+
+describe('Blood story folds', () => {
+  afterEach(() => { delete window.matchMedia; });
+
+  it('shows plain headings with their text above 760 px', () => {
+    mockWidth(false);
+    render(<BloodStory stage={BLOOD_STAGES[2]} clan="toreador" />);
+    expect(screen.getByRole('heading', { level: 2, name: 'Sang Vif (Niveau 2)' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 3, name: /Malédiction du Clan/ })).toBeTruthy();
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(screen.getByText(/Le sang commence à s'épaissir/)).toBeTruthy();
+  });
+
+  it('turns the headings into toggles under 760 px, and back when the width changes', () => {
+    const setCompact = mockWidth(true);
+    render(<BloodStory stage={BLOOD_STAGES[2]} clan="toreador" />);
+    const heading = screen.getByRole('heading', { level: 2, name: 'Sang Vif (Niveau 2)' });
+    const toggle = within(heading).getByRole('button');
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText(/Le sang commence à s'épaissir/)).toBeNull();
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText(/Le sang commence à s'épaissir/)).toBeTruthy();
+    expect(within(screen.getByRole('heading', { level: 3 })).getByRole('button')).toHaveAttribute('aria-expanded', 'false');
+    setCompact(false);
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(screen.getByText(/Les Toreador sont esclaves/)).toBeTruthy();
+  });
+});
+
+describe('Vitae lead with a single point left', () => {
+  it('uses the singular before the next stage and before the closed gate', () => {
+    renderTab(toreador({ saturationPoints: 59, history: [keyDone] }));
+    expect(screen.getByText('1 point avant Sang Fort (Niveau 3).')).toBeTruthy();
+    cleanup();
+    renderTab(toreador({ bloodPotency: 3, saturationPoints: 119 }));
+    expect(screen.getByText('1 point avant le seuil de 120.')).toBeTruthy();
   });
 });

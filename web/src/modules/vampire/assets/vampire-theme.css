@@ -789,8 +789,9 @@
 .vampire-ui .vitae .blood__img { aspect-ratio: 3 / 4; background: url('../../../assets/atmosphere/vitae-glass.jpg') center / cover; border: 1px solid var(--vp-line); outline: 1px solid var(--vp-line); outline-offset: 5px; filter: saturate(.85); }
 .vampire-ui .vitae .blood--zenith .blood__img { aspect-ratio: auto; height: 100%; min-height: 360px; background-position: 22% 70%; background-size: cover; background-repeat: no-repeat; filter: sepia(.85) saturate(1.5) hue-rotate(-12deg) contrast(1.1) brightness(1.25); border-color: var(--vp-gold); outline-color: rgba(168,139,87,.4); position: relative; }
 .vampire-ui .vitae .blood--zenith .blood__img::after { content: ''; position: absolute; inset: 0; background: radial-gradient(closest-side at 45% 55%, transparent 55%, rgba(11,10,12,.55)); }
-.vampire-ui .vitae .fold__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; width: 100%; padding: 0; background: none; border: 0; color: inherit; text-align: left; cursor: default; }
-.vampire-ui .vitae .fold__head .chev { display: none; }
+/* Ordinateur : un titre (h2 récit, h3 Malédiction) et son texte ; sous 760 px, le titre devient un bouton qui replie le texte. */
+.vampire-ui .vitae .fold__h { margin: 0; font: inherit; letter-spacing: normal; }
+.vampire-ui .vitae .fold__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; width: 100%; padding: 0; background: none; border: 0; color: inherit; text-align: left; }
 .vampire-ui .vitae .fold__title.h-block { margin: 0; }
 .vampire-ui .vitae .stage-txt { margin: 18px 0 0; font: italic 400 19px/1.75 var(--font-narrative); color: var(--vp-ivory); }
 .vampire-ui .vitae .bane { padding: 24px 26px; background: var(--vp-corrupt); border: 1px solid #3b2228; box-shadow: inset 2px 0 var(--vp-blood); }
@@ -913,11 +914,10 @@
   .vampire-ui .vitae .fold { border: 1px solid var(--vp-line); background: var(--vp-surface); padding: 0; }
   .vampire-ui .vitae .fold.bane { background: var(--vp-corrupt); border-color: #3b2228; }
   .vampire-ui .vitae .fold__head { min-height: 60px; padding: 14px 16px; align-items: center; cursor: pointer; }
-  .vampire-ui .vitae .fold__head .chev { display: block; flex: none; color: var(--vp-muted); transition: transform .2s; }
+  .vampire-ui .vitae .fold__head .chev { flex: none; color: var(--vp-muted); transition: transform .2s; }
   .vampire-ui .vitae .fold__title.h-block { font-size: 22px; }
   .vampire-ui .vitae .bane__name { font-size: 22px; }
-  .vampire-ui .vitae .fold__body { display: none; padding: 0 16px 16px; }
-  .vampire-ui .vitae .fold.is-open .fold__body { display: block; }
+  .vampire-ui .vitae .fold__body { padding: 0 16px 16px; }
   .vampire-ui .vitae .fold.is-open .chev { transform: rotate(180deg); }
   .vampire-ui .vitae .stage-txt { margin-top: 0; font-size: 17px; }
 
