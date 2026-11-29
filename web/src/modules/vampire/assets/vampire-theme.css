@@ -1692,3 +1692,264 @@
   .vampire-ui .embrace .final__actions { flex-direction: column-reverse; }
   .vampire-ui .embrace .final__actions .btn { width: 100%; }
 }
+
+/* ---------- 29. Tableau de bord MJ et PNJ ouvert (cain v3 : liste, création, liens de sang, personnages, fiche publique) ---------- */
+/* Tout est sous .cain (GmDashboard, et dans SheetPage la zone du PNJ ouvert .cain--npc), pour ne rien toucher aux autres pages.
+   Rouge : une seule action principale par état (Créer, Créer le lien, Publier ou Enregistrer) et le bouton d'une confirmation
+   destructive ouverte. Marques en or, petites capitales à 13 px. */
+.vampire-ui .mjbadge { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 2px 0 8px; font: 600 13px/1 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; color: var(--vp-gold); }
+.vampire-ui .cain { font-variant-numeric: lining-nums; }
+.vampire-ui .cain .tabs--gm { position: sticky; top: var(--mast-h); z-index: 25; }
+.vampire-ui .cain .tab:focus-visible { outline-offset: -4px; }
+.vampire-ui .cain .content { padding: 28px var(--gutter) 56px; }
+.vampire-ui .cain .lede { margin: 0 0 20px; font-size: 15px; color: var(--vp-muted); }
+.vampire-ui .cain .panel { padding: 26px 28px 28px; border: 1px solid #6E6168; background: var(--vp-surface); }
+.vampire-ui .cain .panel__title { margin: 0 0 20px; font: 500 28px/1.15 var(--font-display); color: var(--vp-ivory); }
+.vampire-ui .cain .panel__title::after { content: ''; display: block; width: 36px; height: 1px; margin-top: 12px; background: var(--vp-gold); }
+.vampire-ui .cain .colhead { display: flex; justify-content: space-between; margin: 0 0 10px; padding: 0 2px; font: 600 13px/1.2 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--vp-muted); }
+.vampire-ui .cain .sep { color: var(--vp-gold-dim); margin: 0 .45em; }
+.vampire-ui .cain .input { font-style: normal; }
+.vampire-ui .cain .input:disabled { opacity: .55; cursor: progress; }
+.vampire-ui .cain .select { appearance: none; -webkit-appearance: none; padding-right: 40px; cursor: pointer;
+  background: #0F0D11 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23A88B57' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center; }
+.vampire-ui .cain .select option { background: #16131A; color: var(--vp-ivory); }
+.vampire-ui .cain .field__row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.vampire-ui .cain .field__row label { font: 600 13px/1.2 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--vp-gold); }
+.vampire-ui .cain .count { font: 500 15px/1 var(--font-sans); color: var(--vp-muted); font-variant-numeric: tabular-nums; }
+.vampire-ui .cain .count b { color: var(--vp-ivory); font-weight: 600; }
+.vampire-ui .cain .btn .ic { width: 17px; height: 17px; }
+.vampire-ui .cain .btn--link { color: var(--vp-ivory); font-size: 15px; }
+.vampire-ui .cain .btn--link:hover { color: var(--vp-gold-hover); }
+.vampire-ui .cain .btn--danger { background: var(--vp-blood); border-color: var(--vp-blood-edge); color: var(--vp-ivory); }
+.vampire-ui .cain .btn--danger:hover { background: var(--vp-blood-hover); border-color: var(--vp-blood); }
+.vampire-ui .cain .btn--alert { background: transparent; border-color: var(--vp-pip-empty); color: var(--vp-ivory); }
+.vampire-ui .cain .btn--alert .ic { color: var(--vp-blood-text); }
+.vampire-ui .cain .btn--alert:hover { border-color: var(--vp-blood-text); }
+.vampire-ui .cain .iconbtn { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 0; background: none; color: var(--vp-muted); cursor: pointer; }
+.vampire-ui .cain .iconbtn:hover, .vampire-ui .cain .iconbtn--del[aria-expanded="true"] { color: var(--vp-ivory); }
+.vampire-ui .cain .iconbtn--del[aria-expanded="true"] { box-shadow: inset 0 -2px var(--vp-gold); }
+.vampire-ui .cain .iconbtn--box { width: 48px; height: 48px; border: 1px solid var(--vp-pip-empty); background: #0F0D11; }
+.vampire-ui .cain .iconbtn--box.is-busy .ic { animation: vp-spin 1.2s linear infinite; color: var(--vp-gold); }
+.vampire-ui .cain .spinner { width: 18px; height: 18px; }
+/* Accusés d'écriture en place (WriteStatus) */
+.vampire-ui .cain .ack { display: inline-flex; align-items: center; gap: 8px; min-height: 24px; font-size: 15px; color: var(--vp-muted); }
+.vampire-ui .cain .ack .ic { width: 16px; height: 16px; color: var(--vp-gold); }
+.vampire-ui .cain .ack--err { align-items: flex-start; color: var(--vp-ivory); flex-wrap: wrap; }
+.vampire-ui .cain .ack .spinner { width: 16px; height: 16px; }
+.vampire-ui .cain .alert { margin: 0 0 16px; padding: 10px 16px 10px 14px; border-left: 2px solid var(--vp-blood-text); background: var(--vp-night); font-size: 15px; }
+.vampire-ui .cain .alert__msg { flex: 1 1 auto; }
+.vampire-ui .cain .alert__x { margin-left: auto; font-size: 22px; color: var(--vp-ivory); }
+.vampire-ui .cain .notice { margin: 0 0 16px; padding: 10px 16px; font-size: 15px; }
+.vampire-ui .cain .why { display: flex; gap: 8px; align-items: center; margin: 0; font-size: 15px; color: var(--vp-muted); }
+.vampire-ui .cain .why .ic { flex: none; width: 16px; height: 16px; color: var(--vp-gold); }
+.vampire-ui .cain .loading { margin: 0; border-block: 1px solid var(--vp-line); }
+.vampire-ui .cain .empty__line { margin: 0; padding: 24px 0; font-size: 15px; color: var(--vp-muted); border-block: 1px solid var(--vp-line); }
+/* Confirmation destructive en ligne (InlineConfirm) : surface neutre, filet or ; le rouge au seul bouton de confirmation */
+.vampire-ui .cain .confirm { grid-column: 1 / -1; display: grid; gap: 10px; padding: 16px 18px 18px; border-top: 1px solid var(--vp-line); background: #100E12; box-shadow: inset 2px 0 var(--vp-gold); }
+.vampire-ui .cain .confirm__q { margin: 0; font: 500 19px/1.45 var(--font-narrative); color: var(--vp-ivory); }
+.vampire-ui .cain .confirm__obj { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font: 600 13px/1.3 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--vp-gold); }
+.vampire-ui .cain .confirm__obj .ic { width: 14px; height: 14px; }
+.vampire-ui .cain .confirm__err { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0; font-size: 15px; color: var(--vp-ivory); }
+.vampire-ui .cain .confirm__actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
+/* Liste PNJ */
+.vampire-ui .cain .search { display: flex; gap: 10px; margin-bottom: 20px; }
+.vampire-ui .cain .search__field { position: relative; flex: 1; }
+.vampire-ui .cain .search__field > .ic { position: absolute; left: 14px; top: 50%; width: 18px; height: 18px; margin-top: -9px; color: var(--vp-muted); }
+.vampire-ui .cain .search__field .input { padding-left: 44px; }
+.vampire-ui .cain .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: -6px 0 18px; }
+.vampire-ui .cain .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 0; padding: 0; border: 0; min-width: 0; }
+.vampire-ui .cain .seg--3 { grid-template-columns: repeat(3, auto); flex: none; }
+.vampire-ui .cain .seg__opt { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 10px; border: 1px solid var(--vp-pip-empty); font-size: 15px; color: var(--vp-muted); cursor: pointer; text-align: center; }
+.vampire-ui .cain .seg--3 .seg__opt { padding: 0 16px; }
+.vampire-ui .cain .seg__opt + .seg__opt { border-left: 0; }
+.vampire-ui .cain .seg__opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.vampire-ui .cain .seg__opt:has(input:checked) { color: var(--vp-ivory); font-weight: 600; background: rgba(168,139,87,.14); box-shadow: inset 0 -2px var(--vp-gold); }
+.vampire-ui .cain .seg__opt:has(input:focus-visible) { outline: 2px solid var(--vp-ivory); outline-offset: 2px; z-index: 1; }
+.vampire-ui .cain .filters__sel { display: flex; gap: 10px; }
+.vampire-ui .cain .select--sm { min-height: 44px; padding-top: 8px; padding-bottom: 8px; font-size: 15px; width: 210px; }
+.vampire-ui .cain .filters__count { margin: 0 0 0 auto; font-size: 15px; color: var(--vp-muted); }
+.vampire-ui .cain .announce:empty { display: none; }
+.vampire-ui .cain .npcs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.vampire-ui .cain .cain-card { grid-column: 1 / -1; display: flex; align-items: center; gap: 18px; min-height: 72px; padding: 14px 20px; text-decoration: none; color: inherit;
+  background: #0E0B0E; border: 1px solid #6E6168; box-shadow: inset 2px 0 var(--vp-gold); }
+.vampire-ui .cain .cain-card:hover { background: #151014; border-color: var(--vp-gold); }
+.vampire-ui .cain .cain-card__txt { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; flex: 1; }
+.vampire-ui .cain .cain-card__name { font: 600 28px/1 var(--font-display); color: var(--vp-ivory); }
+.vampire-ui .cain .cain-card__sub { font: 600 13px/1.2 var(--font-sans); letter-spacing: .18em; text-transform: uppercase; color: var(--vp-gold); }
+.vampire-ui .cain .cain-card__go { width: 18px; height: 18px; color: var(--vp-gold); }
+.vampire-ui .cain .npc { display: grid; border: 1px solid #6E6168; background: var(--vp-surface); min-width: 0; }
+.vampire-ui .cain .npc.is-confirm { border-color: var(--vp-gold); }
+.vampire-ui .cain .npc__row { display: grid; grid-template-columns: minmax(0, 1fr) 56px; }
+.vampire-ui .cain .npc__open { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; padding: 16px; text-decoration: none; color: inherit; min-width: 0; }
+.vampire-ui .cain .npc__open:hover { background: var(--vp-surface-2); }
+.vampire-ui .cain .npc__open:hover .npc__name { color: var(--vp-gold-hover); }
+.vampire-ui .cain .npc__open:focus-visible { outline-offset: -3px; }
+.vampire-ui .cain .npc__av { width: 64px; height: 64px; display: grid; place-items: center; object-fit: cover; border: 1px solid var(--vp-gold); background: #201a20; color: var(--vp-gold); }
+.vampire-ui .cain .npc__av .ic { width: 26px; height: 26px; stroke-width: 1.2; }
+.vampire-ui .cain .npc__body { display: grid; gap: 5px; min-width: 0; align-content: start; }
+.vampire-ui .cain .npc__name { font: 600 22px/1.15 var(--font-display); color: var(--vp-ivory); overflow-wrap: anywhere; }
+.vampire-ui .cain .npc__meta { font: 600 13px/1.3 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--vp-gold); }
+.vampire-ui .cain .npc__meta .sep { margin: 0 .3em; }
+.vampire-ui .cain .npc__marks { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.vampire-ui .cain .npc__share { display: inline-flex; align-items: flex-start; gap: 7px; font: 600 13px/1.2 var(--font-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--vp-muted); }
+.vampire-ui .cain .npc__share .ic { flex: none; width: 14px; height: 14px; margin-top: 1px; color: var(--vp-gold); }
+.vampire-ui .cain .npc__desc { font-size: 15px; line-height: 1.5; color: var(--vp-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vampire-ui .cain .npc__none { font-style: italic; }
+.vampire-ui .cain .npc__side { display: flex; justify-content: center; align-items: flex-start; padding-top: 10px; border-left: 1px solid var(--vp-line); }
+.vampire-ui .cain .pubmark { display: inline-flex; align-items: center; gap: 8px; font: 600 13px/1.2 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--vp-muted); }
+.vampire-ui .cain .pubmark::before { content: ''; width: 7px; height: 7px; border: 1px solid currentColor; transform: rotate(45deg); flex: none; }
+.vampire-ui .cain .pubmark--on { color: var(--vp-gold); }
+.vampire-ui .cain .pubmark--on::before { background: var(--vp-gold); border-color: var(--vp-gold); }
+.vampire-ui .cain .pubmark--gone { text-decoration: line-through; }
+.vampire-ui .cain .nolist { margin-top: 14px; padding: 22px 0; border-block: 1px solid var(--vp-line); display: grid; gap: 12px; justify-items: start; }
+.vampire-ui .cain .nolist__t { margin: 0; font: 500 22px/1.25 var(--font-display); color: var(--vp-ivory); }
+.vampire-ui .cain .btn--reset { padding-left: 0; }
+/* Créer PNJ : trois champs sur une rangée, aide et actions au pied */
+.vampire-ui .cain .cform__grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px 24px; align-items: end; }
+.vampire-ui .cain .input--num { max-width: 120px; }
+.vampire-ui .cain .cform__foot { display: flex; justify-content: space-between; align-items: center; gap: 16px 32px; flex-wrap: wrap; margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--vp-line); }
+.vampire-ui .cain .cform__help { display: flex; gap: 10px; align-items: center; flex: 1 1 340px; }
+.vampire-ui .cain .cform__help .ic { flex: none; color: var(--vp-gold); width: 16px; height: 16px; }
+.vampire-ui .cain .cform__actions { display: flex; gap: 12px; }
+/* Liens de sang : liste et formulaire côte à côte */
+.vampire-ui .cain .bgrid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; align-items: start; }
+.vampire-ui .cain .bgrid__list:focus { outline: none; }
+.vampire-ui .cain .bgrid__form { position: sticky; top: calc(var(--mast-h) + 77px); }
+.vampire-ui .cain .bform { padding: 22px 22px 24px; display: grid; gap: 16px; }
+.vampire-ui .cain .bform .panel__title { margin-bottom: 4px; font-size: 25px; }
+.vampire-ui .cain .bform .btn--primary { width: 100%; margin-top: 4px; }
+.vampire-ui .cain .bform__free { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 12px; align-items: end; }
+.vampire-ui .cain :is(.bonds, .chars) { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--vp-line); }
+.vampire-ui .cain .bond { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px 20px; padding: 12px 0 12px 14px; border-bottom: 1px solid var(--vp-line); position: relative; }
+.vampire-ui .cain .bond::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 2px; background: var(--vp-gold-dim); }
+.vampire-ui .cain .bond--s3::before { width: 4px; background: var(--vp-gold); }
+.vampire-ui .cain .bond__names { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font: 500 20px/1.25 var(--font-display); color: var(--vp-ivory); }
+.vampire-ui .cain .bond--s3 .bond__names { font-weight: 600; }
+.vampire-ui .cain .bond__arrow { display: inline-flex; color: var(--vp-gold); }
+.vampire-ui .cain .bond__arrow .ic { width: 16px; height: 16px; }
+.vampire-ui .cain .bond__meta { margin: 3px 0 0; font: 600 13px/1.2 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--vp-muted); }
+.vampire-ui .cain .bond__stage { display: grid; grid-template-columns: auto 128px; align-items: center; gap: 6px 12px; justify-items: start; }
+.vampire-ui .cain .select--stage { min-height: 44px; padding-top: 8px; padding-bottom: 8px; }
+.vampire-ui .cain .bond--s3 .select--stage { border-color: var(--vp-gold); font-weight: 600; }
+.vampire-ui .cain .bond__ack { grid-column: 1 / -1; justify-self: end; margin-top: -2px; }
+.vampire-ui .cain .bond__del { padding-left: 12px; border-left: 1px solid var(--vp-line); }
+.vampire-ui .cain .btn--del { color: var(--vp-muted); }
+.vampire-ui .cain .btn--del:hover, .vampire-ui .cain .btn--del[aria-expanded="true"] { color: var(--vp-ivory); }
+.vampire-ui .cain .bond .confirm { margin: 4px 0 0 -14px; }
+.vampire-ui .cain .smarks { display: inline-flex; gap: 5px; }
+.vampire-ui .cain .smarks i { width: 9px; height: 16px; border: 1px solid var(--vp-gold); transform: skewX(-12deg); }
+.vampire-ui .cain .smarks i.on { background: var(--vp-gold); }
+.vampire-ui .cain .smarks--3 { gap: 6px; }
+.vampire-ui .cain .smarks--3 i { width: 12px; height: 22px; border-width: 1.5px; }
+/* Personnages */
+.vampire-ui .cain .char { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 260px; align-items: center; gap: 4px 24px; padding: 10px 0; border-bottom: 1px solid var(--vp-line); }
+.vampire-ui .cain .char__name { margin: 0; font: 500 20px/1.25 var(--font-display); color: var(--vp-ivory); overflow-wrap: anywhere; }
+.vampire-ui .cain .char__meta { margin: 0; font: 600 13px/1.2 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--vp-gold); }
+.vampire-ui .cain .char__camp .select { min-height: 44px; padding-top: 8px; padding-bottom: 8px; }
+.vampire-ui .cain .char__ack { grid-column: 3; justify-self: end; }
+/* Pied : outils du site */
+.vampire-ui .cain .sitetools { border-top: 1px solid var(--vp-line); }
+.vampire-ui .cain .sitetools__in { max-width: var(--content-max); margin: 0 auto; padding: 6px calc(var(--gutter) - 10px); }
+.vampire-ui .cain .btn--edit { color: var(--vp-muted); }
+/* PNJ ouvert : une seule sortie, fiche publique (filet or), bandeau de la fiche privée */
+.vampire-ui .cain .npcbar { position: sticky; top: var(--mast-h); z-index: 25; background: rgba(11,10,12,.97); border-bottom: 1px solid var(--vp-line); }
+.vampire-ui .cain .npcbar__in { max-width: var(--content-max); margin: 0 auto; padding: 4px calc(var(--gutter) - 10px); display: flex; align-items: center; }
+.vampire-ui .cain .btn--back { font-weight: 600; }
+.vampire-ui .cain .content--pub { padding-bottom: 32px; }
+.vampire-ui .cain .pub { border: 1px solid var(--vp-gold); background: var(--vp-surface); padding: 24px 28px 26px; }
+.vampire-ui .cain .pub__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px 20px; flex-wrap: wrap; }
+.vampire-ui .cain .pub__kicker { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font: 600 13px/1.2 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; color: var(--vp-gold); }
+.vampire-ui .cain .pub__kicker .ic { width: 16px; height: 16px; }
+.vampire-ui .cain .pub__title { margin: 0; font: 500 30px/1.1 var(--font-display); color: var(--vp-ivory); }
+.vampire-ui .cain .pub__fold { display: grid; gap: 14px; margin-top: 14px; }
+.vampire-ui .cain .pub__peek { margin: 0; font: italic 400 18px/1.55 var(--font-narrative); color: var(--vp-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vampire-ui .cain .pub__toggle { justify-self: start; padding: 0 18px; gap: 10px; }
+.vampire-ui .cain .pub__toggle .ic { width: 16px; height: 16px; transition: transform .2s; }
+.vampire-ui .cain .pub__toggle[aria-expanded="true"] .ic { transform: rotate(180deg); }
+.vampire-ui .cain .pub__help { margin: 12px 0 20px; padding-bottom: 18px; border-bottom: 1px solid var(--vp-line); font-size: 16px; color: var(--vp-ivory); }
+.vampire-ui .cain .pub__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 28px; align-items: start; }
+.vampire-ui .cain .pub__text .textarea { min-height: 236px; font-size: 17px; line-height: 1.6; }
+.vampire-ui .cain .pub__side { display: grid; gap: 18px; }
+.vampire-ui .cain .pub__acts { display: grid; gap: 10px; }
+.vampire-ui .cain .pub__acts .btn { width: 100%; }
+.vampire-ui .cain .pub.is-confirming .pub__acts .btn--primary { background: transparent; border-color: var(--vp-gold); }
+.vampire-ui .cain .pub__danger { display: flex; justify-content: flex-end; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--vp-line); }
+.vampire-ui .cain .pub__danger .confirm { flex: 1; }
+.vampire-ui .cain .toggle { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 12px; }
+.vampire-ui .cain .toggle__input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.vampire-ui .cain .toggle__row { grid-column: 1 / -1; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: center; cursor: pointer; }
+.vampire-ui .cain .toggle__box { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--vp-pip-empty); background: #0F0D11; color: transparent; }
+.vampire-ui .cain .toggle__box .ic { width: 20px; height: 20px; }
+.vampire-ui .cain .toggle__input:checked + .toggle__row .toggle__box { border-color: var(--vp-gold); color: var(--vp-gold); background: rgba(168,139,87,.12); }
+.vampire-ui .cain .toggle__input:focus-visible + .toggle__row .toggle__box { outline: 2px solid var(--vp-ivory); outline-offset: 2px; }
+.vampire-ui .cain .toggle__lbl { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--vp-ivory); }
+.vampire-ui .cain .toggle__lbl .ic { width: 17px; height: 17px; color: var(--vp-gold); }
+.vampire-ui .cain .toggle__help { grid-column: 2; font-size: 15px; color: var(--vp-muted); line-height: 1.45; }
+.vampire-ui .cain .private-head { border-block: 1px solid var(--vp-line); background: #0E0C10; }
+.vampire-ui .cain .private-head__in { max-width: var(--content-max); margin: 0 auto; padding: 14px var(--gutter); }
+.vampire-ui .cain .private-head__t { margin: 0; display: flex; align-items: center; gap: 10px; font: 600 13px/1.2 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; color: var(--vp-muted); }
+.vampire-ui .cain .private-head__t .ic { width: 16px; height: 16px; color: var(--vp-gold); }
+@media (max-width: 1080px) and (min-width: 761px) {
+  .vampire-ui .cain .bgrid { grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; }
+  .vampire-ui .cain .bond { grid-template-columns: minmax(0, 1fr) auto; }
+  .vampire-ui .cain .bond__del { grid-column: 2; justify-self: end; border-left: 0; }
+  .vampire-ui .cain .pub__grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .vampire-ui .mjbadge { padding: 0 0 0 8px; gap: 7px; }
+  .vampire-ui .cain .content { padding: 18px var(--gutter) 40px; }
+  /* Les quatre onglets tiennent sur une rangée à 375 px (15 px, décision de Zaès) */
+  .vampire-ui .cain .tabs--gm .tabs__inner { gap: 6px; justify-content: space-between; padding: 0 var(--gutter); }
+  .vampire-ui .cain .tabs--gm .tab { font-size: 15px; padding: 0; letter-spacing: -.01em; }
+  .vampire-ui .cain .tabs--gm::before, .vampire-ui .cain .tabs--gm::after { display: none; }
+  .vampire-ui .cain .lede { margin-bottom: 14px; }
+  .vampire-ui .cain .panel { padding: 20px 16px 22px; }
+  .vampire-ui .cain .panel__title { font-size: 25px; }
+  .vampire-ui .cain .filters { gap: 8px; margin-top: -8px; }
+  .vampire-ui .cain .seg--3 { order: 1; flex: 1 1 0; min-width: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .vampire-ui .cain .seg--3 .seg__opt { padding: 0 6px; }
+  .vampire-ui .cain .filters__count { order: 2; flex: none; margin: 0; }
+  .vampire-ui .cain .filters__sel { order: 3; flex: 1 1 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .vampire-ui .cain .select--sm { width: 100%; }
+  .vampire-ui .cain .npcs { grid-template-columns: 1fr; gap: 10px; }
+  .vampire-ui .cain .cain-card { padding: 12px 16px; min-height: 64px; gap: 14px; }
+  .vampire-ui .cain .cain-card__name { font-size: 25px; }
+  .vampire-ui .cain .npc__row { grid-template-columns: minmax(0, 1fr) 48px; }
+  .vampire-ui .cain .npc__open { grid-template-columns: 52px minmax(0, 1fr); gap: 12px; padding: 14px 10px 14px 14px; }
+  .vampire-ui .cain .npc__av { width: 52px; height: 52px; }
+  .vampire-ui .cain .npc__name { font-size: 20px; }
+  .vampire-ui .cain .npc__meta { letter-spacing: .1em; }
+  .vampire-ui .cain .npc__share { letter-spacing: .06em; }
+  .vampire-ui .cain .npc__side { padding-top: 6px; }
+  .vampire-ui .cain .confirm { padding: 14px 14px 16px; }
+  .vampire-ui .cain .confirm__q { font-size: 18px; }
+  .vampire-ui .cain .confirm__actions .btn { flex: 1 1 100%; }
+  .vampire-ui .cain .cform__grid { grid-template-columns: 1fr; }
+  .vampire-ui .cain .cform__help { flex-basis: 100%; }
+  .vampire-ui .cain .cform__actions { width: 100%; flex-direction: column-reverse; }
+  .vampire-ui .cain .cform__actions .btn { width: 100%; }
+  .vampire-ui .cain .bgrid { grid-template-columns: 1fr; gap: 28px; }
+  .vampire-ui .cain .bgrid__form { position: static; }
+  .vampire-ui .cain .bond { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "who who" "stage del" "ack ack"; gap: 10px 12px; padding: 12px 0 12px 12px; }
+  .vampire-ui .cain .bond__who { grid-area: who; }
+  .vampire-ui .cain .bond__stage { grid-area: stage; grid-template-columns: auto 118px; gap: 6px 10px; }
+  .vampire-ui .cain .bond__del { grid-area: del; padding-left: 4px; border-left: 0; align-self: start; }
+  .vampire-ui .cain .bond__ack { grid-area: ack; justify-self: start; }
+  .vampire-ui .cain .bond__names { font-size: 19px; }
+  .vampire-ui .cain .bond .confirm { margin-left: -12px; }
+  .vampire-ui .cain .char { grid-template-columns: minmax(0, 1fr) 140px; grid-template-areas: "name camp" "meta meta" "ack ack"; gap: 4px 12px; }
+  .vampire-ui .cain .char__name { grid-area: name; font-size: 19px; }
+  .vampire-ui .cain .char__meta { grid-area: meta; letter-spacing: .1em; }
+  .vampire-ui .cain .char__camp { grid-area: camp; }
+  .vampire-ui .cain .char__ack { grid-area: ack; justify-self: end; }
+  .vampire-ui .cain .sitetools__in { padding: 4px 6px; }
+  .vampire-ui .cain .npcbar__in { padding: 2px 6px; }
+  .vampire-ui .cain .pub { padding: 18px 16px 20px; }
+  .vampire-ui .cain .pub__title { font-size: 26px; }
+  .vampire-ui .cain .pub__grid { grid-template-columns: 1fr; gap: 18px; }
+  .vampire-ui .cain .pub__help { font-size: 15px; margin-bottom: 16px; padding-bottom: 14px; }
+  .vampire-ui .cain .pub__danger { justify-content: stretch; }
+  .vampire-ui .cain .pub__danger > .btn { width: 100%; }
+  .vampire-ui .cain .pub__text .textarea { min-height: 150px; }
+}
+@media (prefers-reduced-motion: reduce) { .vampire-ui .cain .iconbtn--box.is-busy .ic { animation: none; } }
