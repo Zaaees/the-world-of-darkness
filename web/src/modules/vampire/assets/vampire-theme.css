@@ -65,6 +65,7 @@
 /* Ce que le socle pose sur body : .vampire-ui couvre toute la hauteur d'écran à sa place. */
 .vampire-ui {
   min-height: 100vh;
+  overflow-x: clip;  /* comme .scene des maquettes : les halos (::before en inset négatif) n'élargissent pas la page */
   color-scheme: dark;
   background: var(--grain), var(--vp-night);
   color: var(--vp-ivory);
@@ -1306,6 +1307,7 @@
 .vampire-ui .liens .ghoul__disc .sep { margin: 0 .4em; }
 .vampire-ui .liens .ghoul__disc--none { font-style: italic; }
 .vampire-ui .liens .ghoul__status { display: inline-flex; align-items: center; gap: 8px; }
+.vampire-ui .liens .lz { display: inline-block; width: 7px; height: 7px; background: var(--vp-gold); transform: rotate(45deg); }  /* losange avant « Actif » (liens v5) */
 .vampire-ui .liens .ghoul__notes { margin: 12px 0 0; font: italic 400 17px/1.6 var(--font-narrative); color: var(--vp-muted); }
 .vampire-ui .liens .ghoul__foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; }
 .vampire-ui .liens .btn--free { color: var(--vp-muted); gap: 8px; font-size: 15px; }
