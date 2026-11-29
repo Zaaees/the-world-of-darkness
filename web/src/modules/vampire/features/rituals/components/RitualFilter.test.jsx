@@ -21,8 +21,8 @@ describe('RitualFilter', () => {
 
     it('should render disciplines and levels', () => {
         render(<RitualFilter />);
-        expect(screen.getByText('Thaumaturgy')).toBeDefined();
-        expect(screen.getByText('Necromancy')).toBeDefined();
+        expect(screen.getByText('Thaumaturgie')).toBeDefined();
+        expect(screen.getByText('Nécromancie')).toBeDefined();
         expect(screen.getByText('1')).toBeDefined();
         expect(screen.getByText('5')).toBeDefined();
         // Search Input check
@@ -31,7 +31,7 @@ describe('RitualFilter', () => {
 
     it('should add discipline filter on click', () => {
         render(<RitualFilter />);
-        const discipline = screen.getByText('Thaumaturgy');
+        const discipline = screen.getByText('Thaumaturgie');
 
         fireEvent.click(discipline); // Click label
 
@@ -41,7 +41,7 @@ describe('RitualFilter', () => {
 
     it('should remove discipline filter on second click', () => {
         render(<RitualFilter />);
-        const discipline = screen.getByText('Thaumaturgy');
+        const discipline = screen.getByText('Thaumaturgie');
 
         fireEvent.click(discipline);
         fireEvent.click(discipline);

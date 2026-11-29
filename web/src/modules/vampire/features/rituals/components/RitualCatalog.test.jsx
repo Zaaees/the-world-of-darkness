@@ -21,23 +21,6 @@ afterEach(() => {
     }
 });
 
-// Mock react-window with cellComponent API (v2)
-vi.mock('react-window', async () => {
-    return {
-        Grid: ({ cellComponent: _CellComponent, cellProps, ...props }) => (
-            <div data-testid="virtual-grid" data-overscan={props.overscanCount}>
-                <_CellComponent
-                    columnIndex={0}
-                    rowIndex={0}
-                    style={{}}
-                    {...cellProps}
-                />
-            </div>
-        )
-    };
-});
-
-
 // Mock Store
 vi.mock('../stores/useGrimoireStore', () => ({
     useGrimoireStore: vi.fn(),
@@ -74,18 +57,20 @@ describe('RitualCatalog', () => {
 
     it('renders and connects to store', () => {
         render(<RitualCatalog />);
-        expect(screen.getByTestId('virtual-grid')).toBeDefined();
-    });
-    it('passes overscanCount to Grid', () => {
-        render(<RitualCatalog />);
-        const grid = screen.getByTestId('virtual-grid');
-        expect(grid.getAttribute('data-overscan')).toBe('5');
+        expect(screen.getByTestId('ritual-list')).toBeDefined();
     });
 
-    it('uses correct itemSize', () => {
-        // Validation of constants
-        const { container } = render(<RitualCatalog />);
-        expect(container).toBeDefined();
+    it('renders every ritual as a card in a list that follows the page (no fixed-height frame)', () => {
+        render(<RitualCatalog />);
+        const list = screen.getByTestId('ritual-list');
+        expect(list.tagName).toBe('UL');
+        expect(list.querySelectorAll('li').length).toBe(10);
+        expect(screen.getByRole('button', { name: 'Lire Ritual 9' })).toBeDefined();
+    });
+
+    it('uses a single column next to the reader', () => {
+        render(<RitualCatalog variant="list" />);
+        expect(screen.getByTestId('ritual-list').className).toContain('rcards--list');
     });
 
     it('displays empty state when no rituals match filters', () => {

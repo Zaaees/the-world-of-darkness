@@ -29,6 +29,9 @@ from utils.database import (
     update_npc,
     delete_npc,
 )
+from utils.character_forum import (
+    sync_npc_public, unpublish_npc_public, validate_public_fields,
+)
 from utils.sheet_manager import process_discord_sheet_update, upload_image_to_discord, publish_npc_to_discord, SHEET_LOG_CHANNEL_ID
 
 # Import des routes des modules
@@ -675,6 +678,17 @@ async def get_player_rituals_handler(request):
 # ============================================
 
 
+def _string_id(value):
+    """ID Discord en chaîne (ou null) : un entier perd sa précision en JS au-delà de 2^53."""
+    return str(value) if value else None
+
+
+def _npc_with_string_post_ids(npc: dict) -> dict:
+    """Copie du PNJ dont les ID de posts (forum des PNJ, post public) sont des chaînes ou null."""
+    return {**npc, "forum_post_id": _string_id(npc.get("forum_post_id")),
+            "public_post_id": _string_id(npc.get("public_post_id"))}
+
+
 async def get_npcs_handler(request):
     """GET /api/gm/npcs - Récupérer tous les PNJ."""
     auth = await verify_gm_auth(request)
@@ -684,7 +698,7 @@ async def get_npcs_handler(request):
     user_id, guild_id, _ = auth
 
     try:
-        npcs = await get_npcs(guild_id)
+        npcs = [_npc_with_string_post_ids(npc) for npc in await get_npcs(guild_id)]
         return web.json_response({"success": True, "npcs": npcs})
     except Exception as e:
         logger.error(f"Erreur get_npcs: {e}", exc_info=True)
@@ -735,7 +749,7 @@ async def get_npc_handler(request):
         npc = await get_npc(npc_id)
         if not npc or int(npc["guild_id"]) != auth[1]:
              return web.json_response({"success": False, "error": "PNJ introuvable"}, status=404)
-        return web.json_response({"success": True, "npc": npc})
+        return web.json_response({"success": True, "npc": _npc_with_string_post_ids(npc)})
     except Exception as e:
         logger.error(f"Erreur get_npc: {e}", exc_info=True)
         return web.json_response({"success": False, "error": str(e)}, status=500)
@@ -761,6 +775,13 @@ async def delete_npc_handler(request):
 
         # 2. Supprimer/Archiver le thread Discord si existant
         bot = request.app.get("bot")
+        if bot and npc.get("public_post_id"):
+            try:
+                public_guild = bot.get_guild(guild_id)
+                if public_guild:
+                    await unpublish_npc_public(public_guild, npc)
+            except Exception as e:
+                logger.error(f"Erreur suppression du post public du PNJ {npc_name}: {e}")
         if bot and forum_post_id:
             try:
                 guild = bot.get_guild(guild_id)
@@ -817,15 +838,25 @@ async def update_npc_handler(request):
 
     try:
         data = await request.json()
-        # Sécurité : on empêche le frontend d'écraser le forum_post_id (géré par le backend)
-        if "forum_post_id" in data:
-            del data["forum_post_id"]
-            
+        # Sécurité : on empêche le frontend d'écraser les IDs de posts (gérés par le backend)
+        for managed in ("forum_post_id", "public_post_id"):
+            if managed in data:
+                del data[managed]
+
         # D'abord récupérer l'ancienne version pour le diff (si on a un update réussi)
         old_npc = await get_npc(npc_id)
         if not old_npc or int(old_npc["guild_id"]) != guild_id:
             return web.json_response({"success": False, "error": "PNJ introuvable"}, status=404)
-            
+
+        # Validation de la fiche publique avant toute écriture
+        try:
+            data.update(validate_public_fields(data))
+        except ValueError as e:
+            return web.json_response({"success": False, "error": str(e)}, status=400)
+        # Un texte vidé laisserait l'ancien en ligne : il faut d'abord retirer la fiche du forum.
+        if old_npc.get("public_post_id") and "public_text" in data and not (data["public_text"] or "").strip():
+            return web.json_response({"success": False, "error": "Retirez d'abord la fiche du forum."}, status=400)
+
         result = await update_npc(npc_id, **data)
         
         if not result["success"]:
@@ -849,10 +880,17 @@ async def update_npc_handler(request):
                     forum_post_id = await publish_npc_to_discord(bot, guild, updated_npc, diff_text=diff_text)
                     
                     if forum_post_id:
-                        result["forum_post_id"] = forum_post_id
+                        result["forum_post_id"] = _string_id(forum_post_id)
                         if forum_post_id != updated_npc.get("forum_post_id"):
                              # Si l'ID du post a changé (ex: recréation), on met à jour la DB
                              await update_npc(npc_id, forum_post_id=forum_post_id, status="public")
+
+        # Met à jour le post public s'il existe, seulement pour ce qui a changé ; un échec
+        # Discord n'annule rien. Un post supprimé à la main n'est pas recréé ici : le PNJ
+        # reste publié (`forum_sync: "missing"`) et POST /public le republie.
+        bot = request.app.get("bot")
+        public_guild = bot.get_guild(guild_id) if bot else None
+        result["forum_sync"] = await sync_npc_public(public_guild, old_npc, updated_npc or {})
 
         return web.json_response(result)
     except Exception as e:
@@ -887,7 +925,7 @@ async def publish_npc_handler(request):
         if forum_post_id:
             # Enregistrer l'ID du post
             await update_npc(npc_id, forum_post_id=forum_post_id, status="public")
-            return web.json_response({"success": True, "forum_post_id": forum_post_id})
+            return web.json_response({"success": True, "forum_post_id": _string_id(forum_post_id)})
         else:
             return web.json_response({"success": False, "error": "Échec publication Discord"}, status=500)
             

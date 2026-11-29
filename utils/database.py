@@ -226,6 +226,19 @@ async def init_database():
         except Exception:
             pass
 
+        # Migrations du forum des personnages : camp (fiches joueurs et PNJ) et fiche publique des PNJ
+        for table, column in (
+            ("character_sheets", "camp TEXT"),
+            ("npcs", "camp TEXT"),
+            ("npcs", "public_text TEXT"),
+            ("npcs", "potency_hidden INTEGER DEFAULT 1"),
+            ("npcs", "public_post_id INTEGER"),
+        ):
+            try:
+                await db.execute(f"ALTER TABLE {table} ADD COLUMN {column}")
+            except Exception:
+                pass
+
         from utils.blood_bonds import init_blood_bonds_table  # import tardif : ce module importe database
         await init_blood_bonds_table(db)
 
@@ -699,7 +712,8 @@ async def update_npc(npc_id: str, **kwargs) -> dict:
     allowed_fields = [
         "name", "clan", "blood_potency", "image_url", "description",
         "name", "clan", "blood_potency", "image_url", "description",
-        "disciplines", "rituals", "sheet_data", "status", "forum_post_id"
+        "disciplines", "rituals", "sheet_data", "status", "forum_post_id",
+        "camp", "public_text", "potency_hidden", "public_post_id",
     ]
     
     updates = []
@@ -1271,6 +1285,43 @@ async def save_character_sheet(user_id: int, guild_id: int, data: dict):
         await db.commit()
 
 
+async def set_character_camp(user_id: int, guild_id: int, camp: Optional[str]) -> bool:
+    """Définit (ou efface avec None) le camp d'un personnage. False si le joueur n'a pas de fiche.
+
+    Seule cette fonction écrit `camp` : save_character_sheet ne le nomme pas.
+    """
+    async with aiosqlite.connect(DATABASE_PATH) as db:
+        cursor = await db.execute(
+            "UPDATE character_sheets SET camp = ? WHERE user_id = ? AND guild_id = ?",
+            (camp, user_id, guild_id),
+        )
+        await db.commit()
+        return cursor.rowcount > 0
+
+
+async def list_vampire_characters(guild_id: int) -> list[dict]:
+    """Liste les personnages vampires d'une guilde (joueurs avec un clan), triés par nom sans casse."""
+    async with aiosqlite.connect(DATABASE_PATH) as db:
+        db.row_factory = aiosqlite.Row
+        cursor = await db.execute(
+            """
+            SELECT p.user_id AS id,
+                   COALESCE(cs.name, '') AS name,
+                   p.clan AS clan,
+                   COALESCE(vs.blood_potency, 1) AS blood_potency,
+                   cs.camp AS camp,
+                   cs.forum_post_id AS forum_post_id
+            FROM players p
+            LEFT JOIN character_sheets cs ON cs.user_id = p.user_id AND cs.guild_id = p.guild_id
+            LEFT JOIN vampire_soif vs ON vs.user_id = p.user_id AND vs.guild_id = p.guild_id
+            WHERE p.guild_id = ? AND p.race = 'vampire' AND p.clan IS NOT NULL AND p.clan != ''
+            ORDER BY LOWER(COALESCE(cs.name, '')), p.user_id
+            """,
+            (guild_id,),
+        )
+        return [dict(row) for row in await cursor.fetchall()]
+
+
 # ============================================
 # Alias et fonctions de compatibilité
 # ============================================
@@ -1295,7 +1346,7 @@ async def modify_vitae(user_id: int, guild_id: int, amount: int):
         row = await cursor.fetchone()
         current, bp = (row[0], row[1]) if row else (0, 1)
         if current + amount < 0:
-            raise ValueError("Réserve de Vitae insuffisante. Aucune dépense effectuée.")
+            raise ValueError("Vitae insuffisante. Aucune dépense effectuée.")
         value = min(current + amount, get_max_vitae(bp))
         await db.execute("""INSERT INTO vampire_soif (user_id, guild_id, soif_level, blood_potency, saturation_points, last_updated)
             VALUES (?, ?, ?, ?, 0, CURRENT_TIMESTAMP)

@@ -265,6 +265,14 @@ class GeneralCog(commands.Cog, name="Général"):
             f"par {ctx.author.id} sur {ctx.guild.id}"
         )
 
+        # Le rang change : on met à jour le titre et les tags du post du forum, après la
+        # réponse (une limite de débit Discord peut faire attendre).
+        try:
+            from utils.character_forum import refresh_player_post
+            await refresh_player_post(self.bot, ctx.guild.id, member.id)
+        except Exception:
+            logger.exception("Mise à jour du post du forum impossible après changement de rang")
+
 
 
 async def setup(bot: commands.Bot):

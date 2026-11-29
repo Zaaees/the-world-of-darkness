@@ -29,6 +29,9 @@ ENV/
 .DS_Store
 Thumbs.db
 
+# Bible du lore : dépôt git privé distinct (Zaaees/wod-lore), contient les secrets des MJ
+lore/
+
 # Images
 image clans/
 image zone/

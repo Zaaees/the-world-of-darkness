@@ -1,5 +1,6 @@
 """Blood economy on a temporary database: feeding modes, upkeep, power costs, rank changes, ghouls."""
 import asyncio
+import json
 from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock, patch
 
@@ -159,7 +160,8 @@ def test_binding_a_blood_ghoul_costs_vitae(db):
             edited = await character_handler(Request([{'id': 'g1', 'name': 'Marc renommé'}]))
             assert edited.status == 200 and await database.get_vampire_soif(1, 2) == 1  # no new ghoul, no cost
             refused = await character_handler(Request([{'id': 'g1', 'name': 'Marc'}, {'id': 'g2', 'name': 'Léa'}]))
-            assert refused.status == 400 and b'Vitae' in refused.body
+            assert refused.status == 400
+            assert json.loads(refused.text)['error'] == f"Vitae insuffisante : lier une goule de sang coûte {GHOUL_BLOOD_COST} Vitae."
             assert await database.get_vampire_soif(1, 2) == 1
         assert remote.await_count == 5  # 3 reads + 2 saves: the refused register was never saved
     asyncio.run(run())

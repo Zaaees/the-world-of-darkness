@@ -55,7 +55,7 @@ def test_first_tremere_draught_binds_at_stage_two(db):
 
 @pytest.mark.parametrize('case, message', [
     ('self', 'Tu ne peux pas te lier à toi-même.'),
-    ('empty', 'Réserve de Vitae insuffisante'),
+    ('empty', 'Vitae insuffisante'),
     ('other', 'Son cœur appartient déjà à un autre.'),
     ('complete', 'Le lien est déjà complet.'),
 ])
@@ -116,7 +116,7 @@ def test_defy_npc_rank_and_poor_reserve(db):
     run(bonds.gm_create_npc_bond(G, THRALL, 'T', None, 'Le Prince', 5, 3))
     assert run(bonds.defy_bond(G, THRALL))['cost'] == 5
     run(database.set_vampire_soif(THRALL, G, 3))
-    with pytest.raises(ValueError, match='Réserve de Vitae insuffisante'):
+    with pytest.raises(ValueError, match='Vitae insuffisante'):
         run(bonds.defy_bond(G, THRALL))
     assert vitae(THRALL) == 3
 
@@ -339,7 +339,7 @@ def test_offer_refusal_after_defer_goes_to_followup(db, monkeypatch):
         await select.callback(inter)
         return inter
     inter = run(go())
-    assert 'Réserve de Vitae insuffisante' in inter.followup.send.await_args.args[0]
+    assert 'Vitae insuffisante' in inter.followup.send.await_args.args[0]
     assert inter.followup.send.await_args.kwargs['ephemeral'] is True
     inter.edit_original_response.assert_not_awaited()
 

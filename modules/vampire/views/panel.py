@@ -33,6 +33,7 @@ from utils.database import (
     get_max_vitae,
     get_saturation_threshold,
     reset_vampire_data,
+    set_character_camp,
     feed_vampire,
     quick_feed_amount,
     quick_feed_floor,
@@ -84,6 +85,7 @@ class ClanSelectMenu(ui.Select):
             await reset_vampire_data(interaction.user.id, interaction.guild.id)
             await clear_frenzy_data(interaction.user.id, interaction.guild.id)
             await clear_blood_bonds(interaction.guild.id, interaction.user.id)
+            await set_character_camp(interaction.user.id, interaction.guild.id, None)
 
         # Sauvegarder le nouveau clan
         await set_player(
@@ -469,7 +471,7 @@ class VampirePanel(ui.View):
 
         # Jauge de Vitae (Ex-Soif)
         embed.add_field(
-            name="Réserve de Vitae",
+            name="Vitae",
             value=self._create_soif_bar(),
             inline=False,
         )

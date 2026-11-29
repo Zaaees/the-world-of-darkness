@@ -24,6 +24,14 @@ vi.mock('../../../data/disciplines', () => ({
     }
 }));
 
+const oneDiscipline = () => ({
+    id: "test_discipline",
+    name: "Test Discipline",
+    description: "A test discipline",
+    powers: [{ level: 1, name: "Only Power", description: "Desc", bloodCost: 1, duration: "instant" }],
+    maxLevel: 3
+});
+
 describe('DisciplinesTab', () => {
     beforeEach(() => {
         vi.clearAllMocks();
@@ -33,8 +41,8 @@ describe('DisciplinesTab', () => {
         cleanup();
     });
 
-    test('renders 5 powers for Neonate (BP 1) even if only level 1 is unlocked', () => {
-        // Mock getAvailableDisciplines to return powers up to level 5 (standard view)
+    test('hides the powers of the next levels (BP 1 sees level 1 only)', () => {
+        // Même si les données en contiennent cinq, seuls les niveaux acquis sont montrés (décision de Zaès, disciplines v1).
         getAvailableDisciplines.mockReturnValue([{
             id: "test_discipline",
             name: "Test Discipline",
@@ -46,21 +54,63 @@ describe('DisciplinesTab', () => {
                 bloodCost: 1,
                 duration: "instant"
             })),
-            maxLevel: 1 // Only level 1 accessible
+            maxLevel: 1
         }]);
 
         render(<DisciplinesTab clan="test_clan" bloodPotency={1} />);
 
-        // Should see the discipline header
-        expect(screen.getByText("Test Discipline")).toBeTruthy();
-
-        // Should see 5 powers listed (locked or unlocked)
+        expect(screen.getByRole('heading', { name: "Test Discipline" })).toBeTruthy();
         expect(screen.getByText("Power Level 1")).toBeTruthy();
-        expect(screen.getByText("Power Level 5")).toBeTruthy();
-        expect(screen.queryByText("Power Level 6")).toBeNull();
+        expect(screen.queryByText("Power Level 2")).toBeNull();
+        expect(screen.queryByText("Power Level 5")).toBeNull();
+        expect(screen.getByText("Niveau 1 acquis")).toBeTruthy();
     });
 
-    test('renders 10 powers for Elder (BP 6+)', () => {
+    test('says that other levels unlock with Blood Potency', () => {
+        getAvailableDisciplines.mockReturnValue([oneDiscipline()]);
+        render(<DisciplinesTab clan="test_clan" bloodPotency={3} />);
+        expect(screen.getByText(/D.autres niveaux se débloquent avec la Puissance du Sang/)).toBeTruthy();
+        expect(screen.queryByText(/débloquer de nouvelles disciplines/)).toBeNull();
+    });
+
+    test('legend reads the costs only: 0 : passif · 1 : mineur · 3 : moyen · 9 : majeur', () => {
+        getAvailableDisciplines.mockReturnValue([oneDiscipline()]);
+        render(<DisciplinesTab clan="test_clan" bloodPotency={3} />);
+        const costs = screen.getByRole('list', { name: 'Coût en Sang' });
+        const items = within(costs).getAllByRole('listitem').map(li => li.textContent.trim());
+        expect(items.join(' · ')).toBe('0 : passif · 1 : mineur · 3 : moyen · 9 : majeur');
+        expect(screen.getByText('La Soif monte quand votre Vitae baisse.')).toBeTruthy();
+    });
+
+    test('never says « Réserve » and tells which powers the Vitae can pay', () => {
+        getAvailableDisciplines.mockReturnValue([{
+            ...oneDiscipline(),
+            powers: [
+                { level: 1, name: 'Cheap', description: 'd', bloodCost: 1, duration: 'instant' },
+                { level: 2, name: 'Costly', description: 'd', bloodCost: 3, duration: 'scene' },
+                { level: 3, name: 'Free', description: 'd', bloodCost: 0, duration: 'permanent' },
+            ],
+        }]);
+        const { container } = render(<DisciplinesTab clan="test_clan" bloodPotency={3} vitae={2} maxVitae={12} onUsePower={vi.fn()} />);
+        expect(container.textContent).not.toMatch(/Réserve/i);
+        const cheap = screen.getByRole('button', { name: /^Consulter Cheap/ });
+        const costly = screen.getByRole('button', { name: /^Consulter Costly/ });
+        expect(within(cheap).getByText('Utilisable')).toBeTruthy();
+        expect(within(costly).getByText('Vitae insuffisante')).toBeTruthy();
+        expect(costly.getAttribute('aria-label')).toBe('Consulter Costly, niveau 2, coût 3 Vitae, durée scène');
+        expect(screen.getByRole('button', { name: /^Consulter Free/ }).getAttribute('aria-label')).toBe('Consulter Free, niveau 3, passif, durée permanente');
+    });
+
+    test('links to each discipline from the « Aller à » row', () => {
+        getAvailableDisciplines.mockReturnValue([oneDiscipline(), { ...oneDiscipline(), id: 'auspex', name: 'Auspex' }]);
+        render(<DisciplinesTab clan="test_clan" bloodPotency={3} />);
+        const nav = screen.getByRole('navigation', { name: 'Aller à une discipline' });
+        const link = within(nav).getByRole('link', { name: 'Auspex' });
+        expect(link.getAttribute('href')).toBe('#disc-auspex');
+        expect(document.getElementById('disc-auspex')).toBeTruthy();
+    });
+
+    test('renders 10 powers for an Elder at BP 10, hides them above BP 6', () => {
         // Mock getAvailableDisciplines to return powers up to level 10
         getAvailableDisciplines.mockReturnValue([{
             id: "test_discipline",
@@ -76,11 +126,15 @@ describe('DisciplinesTab', () => {
             maxLevel: 6 // Access up to level 6
         }]);
 
-        render(<DisciplinesTab clan="test_clan" bloodPotency={6} />);
-
-        expect(screen.getByText("Power Level 1")).toBeTruthy();
+        const { unmount } = render(<DisciplinesTab clan="test_clan" bloodPotency={6} />);
         expect(screen.getByText("Power Level 6")).toBeTruthy();
+        expect(screen.queryByText("Power Level 7")).toBeNull();
+        unmount();
+
+        render(<DisciplinesTab clan="test_clan" bloodPotency={10} />);
+        expect(screen.getByText("Power Level 1")).toBeTruthy();
         expect(screen.getByText("Power Level 10")).toBeTruthy();
+        expect(screen.queryByText(/D.autres niveaux se débloquent/)).toBeNull();
     });
 
     test('renders 10 powers for Caine Mode', () => {
@@ -89,7 +143,7 @@ describe('DisciplinesTab', () => {
 
         render(<DisciplinesTab isCainMode={true} bloodPotency={10} />);
 
-        expect(screen.getByText("Test Discipline")).toBeTruthy();
+        expect(screen.getByRole('heading', { name: "Test Discipline" })).toBeTruthy();
         expect(screen.getByText("Power Level 1")).toBeTruthy();
         expect(screen.getByText("Power Level 10")).toBeTruthy();
     });
@@ -158,12 +212,10 @@ describe('DisciplinesTab', () => {
         // Check for specific details
         expect(within(modal).getByText("Detailed Power")).toBeTruthy();
         expect(within(modal).getByText(/This is a very long description/)).toBeTruthy();
-        expect(within(modal).getByText("Niveau 3")).toBeTruthy();
 
-        // Check for Icon (Test Discipline doesn't have a mapped icon in the component, defaults to ✦)
-        // In our mock, the id is 'test_discipline' which is not in DISCIPLINE_ICONS, so it might pass null or default depending on logic
-        // The modal defaults to ✦ if icon is falsy
-        expect(within(modal).getAllByText("✦").length).toBeGreaterThan(0);
+        expect(within(modal).getByText("Test Discipline · Niveau 3")).toBeTruthy();
+        // Plus aucun emoji : une discipline inconnue garde le losange seul du sigle.
+        expect(modal.textContent).not.toContain("✦");
     });
 
     test('modal traps focus on mount', async () => {
@@ -193,8 +245,9 @@ describe('DisciplinesTab', () => {
         const modal = screen.getByTestId("discipline-detail-modal");
         expect(modal).toBe(document.activeElement);
 
-        // Check icon rendering (Animalism = 🐺)
-        expect(within(modal).getAllByText("🐺").length).toBeGreaterThan(0);
+        // Sigle SVG de l'Animalisme, plus d'emoji.
+        expect(modal.querySelector('.sigil[data-sigil="animalism"]')).toBeTruthy();
+        expect(modal.textContent).not.toContain("🐺");
 
         vi.useRealTimers();
     });

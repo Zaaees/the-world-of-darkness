@@ -1,39 +1,72 @@
 import CatalogText from '../../../core/content/CatalogText';
 // site-content: migrated
-import { siteText, useSiteContent } from '../../../core/content/store';
+import { displayText, siteText, useSiteContent } from '../../../core/content/store';
 import SiteText from '../../../core/content/SiteText';
 import { readDraft, writeDraft, clearDraft } from '../../../core/drafts';
 import { getOriginQuestions } from '../../../data/originQuestions';
 import { apiFetch } from '../../../core/api';
-import React, { useState } from 'react';
-import { Check, AlertTriangle, Crown, ChevronDown, ChevronUp } from 'lucide-react';
+import React, { useId, useState } from 'react';
+import { AlertTriangle, ArrowLeft, ArrowRight, ChevronDown, Crown, Lock } from 'lucide-react';
 import { getAllClans } from '../../../data/clanDescriptions';
 import { API_URL } from '../../../config';
 import StarterPackStep from '../components/StarterPackStep';
+import { useMediaQuery } from '../lib/useMediaQuery';
+
+const MIN_ANSWER = 10;
+
+// Bandeau d'étapes : « Lignage » puis « L'Étreinte ».
+function renderSteps(step) {
+  return (
+    <ol className="steps">
+      <li className={step === 1 ? 'is-cur' : 'is-done'} aria-current={step === 1 ? 'step' : undefined}>
+        <span className="steps__n">I</span><SiteText contentKey="vampire.text.03124" />
+      </li>
+      <li className={step === 2 ? 'is-cur' : undefined} aria-current={step === 2 ? 'step' : undefined}>
+        <span className="steps__n">II</span><SiteText contentKey="vampire.text.01515" />
+      </li>
+    </ol>
+  );
+}
+
+const errorLine = (error, className = '') => error && (
+  <p className={`alert${className}`} role="alert">
+    <span className="err-ic" aria-hidden="true">!</span>
+    <span className="err-tag"><SiteText contentKey="vampire.text.01283" /></span>
+    <span><CatalogText scope={"vampire"} value={error} /></span>
+  </p>
+);
 
 /**
- * Composant de sélection de clan pour les nouveaux vampires
- * Affiché uniquement si l'utilisateur a le rôle Vampire mais pas encore de clan
+ * Sélection de clan pour les nouveaux vampires (liens v5, scènes clan-1 et clan-2).
+ * Affiché uniquement si l'utilisateur a le rôle Vampire mais pas encore de clan.
  */
 export default function ClanSelection({ userId, guildId, onClanSelected }) {
-    useSiteContent();
+  useSiteContent();
   const [selectedClan, setSelectedClan] = useState(null);
-  const [expandedClan, setExpandedClan] = useState(null);
+  const [readClan, setReadClan] = useState(null);
   const [step, setStep] = useState(1);
   const [starterPackAnswers, setStarterPackAnswers] = useState({ q1: '', q2: '', q3: '' });
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
+  // Sous 760 px, le détail d'un clan se déplie sous sa ligne ; au-delà, il vit dans le panneau collant.
+  const compact = useMediaQuery('(max-width: 760px)');
+  const titleId = useId();
+  const finalId = useId();
+  const whyId = useId();
 
   const clans = getAllClans();
 
   const handleSelectClan = (clan) => {
     setStarterPackAnswers(readDraft(`vampire:origin:${guildId}:${userId}:${clan.id}`) || {q1:'',q2:'',q3:'',questions:getOriginQuestions(clan.id)});
     setSelectedClan(clan);
-    setExpandedClan(clan.id);
+    setReadClan(clan.id);
   };
 
+  const remaining = ['q1', 'q2', 'q3'].filter(key => (starterPackAnswers[key] || '').trim().length < MIN_ANSWER).length;
+  const canConfirm = remaining === 0;
+
   const handleConfirm = async () => {
-    if (!selectedClan) return;
+    if (!selectedClan || !canConfirm || loading) return;
 
     setLoading(true);
     setError(null);
@@ -78,202 +111,172 @@ export default function ClanSelection({ userId, guildId, onClanSelected }) {
     writeDraft(`vampire:origin:${guildId}:${userId}:${selectedClan.id}`, next);
   };
 
-  const getCanConfirm = () => {
-    return starterPackAnswers.q1.trim().length >= 10 &&
-      starterPackAnswers.q2.trim().length >= 10 &&
-      starterPackAnswers.q3.trim().length >= 10;
-  };
-
   if (step === 2 && selectedClan) {
     return (
-      <div className="vp-lineage w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div>
-          <div className="text-center mb-10">
-            <h1 className="text-3xl md:text-4xl font-serif text-red-600 mb-3"><SiteText contentKey="vampire.text.01515" /></h1>
-            <p className="text-stone-400 max-w-xl mx-auto text-sm md:text-base"><SiteText contentKey="vampire.text.01516" /></p>
-          </div>
+      <div className="clanpage">
+        <div className="threshold threshold--mirror" aria-hidden="true" />
+        <div className="content embrace">
+          {renderSteps(2)}
+          <div className="emb__grid">
+            <div className="emb__main">
+              <header className="emb__head">
+                <p className="emb__clan">
+                  <span className="caps"><CatalogText scope={"vampire"} value={selectedClan.name} /></span>
+                  <span className="sep" aria-hidden="true">·</span>
+                  <span className="caps caps--muted"><CatalogText scope={"vampire"} value={selectedClan.title} /></span>
+                </p>
+                <h1 className="h-display emb__title"><SiteText contentKey="vampire.text.01515" /></h1>
+                <p className="emb__lead"><SiteText contentKey="vampire.text.01516" /></p>
+                <p className="emb__quote"><CatalogText scope={"vampire"} value={selectedClan.quote} /></p>
+              </header>
+              <div className="notice notice--seal"><AlertTriangle className="ic" aria-hidden="true" /><p><SiteText contentKey="vampire.text.01526" /></p></div>
+              <p className="emb__step"><SiteText contentKey="vampire.text.01517" /></p>
 
-<p className="mb-4 text-sm"><SiteText contentKey="vampire.text.01517" /></p>
-          <StarterPackStep
-            selectedClan={selectedClan}
-            answers={starterPackAnswers}
-            onAnswerChange={handleAnswerChange}
-          />
+              <StarterPackStep
+                selectedClan={selectedClan}
+                answers={starterPackAnswers}
+                onAnswerChange={handleAnswerChange}
+              />
 
-          <div className="mt-8 bg-stone-900/80 border border-stone-700 rounded-lg p-5">
-            <div className="bg-amber-950/30 border border-amber-900/50 rounded p-3 mb-4">
-              <p className="text-amber-500 text-sm font-medium mb-1"><SiteText contentKey="vampire.text.01518" /></p>
-              <p className="text-stone-400 text-xs"><SiteText contentKey="vampire.text.01519" /><CatalogText scope={"vampire"} value={selectedClan.name} /><SiteText contentKey="vampire.text.01520" /></p>
+              <section className="final" aria-labelledby={finalId}>
+                <div className="notice notice--final">
+                  <AlertTriangle className="ic" aria-hidden="true" />
+                  <div>
+                    <p className="caps" id={finalId}><SiteText contentKey="vampire.text.01518" /></p>
+                    <p><SiteText contentKey="vampire.text.01519" /><CatalogText scope={"vampire"} value={selectedClan.name} /><SiteText contentKey="vampire.text.01520" /></p>
+                  </div>
+                </div>
+                {errorLine(error)}
+                {!canConfirm && (
+                  <p className="why" id={whyId}>
+                    {remaining === 1 ? <SiteText contentKey="vampire.text.03126" /> : siteText("vampire.text.03125", { v1: remaining })}
+                  </p>
+                )}
+                <div className="final__actions">
+                  <button type="button" className="btn btn--outline" onClick={() => { setStep(1); window.scrollTo(0, 0); }}>
+                    <ArrowLeft className="ic" aria-hidden="true" /><SiteText contentKey="vampire.text.01521" />
+                  </button>
+                  <button type="button" onClick={handleConfirm}
+                    className={`btn btn--primary${canConfirm ? '' : ' is-blocked'}`}
+                    aria-disabled={!canConfirm || loading || undefined} aria-busy={loading || undefined}
+                    aria-describedby={canConfirm ? undefined : whyId}>
+                    {loading ? <span className="spinner spinner--sm" aria-hidden="true" /> : !canConfirm && <Lock className="ic" aria-hidden="true" />}
+                    {loading ? <SiteText contentKey="vampire.text.01522" /> : <SiteText contentKey="vampire.text.01523" />}
+                  </button>
+                </div>
+              </section>
             </div>
 
-            {error && (
-              <div className="mb-4 p-3 bg-red-900/30 border border-red-900 rounded text-red-400 text-sm">
-                <CatalogText scope={"vampire"} value={error} />
+            <aside className="emb__aside" aria-label={displayText('vampire', selectedClan.name)}>
+              <p className="caps"><CatalogText scope={"vampire"} value={selectedClan.title} /></p>
+              <p className="emb__aname"><CatalogText scope={"vampire"} value={selectedClan.name} /></p>
+              <blockquote className="emb__aquote"><CatalogText scope={"vampire"} value={selectedClan.quote} /></blockquote>
+              <div className="emb__bane">
+                <p className="caps bane__k"><SiteText contentKey="vampire.text.01530" /></p>
+                <p className="emb__bane-n"><CatalogText scope={"vampire"} value={selectedClan.bane} /></p>
               </div>
-            )}
-
-            <div className="flex gap-3">
-              <button
-                onClick={() => { setStep(1); window.scrollTo(0, 0); }}
-                className="flex-1 py-3 bg-stone-800 hover:bg-stone-700 border border-stone-700 text-stone-300 font-medium rounded-lg transition-colors"
-              ><SiteText contentKey="vampire.text.01521" /></button>
-              <button
-                onClick={handleConfirm}
-                disabled={loading || !getCanConfirm()}
-                className="flex-1 py-3 bg-red-800 hover:bg-red-700 border border-red-700 text-white font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {loading ? siteText("vampire.text.01522") : siteText("vampire.text.01523")}
-              </button>
-            </div>
+            </aside>
           </div>
         </div>
       </div>
     );
   }
 
-  return (
-    <div className="vp-lineage w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
-      <div>
-        {/* Header */}
-        <div className="text-center mb-10">
-          <h1 className="text-3xl md:text-4xl font-serif text-red-600 mb-3"><SiteText contentKey="vampire.text.01524" /></h1>
-          <p className="text-stone-400 max-w-2xl mx-auto text-sm md:text-base"><SiteText contentKey="vampire.text.01525" /></p>
-          <div className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-stone-900/50 border border-stone-800 rounded-lg">
-            <AlertTriangle className="w-4 h-4 text-red-700" />
-            <span className="text-stone-500 text-xs"><SiteText contentKey="vampire.text.01526" /></span>
-          </div>
-        </div>
+  const panelClan = clans.find(clan => clan.id === readClan) || selectedClan;
 
-        <p className="text-sm mb-4"><SiteText contentKey="vampire.text.01527" /></p>
-        {/* Grille des clans */}
-        <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 items-start mb-8 ${selectedClan ? 'pb-48' : ''}`}>
-          {clans.map((clan) => {
-            const isSelected = selectedClan?.id === clan.id;
-            const isExpanded = expandedClan === clan.id;
-
-            return (
-              <div
-                key={clan.id}
-                className={`
-                  relative bg-stone-900/50 border rounded-lg p-5 sm:p-6 cursor-pointer
-                  transition-all duration-200
-                  ${isSelected
-                    ? 'border-red-700 bg-stone-900/80 ring-1 ring-red-700'
-                    : 'border-stone-800 hover:border-stone-700 hover:bg-stone-900/70'
-                  }
-                `}
-                role="radio" aria-checked={isSelected} aria-label={siteText("vampire.text.01528", { v0: (clan.name) })} tabIndex={0}
-                onKeyDown={e => { if (e.target === e.currentTarget && ['Enter', ' '].includes(e.key)) { e.preventDefault(); handleSelectClan(clan); } }}
-                onClick={() => handleSelectClan(clan)}
-              >
-                {/* Badge de sélection */}
-                {isSelected && (
-                  <div className="absolute -top-2 -right-2 bg-red-700 rounded-full p-1.5">
-                    <Check className="w-4 h-4 text-white" />
-                  </div>
-                )}
-
-                {/* Nom et titre */}
-                <div className="mb-3">
-                  <h3 className="text-lg font-serif text-stone-200 mb-0.5 flex items-center gap-2">
-                    <CatalogText scope={"vampire"} value={clan.name} />
-                    {clan.id === 'salubri' && <Crown className="w-4 h-4 text-amber-600" />}
-                    {clan.id === 'baali' && <span className="text-purple-600 text-sm">†</span>}
-                  </h3>
-                  <p className="text-red-700 text-xs italic"><CatalogText scope={"vampire"} value={clan.title} /></p>
-                </div>
-
-                {/* Description courte */}
-                <p className="text-stone-400 text-sm mb-3 leading-relaxed">
-                  <CatalogText scope={"vampire"} value={clan.shortDesc} />
-                </p>
-
-                {/* Citation */}
-                <div className="border-l-2 border-stone-700 pl-3 mb-3">
-                  <p className="text-stone-600 text-xs italic">
-                    <CatalogText scope={"vampire"} value={clan.quote} />
-                  </p>
-                </div>
-
-                {/* Détails étendus */}
-                {isExpanded && (
-                  <div className="mt-4 pt-4 border-t border-stone-800 space-y-3">
-                    <p className="text-stone-400 text-sm leading-relaxed">
-                      <CatalogText scope={"vampire"} value={clan.description} />
-                    </p>
-
-                    <div className="space-y-2">
-                      <div className="bg-stone-800/30 p-3 rounded border border-stone-700">
-                        <p className="text-stone-300 font-medium text-xs mb-1"><SiteText contentKey="vampire.text.01529" /></p>
-                        <p className="text-stone-400 text-xs whitespace-pre-line"><CatalogText scope={"vampire"} value={clan.specificities} /></p>
-                      </div>
-
-                      <div className="bg-red-950/30 p-3 rounded border border-red-900/50">
-                        <p className="text-red-500 font-medium text-xs mb-1"><SiteText contentKey="vampire.text.01530" /><CatalogText scope={"vampire"} value={clan.bane} /></p>
-                        <p className="text-stone-400 text-xs"><CatalogText scope={"vampire"} value={clan.baneDescription} /></p>
-                      </div>
-
-                      <div className="bg-stone-800/50 p-3 rounded border border-stone-700">
-                        <p className="text-amber-600 font-medium text-xs mb-0.5"><SiteText contentKey="vampire.text.01531" /></p>
-                        <p className="text-stone-500 text-xs italic"><CatalogText scope={"vampire"} value={clan.roleplay} /></p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Bouton d'expansion */}
-                <button
-                  className="mt-3 w-full py-2 text-xs text-stone-500 hover:text-stone-300 border border-stone-800 rounded hover:bg-stone-800/50 transition-colors flex items-center justify-center gap-1"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setExpandedClan(isExpanded ? null : clan.id);
-                  }}
-                >
-                  {isExpanded ? (
-                    <><SiteText contentKey="vampire.text.01532" /><ChevronUp className="w-3 h-3" /></>
-                  ) : (
-                    <><SiteText contentKey="vampire.text.01533" /><ChevronDown className="w-3 h-3" /></>
-                  )}
-                </button>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Zone de confirmation */}
-        {selectedClan && (
-          <div className="fixed bottom-0 left-0 right-0 bg-[#0c0a09]/95 backdrop-blur-md border-t border-stone-800 p-4 md:p-6 z-30 shadow-2xl">
-            <div className="max-w-3xl mx-auto">
-              <div className="bg-stone-900/90 border border-stone-700 rounded-lg p-4 md:p-5 shadow-xl">
-                <div className="flex items-center gap-4 mb-4">
-                  <div className="w-10 h-10 bg-red-900/50 border border-red-800 rounded-full flex items-center justify-center flex-shrink-0">
-                    <Check className="w-5 h-5 text-red-500" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-serif text-stone-200">
-                      <CatalogText scope={"vampire"} value={selectedClan.name} />
-                    </h3>
-                    <p className="text-stone-500 text-xs">
-                      <CatalogText scope={"vampire"} value={selectedClan.title} />
-                    </p>
-                  </div>
-                </div>
-
-                {error && (
-                  <div className="mb-4 p-3 bg-red-900/30 border border-red-900 rounded text-red-400 text-sm">
-                    <CatalogText scope={"vampire"} value={error} />
-                  </div>
-                )}
-
-                <button
-                  onClick={() => { setStep(2); window.scrollTo(0, 0); }}
-                  className="w-full py-3 bg-red-900/50 hover:bg-red-900/70 border border-red-800 text-stone-200 font-medium rounded-lg transition-colors"
-                ><SiteText contentKey="vampire.text.01534" /></button>
-              </div>
-            </div>
-          </div>
-        )}
+  // Détail d'un clan : panneau (ordinateur) ou dépli sous la ligne (mobile).
+  const details = (clan) => (
+    <>
+      <p className="caps"><CatalogText scope={"vampire"} value={clan.title} /></p>
+      <h2 className="cdet__name"><CatalogText scope={"vampire"} value={clan.name} /></h2>
+      <blockquote className="cdet__quote"><CatalogText scope={"vampire"} value={clan.quote} /></blockquote>
+      <p className="cdet__desc"><CatalogText scope={"vampire"} value={clan.description} /></p>
+      <h3 className="caps"><SiteText contentKey="vampire.text.01529" /></h3>
+      <p className="cdet__spec whitespace-pre-line"><CatalogText scope={"vampire"} value={clan.specificities} /></p>
+      <div className="card card--corrupt cdet__bane">
+        <p className="caps bane__k"><SiteText contentKey="vampire.text.01530" /></p>
+        <h3 className="h-block"><CatalogText scope={"vampire"} value={clan.bane} /></h3>
+        <p><CatalogText scope={"vampire"} value={clan.baneDescription} /></p>
       </div>
+      <div className="cdet__rp">
+        <h3 className="caps"><SiteText contentKey="vampire.text.01531" /></h3>
+        <p><CatalogText scope={"vampire"} value={clan.roleplay} /></p>
+      </div>
+      {selectedClan?.id !== clan.id && (
+        <button type="button" className="btn btn--outline cdet__choose" onClick={() => handleSelectClan(clan)}>
+          {siteText("vampire.text.01528", { v0: displayText('vampire', clan.name) })}
+        </button>
+      )}
+    </>
+  );
+
+  return (
+    <div className="clanpage">
+      <div className="threshold threshold--passage" aria-hidden="true" />
+      <div className="content clansel">
+        {renderSteps(1)}
+        <header className="clansel__head">
+          <h1 className="h-display" id={titleId}><SiteText contentKey="vampire.text.01524" /></h1>
+          <p className="clansel__lead"><SiteText contentKey="vampire.text.01525" /></p>
+          <div className="notice notice--seal"><AlertTriangle className="ic" aria-hidden="true" /><p><SiteText contentKey="vampire.text.01526" /></p></div>
+          <p className="clansel__step"><SiteText contentKey="vampire.text.01527" /></p>
+        </header>
+
+        <div className="clansel__grid">
+          <ul className="clans" role="radiogroup" aria-labelledby={titleId}>
+            {clans.map((clan) => {
+              const isSelected = selectedClan?.id === clan.id;
+              const isRead = readClan === clan.id;
+              return (
+                <li key={clan.id} className={`clan${isSelected ? ' is-sel' : ''}${isRead ? ' is-read' : ''}`}>
+                  <div className="clan__pick" role="radio" aria-checked={isSelected} tabIndex={0}
+                    aria-label={siteText("vampire.text.01528", { v0: displayText('vampire', clan.name) })}
+                    onKeyDown={e => { if (e.target === e.currentTarget && ['Enter', ' '].includes(e.key)) { e.preventDefault(); handleSelectClan(clan); } }}
+                    onClick={() => handleSelectClan(clan)}>
+                    <span className="clan__mark" aria-hidden="true" />
+                    <span className="clan__txt">
+                      <span className="clan__name">
+                        <CatalogText scope={"vampire"} value={clan.name} />
+                        {clan.id === 'salubri' && <Crown className="glyph" aria-hidden="true" />}
+                        {clan.id === 'baali' && <span className="glyph glyph--t" aria-hidden="true">†</span>}
+                      </span>
+                      <span className="clan__title"><CatalogText scope={"vampire"} value={clan.title} /></span>
+                      <span className="clan__short"><CatalogText scope={"vampire"} value={clan.shortDesc} /></span>
+                    </span>
+                  </div>
+                  <button type="button" className="clan__more" aria-expanded={isRead}
+                    onClick={() => setReadClan(isRead ? null : clan.id)}>
+                    <span className="clan__more-l">{isRead ? <SiteText contentKey="vampire.text.01532" /> : <SiteText contentKey="vampire.text.01533" />}</span>
+                    <ChevronDown className="ic chev" aria-hidden="true" />
+                  </button>
+                  {compact && isRead && <div className="cdet cdet--inline">{details(clan)}</div>}
+                </li>
+              );
+            })}
+          </ul>
+          {!compact && panelClan && (
+            <aside className="clansel__panel" aria-label={displayText('vampire', panelClan.name)}>
+              <div className="cdet">{details(panelClan)}</div>
+            </aside>
+          )}
+        </div>
+      </div>
+
+      {selectedClan && (
+        <div className="cbar" role="region" aria-label={displayText('vampire', selectedClan.name)}>
+          <div className="cbar__in">
+            <span className="cbar__mark" aria-hidden="true" />
+            <div className="cbar__who">
+              <p className="cbar__name"><CatalogText scope={"vampire"} value={selectedClan.name} /></p>
+              <p className="cbar__title"><CatalogText scope={"vampire"} value={selectedClan.title} /></p>
+            </div>
+            <button type="button" className="btn btn--outline cbar__go" onClick={() => { setStep(2); window.scrollTo(0, 0); }}>
+              <SiteText contentKey="vampire.text.01534" /><ArrowRight className="ic" aria-hidden="true" />
+            </button>
+          </div>
+          {errorLine(error, ' cbar__err')}
+        </div>
+      )}
     </div>
   );
 }

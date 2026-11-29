@@ -182,7 +182,7 @@
   "vampire.text.00021": {
     "scope": "vampire",
     "source": "core/components/GmDashboard.jsx",
-    "default": "Publié",
+    "default": "Fiche complète sur Discord (salon des PNJ)",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -209,7 +209,7 @@
   "vampire.text.00024": {
     "scope": "vampire",
     "source": "core/components/GmDashboard.jsx",
-    "default": " • BP ",
+    "default": "Puissance",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -272,7 +272,7 @@
   "vampire.text.00031": {
     "scope": "vampire",
     "source": "core/components/GmDashboard.jsx",
-    "default": "Puissance du Sang (Maximum 5)",
+    "default": "Puissance du Sang (Maximum 10)",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -9506,7 +9506,7 @@
   "vampire.text.01212": {
     "scope": "vampire",
     "source": "modules/vampire/components/CharacterSheet.jsx",
-    "default": "Réessayer la synchronisation",
+    "default": "Enregistrer et renvoyer sur le forum",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -9524,7 +9524,7 @@
   "vampire.text.01214": {
     "scope": "vampire",
     "source": "modules/vampire/components/CharacterSheet.jsx",
-    "default": "Personnage",
+    "default": "Identité",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -9569,7 +9569,7 @@
   "vampire.text.01219": {
     "scope": "vampire",
     "source": "modules/vampire/components/CharacterSheet.jsx",
-    "default": "Mentalité (Avant l'Etreinte)",
+    "default": "Mentalité (Avant l'Étreinte)",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -9722,7 +9722,7 @@
   "vampire.text.01236": {
     "scope": "vampire",
     "source": "modules/vampire/components/CharacterSheet.jsx",
-    "default": "Mentalité Corrompue (Après l'Etreinte)",
+    "default": "Mentalité Corrompue (Après l'Étreinte)",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -9749,7 +9749,7 @@
   "vampire.text.01239": {
     "scope": "vampire",
     "source": "modules/vampire/components/CharacterSheet.jsx",
-    "default": "Votre vie avant l'Etreinte, les circonstances de votre mort, vos premières nuits... (Inspirez-vous des origines de votre légende ci-contre)",
+    "default": "Votre vie avant l'Étreinte, les circonstances de votre mort, vos premières nuits... (Inspirez-vous des origines de votre légende ci-contre)",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -9895,13 +9895,11 @@
   "vampire.text.01256": {
     "scope": "vampire",
     "source": "modules/vampire/components/DisciplinesTab.jsx",
-    "default": "Consulter {v0}",
+    "default": "Consulter {v0}, niveau {v1}, {v2}, durée {v3}",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
-    "variables": [
-      "v0"
-    ]
+    "variables": ["v0", "v1", "v2", "v3"]
   },
   "vampire.text.01257": {
     "scope": "vampire",
@@ -9951,7 +9949,7 @@
   "vampire.text.01262": {
     "scope": "vampire",
     "source": "modules/vampire/components/DisciplinesTab.jsx",
-    "default": " Coût en Sang",
+    "default": "Coût en Sang",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -9960,7 +9958,7 @@
   "vampire.text.01263": {
     "scope": "vampire",
     "source": "modules/vampire/components/DisciplinesTab.jsx",
-    "default": " 0 : Passif",
+    "default": "0 : passif",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -9969,7 +9967,7 @@
   "vampire.text.01264": {
     "scope": "vampire",
     "source": "modules/vampire/components/DisciplinesTab.jsx",
-    "default": " 1 : Mineur (niveaux 1 à 3)",
+    "default": "1 : mineur",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -9978,7 +9976,7 @@
   "vampire.text.01265": {
     "scope": "vampire",
     "source": "modules/vampire/components/DisciplinesTab.jsx",
-    "default": " 3 : Moyen (niveaux 3 et 4)",
+    "default": "3 : moyen",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -9987,7 +9985,7 @@
   "vampire.text.01266": {
     "scope": "vampire",
     "source": "modules/vampire/components/DisciplinesTab.jsx",
-    "default": " 9 : Majeur (niveau 5, l’apogée)",
+    "default": "9 : majeur",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -9996,7 +9994,7 @@
   "vampire.text.01267": {
     "scope": "vampire",
     "source": "modules/vampire/components/DisciplinesTab.jsx",
-    "default": " Durées",
+    "default": "Durées",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -10077,7 +10075,7 @@
   "vampire.text.01276": {
     "scope": "vampire",
     "source": "modules/vampire/components/DisciplinesTab.jsx",
-    "default": "Augmentez votre Puissance du Sang pour débloquer de nouvelles disciplines",
+    "default": "D’autres niveaux se débloquent avec la Puissance du Sang",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -10167,7 +10165,7 @@
   "vampire.text.01286": {
     "scope": "vampire",
     "source": "modules/vampire/components/GhoulsTab.jsx",
-    "default": "Liée par le sang, gagne une discipline. Limitée par le BP, coûte de la Vitae.",
+    "default": "Liée par le sang, gagne une discipline. Limitée par la Puissance, coûte de la Vitae.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -10185,7 +10183,7 @@
   "vampire.text.01288": {
     "scope": "vampire",
     "source": "modules/vampire/components/GhoulsTab.jsx",
-    "default": "Conditionnée mentalement, sans discipline. Limitée par le BP (Domination requise).",
+    "default": "Conditionnée mentalement, sans discipline. Limitée par la Puissance (Domination requise).",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -10869,7 +10867,7 @@
   "vampire.text.01370": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": " (sur Discord) et repose sur une ",
+    "default": " (sur Discord) et repose sur la ",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -10878,7 +10876,7 @@
   "vampire.text.01371": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Réserve de Vitae",
+    "default": "Vitae",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -10914,7 +10912,7 @@
   "vampire.text.01377": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Tous les vampires disposent d'une ",
+    "default": "Tous les vampires disposent de ",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -10923,7 +10921,7 @@
   "vampire.text.01378": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "réserve de Vitae",
+    "default": "Vitae",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -10932,7 +10930,7 @@
   "vampire.text.01379": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": ", dont la capacité augmente avec la puissance de sang. Cette réserve se vide à mesure que vous l'utilisez.",
+    "default": ", dont la capacité augmente avec la puissance de sang. Elle se vide à mesure que vous l'utilisez.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -11121,7 +11119,7 @@
   "vampire.text.01401": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": " (BP) mesure l'épaisseur et la puissance mystique de votre sang.",
+    "default": " mesure l'épaisseur et la puissance mystique de votre sang.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -11130,7 +11128,7 @@
   "vampire.text.01404": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Rang",
+    "default": "Puissance",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -11139,7 +11137,7 @@
   "vampire.text.01405": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Réserve Max",
+    "default": "Vitae max",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -11148,7 +11146,7 @@
   "vampire.text.01406": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Rang 1 (Sang Fluide)",
+    "default": "Puissance 1 (Sang Fluide)",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -11157,7 +11155,7 @@
   "vampire.text.01407": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Rang 2 (Sang Vif)",
+    "default": "Puissance 2 (Sang Vif)",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -11166,7 +11164,7 @@
   "vampire.text.01408": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Rang 3 (Sang Fort)",
+    "default": "Puissance 3 (Sang Fort)",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -11175,7 +11173,7 @@
   "vampire.text.01409": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Rang 4 (Sang Puissant)",
+    "default": "Puissance 4 (Sang Puissant)",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -11184,7 +11182,7 @@
   "vampire.text.01410": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Rang 5 (Zénith)",
+    "default": "Puissance 5 (Zénith)",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -11355,7 +11353,7 @@
   "vampire.text.01432": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Tout vampire peut dépenser de la Vitae pour repousser une discipline mentale d'un adversaire de rang égal ou supérieur. Le coût augmente drastiquement selon l'écart de puissance.",
+    "default": "Tout vampire peut dépenser de la Vitae pour repousser une discipline mentale d'un adversaire de Puissance égale ou supérieure. Le coût augmente drastiquement selon l'écart de puissance.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -11373,7 +11371,7 @@
   "vampire.text.01434": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": " Coût de résistance = Coût de la discipline × (BP de l'attaquant − BP du défenseur + 1)",
+    "default": " Coût de résistance = Coût de la discipline × (Puissance de l'attaquant − Puissance du défenseur + 1)",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -11436,7 +11434,7 @@
   "vampire.text.01442": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Le niveau de votre réserve de Vitae dicte votre comportement de prédateur et votre relation avec vos serviteurs.",
+    "default": "Le niveau de votre Vitae dicte votre comportement de prédateur et votre relation avec vos serviteurs.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -11544,7 +11542,7 @@
   "vampire.text.01455": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Réserve Pleine",
+    "default": "Vitae Pleine",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -11553,7 +11551,7 @@
   "vampire.text.01457": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Faim Croissante",
+    "default": "Soif Croissante",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -11598,7 +11596,7 @@
   "vampire.text.01464": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": ". Donnez le lien de la scène au panneau pour remplir votre réserve. La Bête gratte à la porte ; votre compulsion de clan dicte votre conduite.",
+    "default": ". Donnez le lien de la scène au panneau pour remplir votre Vitae. La Bête gratte à la porte ; votre compulsion de clan dicte votre conduite.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -11814,7 +11812,7 @@
   "vampire.bonds.admin.rank": {
     "scope": "vampire",
     "source": "core/components/BloodBondsAdmin.jsx",
-    "default": "Rang {v0}",
+    "default": "Puissance {v0}",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -11886,7 +11884,7 @@
   "vampire.bonds.admin.potency": {
     "scope": "vampire",
     "source": "core/components/BloodBondsAdmin.jsx",
-    "default": "Rang du PNJ",
+    "default": "Puissance du PNJ",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -11923,6 +11921,199 @@
     "scope": "vampire",
     "source": "core/components/BloodBondsAdmin.jsx",
     "default": "Erreur de chargement des liens",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.camps.admin.tab": {
+    "scope": "vampire",
+    "source": "core/components/CampsAdmin.jsx",
+    "default": "Personnages",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.camps.admin.empty": {
+    "scope": "vampire",
+    "source": "core/components/CampsAdmin.jsx",
+    "default": "Aucun vampire joueur sur ce serveur.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.camps.admin.camp": {
+    "scope": "vampire",
+    "source": "core/components/CampsAdmin.jsx",
+    "default": "Camp",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.camps.admin.potency": {
+    "scope": "vampire",
+    "source": "core/components/CampsAdmin.jsx",
+    "default": "Puissance {v0}",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": [
+      "v0"
+    ]
+  },
+  "vampire.camps.none": {
+    "scope": "vampire",
+    "source": "core/components/CampsAdmin.jsx",
+    "default": "Aucun",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.camps.camarilla": {
+    "scope": "vampire",
+    "source": "core/components/CampsAdmin.jsx",
+    "default": "Camarilla",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.camps.anarch": {
+    "scope": "vampire",
+    "source": "core/components/CampsAdmin.jsx",
+    "default": "Anarch",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.camps.neutre": {
+    "scope": "vampire",
+    "source": "core/components/CampsAdmin.jsx",
+    "default": "Neutre",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.camps.admin.error": {
+    "scope": "vampire",
+    "source": "core/components/CampsAdmin.jsx",
+    "default": "Le camp n'a pas pu être enregistré.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.camps.admin.notRefreshed": {
+    "scope": "vampire",
+    "source": "core/components/CampsAdmin.jsx",
+    "default": "Camp enregistré, mais la fiche Discord n'a pas pu être mise à jour.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.npcPublic.title": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Fiche publique",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.npcPublic.help": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Ce que tout vampire de l'île sait de ce personnage. Rien d'autre n'est montré aux joueurs.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.npcPublic.camp": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Camp",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.npcPublic.text": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Texte public",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.npcPublic.hidden": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Puissance cachée",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.npcPublic.save": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Enregistrer",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.npcPublic.publish": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Publier dans le forum",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.npcPublic.unpublish": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Retirer du forum",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.npcPublic.published": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Publié dans le forum",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.npcPublic.confirmUnpublish": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Retirer {v0} du forum des personnages ?",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": [
+      "v0"
+    ]
+  },
+  "vampire.npcPublic.error": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "La fiche publique n'a pas pu être enregistrée.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -12003,7 +12194,7 @@
   "vampire.rules.bond.03b": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": " : aucun autre sang ne vous prend tant que le lien tient. Agir contre lui reste possible, mais chaque action vous coûte autant de Vitae que son rang, avec « Défier le lien » du panneau.",
+    "default": " : aucun autre sang ne vous prend tant que le lien tient. Agir contre lui reste possible, mais chaque action vous coûte autant de Vitae que sa Puissance, avec « Défier le lien » du panneau.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -12500,7 +12691,7 @@
   "vampire.text.01524": {
     "scope": "vampire",
     "source": "modules/vampire/pages/ClanSelectionPage.jsx",
-    "default": "Choisis Ton Lignage",
+    "default": "Choisis ton lignage",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -12834,7 +13025,7 @@
   },
   "vampire.text.01561": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
     "default": "Zénith Atteint",
     "maxLength": 12000,
     "public": false,
@@ -12843,7 +13034,7 @@
   },
   "vampire.text.01562": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
     "default": "Votre sang a atteint le dernier niveau de cette progression. Votre héritage reste à écrire.",
     "maxLength": 12000,
     "public": false,
@@ -12852,7 +13043,7 @@
   },
   "vampire.text.01563": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
     "default": "Épaississement du Sang",
     "maxLength": 12000,
     "public": false,
@@ -12870,7 +13061,7 @@
   },
   "vampire.text.01565": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
     "default": "Prochain Stade : ",
     "maxLength": 12000,
     "public": false,
@@ -12879,7 +13070,7 @@
   },
   "vampire.text.01566": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
     "default": "Max",
     "maxLength": 12000,
     "public": false,
@@ -12888,7 +13079,7 @@
   },
   "vampire.text.01567": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/pages/LoginPage.jsx",
     "default": "World of Darkness",
     "maxLength": 12000,
     "public": true,
@@ -12897,7 +13088,7 @@
   },
   "vampire.text.01568": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/pages/LoginPage.jsx",
     "default": "Fiche de Personnage Vampire",
     "maxLength": 12000,
     "public": true,
@@ -12906,8 +13097,8 @@
   },
   "vampire.text.01569": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
-    "default": "Connecte-toi avec Discord pour accéder à ta fiche de personnage et synchroniser tes données avec le bot.",
+    "source": "modules/vampire/pages/LoginPage.jsx",
+    "default": "Surveille ta Soif, consulte tes disciplines et fais évoluer ton personnage, nuit après nuit. Connecte-toi avec Discord pour entrer.",
     "maxLength": 12000,
     "public": true,
     "catalog": false,
@@ -12915,7 +13106,7 @@
   },
   "vampire.text.01570": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/pages/LoginPage.jsx",
     "default": "Se connecter avec Discord",
     "maxLength": 12000,
     "public": true,
@@ -12924,7 +13115,7 @@
   },
   "vampire.text.01571": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/pages/LoginPage.jsx",
     "default": "Tes données sont synchronisées avec le serveur Discord",
     "maxLength": 12000,
     "public": true,
@@ -13014,7 +13205,7 @@
   },
   "vampire.text.01581": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/MastIdentity.jsx",
     "default": "Nom du Vampire",
     "maxLength": 12000,
     "public": false,
@@ -13023,8 +13214,8 @@
   },
   "vampire.text.01582": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
-    "default": "Sans Clan • ",
+    "source": "modules/vampire/components/MastIdentity.jsx",
+    "default": "Sans Clan",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -13032,7 +13223,7 @@
   },
   "vampire.text.01583": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/MastIdentity.jsx",
     "default": "Puissance ",
     "maxLength": 12000,
     "public": false,
@@ -13041,7 +13232,7 @@
   },
   "vampire.text.01584": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/MastIdentity.jsx",
     "default": "Joué par ",
     "maxLength": 12000,
     "public": false,
@@ -13050,7 +13241,7 @@
   },
   "vampire.text.01585": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/MastTools.jsx",
     "default": "Déconnexion",
     "maxLength": 12000,
     "public": false,
@@ -13059,7 +13250,7 @@
   },
   "vampire.text.01586": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/MastTools.jsx",
     "default": "Règlement",
     "maxLength": 12000,
     "public": false,
@@ -13096,7 +13287,7 @@
   "vampire.text.01590": {
     "scope": "vampire",
     "source": "modules/vampire/pages/SheetPage.jsx",
-    "default": " Retour à la liste",
+    "default": "Retour à la liste",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -13105,7 +13296,7 @@
   "vampire.text.01591": {
     "scope": "vampire",
     "source": "modules/vampire/pages/SheetPage.jsx",
-    "default": "MODE ÉDITION PNJ",
+    "default": "Fiche privée du PNJ · vue MJ",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -13158,7 +13349,7 @@
   },
   "vampire.text.01597": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/BloodStory.jsx",
     "default": "Malédiction du Clan",
     "maxLength": 12000,
     "public": false,
@@ -13167,7 +13358,7 @@
   },
   "vampire.text.01598": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/VitaeTab.jsx",
     "default": "Actions",
     "maxLength": 12000,
     "public": false,
@@ -13176,7 +13367,7 @@
   },
   "vampire.text.01599": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/VitaeTab.jsx",
     "default": "Votre parcours de puissance est accompli. Les voies d’héritage de votre clan restent ouvertes au récit.",
     "maxLength": 12000,
     "public": false,
@@ -13185,7 +13376,7 @@
   },
   "vampire.text.01600": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/BloodMemory.jsx",
     "default": "Mémoire du Sang",
     "maxLength": 12000,
     "public": false,
@@ -13194,7 +13385,7 @@
   },
   "vampire.text.01601": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/BloodMemory.jsx",
     "default": "Aucun événement enregistré",
     "maxLength": 12000,
     "public": false,
@@ -20584,7 +20775,7 @@
   "vampire.text.02477": {
     "scope": "vampire",
     "source": "modules/vampire/components/CharacterSheet.jsx",
-    "default": "Fiche enregistrée. La synchronisation du nom reste à réessayer.",
+    "default": "Fiche enregistrée. Le nouveau nom n'est pas encore mis à jour sur le forum Discord.",
     "maxLength": 12000,
     "public": false,
     "catalog": true,
@@ -21308,7 +21499,7 @@
   "vampire.text.02557": {
     "scope": "vampire",
     "source": "modules/vampire/components/CharacterSheet.jsx",
-    "default": "Fiche enregistrée et publiée sur Discord.",
+    "default": "Fiche enregistrée et affichée sur le forum Discord.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -21317,7 +21508,7 @@
   "vampire.text.02558": {
     "scope": "vampire",
     "source": "modules/vampire/components/CharacterSheet.jsx",
-    "default": "Fiche enregistrée. La publication Discord reste à réessayer.",
+    "default": "Fiche enregistrée. Elle n'est pas encore affichée sur le forum Discord.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -25405,7 +25596,7 @@
   "vampire.text.02982": {
     "scope": "vampire",
     "source": "modules/vampire/components/DisciplineDetailModal.jsx",
-    "default": "Réserve insuffisante ({v0} / {v1}) : chassez avant d’activer ce pouvoir.",
+    "default": "Vitae insuffisante ({v0} / {v1}) : chassez avant d’activer ce pouvoir.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -25417,7 +25608,7 @@
   "vampire.text.02983": {
     "scope": "vampire",
     "source": "modules/vampire/components/DisciplineDetailModal.jsx",
-    "default": "Réserve : {v0} / {v1}",
+    "default": "Vitae : {v0} / {v1}",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -25438,7 +25629,7 @@
   "vampire.text.02985": {
     "scope": "vampire",
     "source": "modules/vampire/components/DisciplinesTab.jsx",
-    "default": "Réserve de Vitae : {v0} / {v1}",
+    "default": "Vitae : {v0} / {v1}",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -25462,7 +25653,7 @@
   "vampire.text.02987": {
     "scope": "vampire",
     "source": "modules/vampire/components/GhoulsTab.jsx",
-    "default": "Lier une goule de sang coûte {v0} Vitae, pris sur votre réserve au moment de la création.",
+    "default": "Lier une goule de sang coûte {v0} Vitae, pris sur votre Vitae au moment de la création.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -25484,7 +25675,7 @@
   },
   "vampire.text.02989": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
     "default": "Clé de rang {v0} accomplie : le prochain seuil s’ouvrira dès qu’il sera atteint.",
     "maxLength": 12000,
     "public": false,
@@ -25495,7 +25686,7 @@
   },
   "vampire.text.02990": {
     "scope": "vampire",
-    "source": "modules/vampire/pages/SheetPage.jsx",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
     "default": "Clé de rang {v0} manquante : accomplissez la voie de votre clan de ce rang, sinon vos points attendent au seuil.",
     "maxLength": 12000,
     "public": false,
@@ -25633,7 +25824,7 @@
   "vampire.text.03003": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Choisir un pouvoir, un exploit ou une régénération dans le menu prélève aussitôt son prix. Le bouton « Soif » sert aux dépenses libres : résistance mentale, prix convenu avec le MJ. Si votre réserve ne suffit pas, l'acte vous est refusé et rien n'est prélevé. Plus votre réserve baisse, plus la Bête se rapproche.",
+    "default": "Choisir un pouvoir, un exploit ou une régénération dans le menu prélève aussitôt son prix. Le bouton « Soif » sert aux dépenses libres : résistance mentale, prix convenu avec le MJ. Si votre Vitae ne suffit pas, l'acte vous est refusé et rien n'est prélevé. Plus votre Vitae baisse, plus la Bête se rapproche.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -25642,7 +25833,7 @@
   "vampire.text.03004": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "La chasse en off rend une part de votre réserve, une fois par nuit, tant qu'elle est encore à 40 % ou plus. En dessous, seule une scène de chasse jouée (son lien vous est demandé) la remplit. Au Zénith, plus de chasse en off : chaque repas se joue en scène. Même au repos, votre corps mort brûle lentement son sang au fil des nuits.",
+    "default": "La chasse en off rend une part de votre Vitae, une fois par nuit, tant qu'elle est encore à 40 % ou plus. En dessous, seule une scène de chasse jouée (son lien vous est demandé) la remplit. Au Zénith, plus de chasse en off : chaque repas se joue en scène. Même au repos, votre corps mort brûle lentement son sang au fil des nuits.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -25660,7 +25851,7 @@
   "vampire.text.03006": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Les Rangs du Sang",
+    "default": "Les Paliers de Puissance",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -25669,7 +25860,7 @@
   "vampire.text.03007": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Plus votre sang s'épaissit, plus votre réserve grandit, et plus le sang qui peut encore vous nourrir se fait rare. Votre rang ne dit ni votre âge, ni votre titre politique, ni votre autorité sur un autre personnage.",
+    "default": "Plus votre sang s'épaissit, plus votre Vitae max grandit, et plus le sang qui peut encore vous nourrir se fait rare. Votre Puissance ne dit ni votre âge, ni votre titre politique, ni votre autorité sur un autre personnage.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -25732,7 +25923,7 @@
   "vampire.text.03014": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": " Chaque épreuve rapporte selon votre rang. Plusieurs accomplissements distincts d'une même scène se cumulent, mais un même résultat ne se paie qu'une fois. Répéter une épreuve au même rang rapporte 100 %, puis 75 %, puis 50 % : la routine n'épaissit pas le sang. Certains actes, comme l'Étreinte ou la Diablerie, ne comptent qu'une seule fois et doivent naître du récit. Le MJ peut ajuster le montant à la validation.",
+    "default": " Chaque épreuve rapporte selon votre Puissance. Plusieurs accomplissements distincts d'une même scène se cumulent, mais un même résultat ne se paie qu'une fois. Répéter une épreuve à la même Puissance rapporte 100 %, puis 75 %, puis 50 % : la routine n'épaissit pas le sang. Certains actes, comme l'Étreinte ou la Diablerie, ne comptent qu'une seule fois et doivent naître du récit. Le MJ peut ajuster le montant à la validation.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -25741,7 +25932,7 @@
   "vampire.text.03015": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": " Les passages coûtent respectivement 30, 60, 120 et 200 points, et l'excédent vous suit au rang suivant. Chaque seuil demande aussi une clé : la voie de votre clan au rang actuel. Sans elle, vos points attendent ; la mutation survient dès sa validation. Votre réserve grandit alors, sans se remplir. Au Zénith, les objectifs d'héritage poursuivent votre récit sans nouveaux points.",
+    "default": " Les passages coûtent respectivement 30, 60, 120 et 200 points, et l'excédent vous suit à la Puissance suivante. Chaque seuil demande aussi une clé : la voie de votre clan à votre Puissance actuelle. Sans elle, vos points attendent ; la mutation survient dès sa validation. Votre Vitae max grandit alors, sans se remplir. Au Zénith, les objectifs d'héritage poursuivent votre récit sans nouveaux points.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -25759,7 +25950,7 @@
   "vampire.text.03017": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Le lien se resserre à chaque gorgée ; à la troisième, la transformation est accomplie. Lier une goule coûte 3 Vitae, versés à sa création dans le registre, et la libérer ne vous rend pas ce sang. Le nombre de goules dépend de votre rang (1 / 2 / 3 / 5 / 8).",
+    "default": "Le lien se resserre à chaque gorgée ; à la troisième, la transformation est accomplie. Lier une goule coûte 3 Vitae, versés à sa création dans le registre, et la libérer ne vous rend pas ce sang. Le nombre de goules dépend de votre Puissance (1 / 2 / 3 / 5 / 8).",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -25777,7 +25968,7 @@
   "vampire.text.03019": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": " dès le Sang Puissant, les clans maîtres de la Domination peuvent asservir un mortel par la seule volonté (une au rang 4, deux au Zénith). Elles ne coûtent pas de sang, mais n'héritent d'aucune discipline.",
+    "default": " dès le Sang Puissant, les clans maîtres de la Domination peuvent asservir un mortel par la seule volonté (une à Puissance 4, deux au Zénith). Elles ne coûtent pas de sang, mais n'héritent d'aucune discipline.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -25858,7 +26049,7 @@
   "vampire.text.03028": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Votre réserve tombe à zéro, ou du sang coule sous vos yeux alors que vous êtes Affamé. Elle s'apaise quand vous êtes rassasié.",
+    "default": "Votre Vitae tombe à zéro, ou du sang coule sous vos yeux alors que vous êtes Affamé. Elle s'apaise quand vous êtes rassasié.",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -25912,7 +26103,7 @@
   "vampire.text.03034": {
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
-    "default": "Ravaler la Bête coûte autant de Vitae que votre rang (le double pour un Brujah face à la Rage) ; face à un pouvoir, son prix de résistance habituel. Votre dernière goutte ne la retient pas, et à zéro, la Faim l'emporte d'office. Céder ne coûte rien : la Bête joue votre personnage, selon la directive du panneau, jusqu'à ce que sa cause disparaisse ou qu'on vous apaise ou vous maîtrise. Congédiez-la alors avec « La Bête se retire ».",
+    "default": "Ravaler la Bête coûte autant de Vitae que votre Puissance (le double pour un Brujah face à la Rage) ; face à un pouvoir, son prix de résistance habituel. Votre dernière goutte ne la retient pas, et à zéro, la Faim l'emporte d'office. Céder ne coûte rien : la Bête joue votre personnage, selon la directive du panneau, jusqu'à ce que sa cause disparaisse ou qu'on vous apaise ou vous maîtrise. Congédiez-la alors avec « La Bête se retire ».",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -25985,6 +26176,1178 @@
     "scope": "vampire",
     "source": "modules/vampire/components/RulesTab.jsx",
     "default": " Boire l'âme d'un Caïnite laisse une marque. Des stries noires veinent votre aura, visibles de qui sait lire les âmes, et certains pouvoirs seuls savent les masquer. Elles ne s'effacent pas d'elles-mêmes : seul le MJ décide, au fil du récit, qu'elles ont pâli.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03037": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/ThirstInstrument.jsx",
+    "default": "Soif",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03038": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/ThirstInstrument.jsx",
+    "default": "frénésie",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03039": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/ThirstInstrument.jsx",
+    "default": "Soif {v1} sur 5, Vitae {v2} sur {v3}",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": [
+      "v1",
+      "v2",
+      "v3"
+    ]
+  },
+  "vampire.text.03040": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/ThirstInstrument.jsx",
+    "default": "Vitae {v1} → {v2} · Soif {v3} → {v4}",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": [
+      "v1",
+      "v2",
+      "v3",
+      "v4"
+    ]
+  },
+  "vampire.text.03041": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/SheetTabs.jsx",
+    "default": "Sections de la fiche",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03042": {
+    "scope": "vampire",
+    "source": "modules/vampire/pages/LoginPage.jsx",
+    "default": "Ce que la Bête et la Soif ont changé depuis l'Étreinte, tel que le joueur le décrit.",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03043": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/CharacterSheet.jsx",
+    "default": "Mettre à jour le nom sur le forum",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03044": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/CharacterSheet.jsx",
+    "default": "Sans portrait",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03045": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/CharacterSheet.jsx",
+    "default": "Ajouter une image",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03046": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/CharacterSheet.jsx",
+    "default": "Compléter",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03047": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/CharacterSheet.jsx",
+    "default": "L'Étreinte",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03048": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/CharacterSheet.jsx",
+    "default": "Seul le nom est requis.",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03049": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/CharacterSheet.jsx",
+    "default": "Seul le nom est requis pour enregistrer ; le reste peut attendre.",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03050": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/CharacterSheet.jsx",
+    "default": "Mentalités",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03051": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/CharacterSheet.jsx",
+    "default": "Exemple du clan",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03052": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/CharacterSheet.jsx",
+    "default": "Faire défiler",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03053": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/CharacterSheet.jsx",
+    "default": "facultatif",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03054": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/CharacterSheet.jsx",
+    "default": "Brouillon non enregistré · gardé sur cet appareil · {v1}",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": [
+      "v1"
+    ]
+  },
+  "vampire.text.03055": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/CharacterSheet.jsx",
+    "default": "Rien d'écrit pour l'instant · dès la première frappe, un brouillon non enregistré est gardé sur cet appareil",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03056": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/CharacterSheet.jsx",
+    "default": "Fermer sans enregistrer",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03057": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/CharacterSheet.jsx",
+    "default": "Ouverture de la fiche…",
+    "maxLength": 12000,
+    "public": true,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03058": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "La progression de votre sang, en or. La Soif, en rouge en haut de page, monte quand votre Vitae baisse.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03059": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "Voir les actions",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03060": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "Où en est votre sang",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03061": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "{v1} points avant {v2}.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v1", "v2"]
+  },
+  "vampire.text.03062": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "{v1} points avant le seuil de {v2}.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v1", "v2"]
+  },
+  "vampire.text.03063": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "Plus de points à gagner ni de clé de rang.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03064": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "Seuil ouvert",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03065": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "Seuil fermé",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03066": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "Accomplie par",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03067": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "voie du clan, rang {v1}",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v1"]
+  },
+  "vampire.text.03068": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "Elle ouvre le passage à",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03069": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "action qui l'accomplit :",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03070": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "Rien en attente pour l'instant.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03071": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "Comment montent vos points",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03072": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "Vivez une action en scène sur Discord",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03073": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "Soumettez-la au MJ avec le lien de la scène",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03074": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "Le MJ la valide",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03075": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "Vos points montent",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03076": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/BloodActions.jsx",
+    "default": "{v1} disponibles",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v1"]
+  },
+  "vampire.text.03077": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/BloodActions.jsx",
+    "default": "1 disponible",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03078": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/BloodActions.jsx",
+    "default": "{v1} en attente",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v1"]
+  },
+  "vampire.text.03079": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/BloodActions.jsx",
+    "default": "1 héritage",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03080": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/BloodActions.jsx",
+    "default": "{v1} héritages",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v1"]
+  },
+  "vampire.text.03081": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/BloodMemory.jsx",
+    "default": "Dernier événement :",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03082": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/SceneSubmission.jsx",
+    "default": "Sur ordinateur : clic droit sur le premier message de la scène, puis « Copier le lien du message ».",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03083": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/SceneSubmission.jsx",
+    "default": "Sur téléphone : appui long sur le premier message de la scène, puis « Copier le lien du message ».",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03084": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/SceneSubmission.jsx",
+    "default": "Format : https://discord.com/channels/…/…/…",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03085": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "{v1} sur {v2}, seuil ouvert",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v1", "v2"]
+  },
+  "vampire.text.03086": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "{v1} sur {v2}, seuil fermé : au-delà de {v2}, les points attendent",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v1", "v2"]
+  },
+  "vampire.text.03087": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "Stades du sang",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03088": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/BloodStory.jsx",
+    "default": "Votre sang",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03089": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "1 point avant {v2}.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v2"]
+  },
+  "vampire.text.03090": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/VitaeProgress.jsx",
+    "default": "1 point avant le seuil de {v2}.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v2"]
+  },
+  "vampire.text.03091": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/DisciplinesTab.jsx",
+    "default": "Passif",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03092": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/DisciplinesTab.jsx",
+    "default": "Aller à",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03093": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/DisciplinesTab.jsx",
+    "default": "Aller à une discipline",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03094": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/DisciplinesTab.jsx",
+    "default": "La Soif monte quand votre Vitae baisse.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03095": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/DisciplinesTab.jsx",
+    "default": "Niveaux 1 à {v0} acquis",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v0"]
+  },
+  "vampire.text.03096": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/DisciplinesTab.jsx",
+    "default": "Niveau 1 acquis",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03097": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/DisciplinesTab.jsx",
+    "default": "Utilisable",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03098": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/DisciplinesTab.jsx",
+    "default": "Vitae insuffisante",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03099": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/DisciplinesTab.jsx",
+    "default": "Pouvoirs de {v0}",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v0"]
+  },
+  "vampire.text.03100": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/DisciplinesTab.jsx",
+    "default": "passif",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03101": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/DisciplinesTab.jsx",
+    "default": "coût {v0} Vitae",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v0"]
+  },
+  "vampire.text.03102": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/DisciplineDetailModal.jsx",
+    "default": "Votre panneau Discord suivra la dépense.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03103": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/DisciplineDetailModal.jsx",
+    "default": "Ce pouvoir viderait votre Vitae : Soif 5, frénésie.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03104": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/DisciplineDetailModal.jsx",
+    "default": "Après usage :",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03105": {
+    "scope": "vampire",
+    "source": "modules/vampire/features/rituals/components/RitualReader.jsx",
+    "default": "Tous les rituels",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03106": {
+    "scope": "vampire",
+    "source": "modules/vampire/features/rituals/components/FilterContent.jsx",
+    "default": "Vue",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03107": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/RitualsTab.jsx",
+    "default": "Rituels",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03108": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/DisciplineDetailModal.jsx",
+    "default": "{v0} Vitae",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v0"]
+  },
+  "vampire.text.03109": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/GhoulsTab.jsx",
+    "default": "Après création :",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03110": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/GhoulsTab.jsx",
+    "default": "Limite atteinte ({v1} / {v2})",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v1", "v2"]
+  },
+  "vampire.text.03111": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/GhoulsTab.jsx",
+    "default": "Goule de l'Esprit : aucune Vitae versée.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03112": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/GhoulsTab.jsx",
+    "default": "Cette goule viderait votre Vitae : Soif 5, frénésie.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03113": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/GhoulsTab.jsx",
+    "default": "Vitae insuffisante : lier une goule de sang coûte 3 Vitae, vous en avez {v1}. « Créer Goule » reste indisponible tant que votre Vitae est sous 3.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v1"]
+  },
+  "vampire.text.03114": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/BloodBondsSection.jsx",
+    "default": "Si vous défiez ce lien :",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03115": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/BloodBondsSection.jsx",
+    "default": "Le coût suit la Puissance de votre régnant. Le défi se déclare dans le panneau : la commande /vampire sur Discord.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03116": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/BloodBondsSection.jsx",
+    "default": "Si un lien se rompt, de quelque manière que ce soit, contactez un MJ.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03117": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/BloodBondsSection.jsx",
+    "default": "Ce défi viderait votre Vitae : Soif 5, frénésie.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03118": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/RulesTab.jsx",
+    "default": "Sommaire",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03119": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/RulesTab.jsx",
+    "default": "Suite :",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03120": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/RulesTab.jsx",
+    "default": "Soif 0",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03121": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/RulesTab.jsx",
+    "default": "Soif 1 à 2",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03122": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/RulesTab.jsx",
+    "default": "Soif 3",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03123": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/RulesTab.jsx",
+    "default": "Soif 4 à 5",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03124": {
+    "scope": "vampire",
+    "source": "modules/vampire/pages/ClanSelectionPage.jsx",
+    "default": "Lignage",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03125": {
+    "scope": "vampire",
+    "source": "modules/vampire/pages/ClanSelectionPage.jsx",
+    "default": "Encore {v1} réponses à compléter : au moins 10 caractères chacune.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v1"]
+  },
+  "vampire.text.03126": {
+    "scope": "vampire",
+    "source": "modules/vampire/pages/ClanSelectionPage.jsx",
+    "default": "Encore 1 réponse à compléter : au moins 10 caractères.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03127": {
+    "scope": "vampire",
+    "source": "core/components/NpcFilters.jsx",
+    "default": "Tous les clans",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03128": {
+    "scope": "vampire",
+    "source": "core/components/NpcFilters.jsx",
+    "default": "Nom",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03129": {
+    "scope": "vampire",
+    "source": "core/components/NpcFilters.jsx",
+    "default": "Puissance décroissante",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03130": {
+    "scope": "vampire",
+    "source": "core/components/NpcFilters.jsx",
+    "default": "Puissance croissante",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03131": {
+    "scope": "vampire",
+    "source": "core/components/NpcFilters.jsx",
+    "default": "Tous",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03132": {
+    "scope": "vampire",
+    "source": "core/components/NpcFilters.jsx",
+    "default": "Publiés",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03133": {
+    "scope": "vampire",
+    "source": "core/components/NpcFilters.jsx",
+    "default": "Privés",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03134": {
+    "scope": "vampire",
+    "source": "core/components/NpcFilters.jsx",
+    "default": "Publication",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03135": {
+    "scope": "vampire",
+    "source": "core/components/NpcFilters.jsx",
+    "default": "Trier par",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03136": {
+    "scope": "vampire",
+    "source": "core/components/NpcFilters.jsx",
+    "default": "{v0} PNJ",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v0"]
+  },
+  "vampire.text.03137": {
+    "scope": "vampire",
+    "source": "core/components/GmDashboard.jsx",
+    "default": "Privé",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03138": {
+    "scope": "vampire",
+    "source": "core/components/GmDashboard.jsx",
+    "default": "PNJ supprimé : {v0}.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v0"]
+  },
+  "vampire.text.03139": {
+    "scope": "vampire",
+    "source": "core/components/GmDashboard.jsx",
+    "default": "Aucun PNJ ne correspond à cette recherche.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03140": {
+    "scope": "vampire",
+    "source": "core/components/GmDashboard.jsx",
+    "default": "Effacer la recherche et les filtres",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03141": {
+    "scope": "vampire",
+    "source": "core/components/GmDashboard.jsx",
+    "default": "Le PNJ est créé privé. Sa fiche s'ouvre aussitôt : sa fiche publique s'y rédige et s'y publie.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03142": {
+    "scope": "vampire",
+    "source": "modules/vampire/pages/SheetPage.jsx",
+    "default": "PNJ créé. Sa fiche publique est à rédiger ci-dessous.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03143": {
+    "scope": "vampire",
+    "source": "core/components/BloodBondsAdmin.jsx",
+    "default": "Vampire lié → régnant",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03144": {
+    "scope": "vampire",
+    "source": "core/components/BloodBondsAdmin.jsx",
+    "default": "Le lien est supprimé : il disparaît de la fiche du vampire lié.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03145": {
+    "scope": "vampire",
+    "source": "core/components/BloodBondsAdmin.jsx",
+    "default": "Lien effacé : {v0}.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v0"]
+  },
+  "vampire.text.03146": {
+    "scope": "vampire",
+    "source": "core/components/BloodBondsAdmin.jsx",
+    "default": "Régnant",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03147": {
+    "scope": "vampire",
+    "source": "core/components/CampsAdmin.jsx",
+    "default": "Personnage",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03148": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Enregistrer met aussi à jour le post du forum.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03149": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Le post public est supprimé du forum ; le texte reste enregistré ici.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03150": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Les joueurs ne voient pas la Puissance de ce PNJ dans le forum.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03151": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Les joueurs verront la Puissance de ce PNJ dans le forum.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03152": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Déplier la fiche publique",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03153": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Replier la fiche publique",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03154": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Ce que voient les joueurs",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03155": {
+    "scope": "vampire",
+    "source": "core/components/GmDashboard.jsx",
+    "default": "Fermer",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03156": {
+    "scope": "vampire",
+    "source": "core/components/BloodBondsAdmin.jsx",
+    "default": "Le stade n'a pas pu être enregistré.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03157": {
+    "scope": "vampire",
+    "source": "core/components/WriteStatus.jsx",
+    "default": "« {v0} » rétabli.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v0"]
+  },
+  "vampire.text.03158": {
+    "scope": "vampire",
+    "source": "core/components/BloodBondsAdmin.jsx",
+    "default": "Le lien n'a pas pu être effacé.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03159": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Écrivez un texte public pour publier.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03160": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Retirez d'abord la fiche du forum.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03161": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Enregistré, mais le post du forum n'a pas pu être mis à jour.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03162": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Le post du forum a disparu.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03163": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Post introuvable",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03164": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Republier dans le forum",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03165": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Publication…",
     "maxLength": 12000,
     "public": false,
     "catalog": false,

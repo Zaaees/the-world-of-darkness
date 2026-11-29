@@ -60,8 +60,8 @@ describe('MobileFilterDrawer', () => {
 
         test('contains disciplines from store', () => {
             render(<MobileFilterDrawer isOpen={true} onClose={mockOnClose} />);
-            expect(screen.getByText('Thaumaturgy')).toBeDefined();
-            expect(screen.getByText('Necromancy')).toBeDefined();
+            expect(screen.getByText('Thaumaturgie')).toBeDefined();
+            expect(screen.getByText('Nécromancie')).toBeDefined();
         });
 
         test('contains level buttons', () => {
@@ -118,7 +118,7 @@ describe('MobileFilterDrawer', () => {
 
         test('discipline labels have minimum 44px height', () => {
             render(<MobileFilterDrawer isOpen={true} onClose={mockOnClose} />);
-            const disciplineLabel = screen.getByText('Thaumaturgy').closest('label');
+            const disciplineLabel = screen.getByText('Thaumaturgie').closest('label');
             expect(disciplineLabel.className).toContain('min-h-[44px]');
         });
     });
@@ -134,6 +134,51 @@ describe('MobileFilterDrawer', () => {
             render(<MobileFilterDrawer isOpen={true} onClose={mockOnClose} />);
             const dialog = screen.getByRole('dialog');
             expect(dialog.getAttribute('aria-labelledby')).toBe('filter-drawer-title');
+        });
+    });
+
+    describe('Focus (fenêtre modale)', () => {
+        function Harness() {
+            const [open, setOpen] = React.useState(false);
+            return (
+                <>
+                    <button type="button" onClick={() => setOpen(true)}>Filtres</button>
+                    <MobileFilterDrawer isOpen={open} onClose={() => setOpen(false)} />
+                </>
+            );
+        }
+
+        test('moves focus inside on open and back to « Filtres » on close', () => {
+            render(<Harness />);
+            const opener = screen.getByRole('button', { name: 'Filtres' });
+            opener.focus();
+            fireEvent.click(opener);
+            const dialog = screen.getByRole('dialog');
+            expect(dialog.contains(document.activeElement)).toBe(true);
+            fireEvent.keyDown(document.activeElement, { key: 'Escape' });
+            expect(screen.queryByRole('dialog')).toBeNull();
+            expect(document.activeElement).toBe(opener);
+        });
+
+        test('Escape closes even when focus is outside the drawer', () => {
+            render(<MobileFilterDrawer isOpen={true} onClose={mockOnClose} />);
+            document.body.focus();
+            fireEvent.keyDown(document.body, { key: 'Escape' });
+            expect(mockOnClose).toHaveBeenCalledTimes(1);
+        });
+
+        test('keeps Tab inside the drawer (wraps both ways)', () => {
+            render(<MobileFilterDrawer isOpen={true} onClose={mockOnClose} />);
+            const dialog = screen.getByRole('dialog');
+            const focusable = dialog.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            expect(first).not.toBe(last);
+            last.focus();
+            fireEvent.keyDown(last, { key: 'Tab' });
+            expect(document.activeElement).toBe(first);
+            fireEvent.keyDown(first, { key: 'Tab', shiftKey: true });
+            expect(document.activeElement).toBe(last);
         });
     });
 });
