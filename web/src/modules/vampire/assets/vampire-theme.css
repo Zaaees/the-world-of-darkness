@@ -290,6 +290,10 @@
 @media (min-width: 761px) {
   .vampire-ui .mast.mast--compact .who > div { min-width: 0; }
   .vampire-ui .mast.mast--compact .who__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Ligne clan du joueur en 13 px / .1em (liens v5) : « Ventrue • Puissance 4 • Sang Puissant » tient sur une ligne
+     à 1440 px avec les outils libellés. Placée avant le bloc 761-820 px, qui garde la main à égalité. PNJ inchangé. */
+  .vampire-ui .mast--compact:not(.mast--gm) .who__line { font-size: 13px; line-height: 1.3; letter-spacing: .1em; }
+  .vampire-ui .mast--compact:not(.mast--gm) .who__line .sep { margin-left: .35em; }
 }
 
 /* ---------- 16. En-tête compact : outils, frénésie (correctif v6, 2026-11-28) ---------- */
