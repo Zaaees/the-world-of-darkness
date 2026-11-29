@@ -46,7 +46,7 @@ def test_direct_write_persists_isolated_and_has_no_history(tmp_path):
             async with db.execute('SELECT value, revision FROM site_content') as cursor:
                 assert await cursor.fetchall() == [('Nouvelle valeur', 2)]
             async with db.execute("SELECT name FROM sqlite_master WHERE type='table'") as cursor:
-                assert {row[0] for row in await cursor.fetchall()} == {'site_content', 'site_content_revision'}
+                assert {row[0] for row in await cursor.fetchall()} == {'site_content', 'site_content_revision', 'site_content_reset'}
     asyncio.run(run())
 
 
