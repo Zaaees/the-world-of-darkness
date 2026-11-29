@@ -1096,7 +1096,7 @@
 @media (max-width: 760px) {
   .vampire-ui :is(.disciplines, .grimoire) { --jump-h: 61px; }
   .vampire-ui :is(.disciplines, .grimoire) .content { padding: 18px var(--gutter) 48px; }
-  .vampire-ui .band { height: 100px; }
+  .vampire-ui :is(.disciplines, .grimoire) .band { height: 100px; }
   .vampire-ui :is(.disciplines, .grimoire) .content--overlap { margin-top: -40px; }
   .vampire-ui .disciplines .jump { height: var(--jump-h); position: sticky; top: var(--mast-h); z-index: 20; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--gutter)) 18px; padding: 8px var(--gutter); background: rgba(11,10,12,.96); border-bottom: 1px solid var(--vp-line); }
   .vampire-ui .disciplines .jump::-webkit-scrollbar { display: none; }
@@ -1154,7 +1154,7 @@
 .vampire-ui :is(.grimoire, .drawer) .fchip:has(input:focus-visible) { outline: 2px solid var(--vp-ivory); outline-offset: 3px; }
 .vampire-ui :is(.grimoire, .drawer) .fchip__n::after { content: attr(data-n); color: var(--vp-muted); font-weight: 500; }
 .vampire-ui :is(.grimoire, .drawer) .fchip--lvl { min-width: 44px; justify-content: center; padding: 0; }
-.vampire-ui :is(.grimoire, .drawer) .btn-clear { min-height: 32px; background: none; border: 0; color: var(--vp-gold); font: 600 14px/1 var(--font-sans); text-transform: none; letter-spacing: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.vampire-ui :is(.grimoire, .drawer) .btn-clear { min-height: 44px; background: none; border: 0; color: var(--vp-gold); font: 600 14px/1 var(--font-sans); text-transform: none; letter-spacing: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
 .vampire-ui :is(.grimoire, .drawer) .seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--vp-line-strong); }
 .vampire-ui :is(.grimoire, .drawer) .seg__b { min-height: 44px; background: none; border: 0; color: var(--vp-muted); font: 600 14px/1.2 var(--font-sans); cursor: pointer; padding: 0 8px; }
 .vampire-ui :is(.grimoire, .drawer) .seg__b[aria-pressed="true"] { background: var(--vp-gold); color: var(--vp-night); }
