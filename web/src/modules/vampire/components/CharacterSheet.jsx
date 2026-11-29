@@ -294,7 +294,7 @@ export default function CharacterSheet({ userId, guildId, onUpdate, initialData,
         <div className="content">
           <div className="content__head">
             <h2 className="caps caps--muted m-0"><SiteText contentKey="vampire.text.01210" /></h2>
-            <button type="button" className="btn btn--outline" onClick={() => openEditor()}>
+            <button type="button" className="btn btn--gold" onClick={() => openEditor()}>
               <Pencil className="ic" aria-hidden="true" /><SiteText contentKey="vampire.text.01211" />
             </button>
           </div>
