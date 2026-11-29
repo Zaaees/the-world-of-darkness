@@ -199,6 +199,41 @@ describe('SheetPage', () => {
         expect(container.querySelector('header.mast')).not.toHaveClass('mast--compact');
     });
 
+    it('uses the compact header during clan selection (liens v5, scènes 5 et 6)', async () => {
+        Storage.prototype.getItem = vi.fn(key => key === 'discord_token' ? 'fake-token' : null);
+        mockFetch.mockImplementation(async url => {
+            let data = { success: true };
+            if (url.includes('discord.com/')) data = { id: '123', username: 'Joueur' };
+            else if (url.endsWith('/api/guild')) data = { success: true, guild_id: '456' };
+            else if (url.endsWith('/api/vampire/profile')) data = { success: true, has_vampire_role: true, clan: null };
+            return { ok: true, json: async () => data };
+        });
+        const { container } = render(<SheetPage />);
+        await screen.findByTestId('clan-selection');
+        expect(container.querySelectorAll('header.mast')).toHaveLength(1);
+        expect(container.querySelector('header.mast')).toHaveClass('mast--compact');
+        expect(container.querySelector('header.mast')).not.toHaveClass('mast--gm');
+    });
+
+    it('keeps « Éditer les textes du site » at the foot of an open NPC (cain v3, scène 5)', async () => {
+        Storage.prototype.getItem = vi.fn(key => key === 'discord_token' ? 'fake-token' : null);
+        mockFetch.mockImplementation(async url => {
+            let data = { success: true };
+            if (url.includes('discord.com/')) data = { id: '123', username: 'MJ' };
+            else if (url.endsWith('/api/guild')) data = { success: true, guild_id: '456' };
+            else if (url.endsWith('/api/vampire/profile')) data = { success: true, is_gm: true, has_vampire_role: false, clan: null };
+            return { ok: true, json: async () => data };
+        });
+        render(<SheetPage />);
+        fireEvent.click(await screen.findByRole('button', { name: 'Choisir un PNJ' }));
+        const edit = screen.getByRole('button', { name: 'Éditer les textes du site' });
+        expect(edit.closest('.cain .sitetools')).not.toBeNull();
+        const footer = screen.getByText('Connecté à Google Sheets').closest('footer');
+        expect(edit.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        fireEvent.click(screen.getByRole('button', { name: 'Retour à la liste' }));
+        expect(screen.queryByRole('button', { name: 'Éditer les textes du site' })).not.toBeInTheDocument();
+    });
+
     it('shows the connection status in the page footer (socle .status)', async () => {
         Storage.prototype.getItem = vi.fn(key => key === 'discord_token' ? 'fake-token' : null);
         mockFetch.mockImplementation(async url => {

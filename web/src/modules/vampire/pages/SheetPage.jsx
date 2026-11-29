@@ -1,6 +1,6 @@
 import CatalogText from '../../../core/content/CatalogText';
 // site-content: migrated
-import { siteText, displayText, useSiteContent } from '../../../core/content/store';
+import { siteText, displayText, useSiteContent, openContentEditor } from '../../../core/content/store';
 import SiteText from '../../../core/content/SiteText';
 import { beginOAuthState } from '../../../core/auth/authUtils';
 import SceneSubmission from '../components/SceneSubmission';
@@ -9,7 +9,7 @@ import { normalizeClan } from '../../../data/bloodActions';
 import { BLOOD_STAGES } from '../lib/bloodStages';
 import VitaeTab from '../components/VitaeTab';
 import React, { useState, useEffect, useCallback } from 'react';
-import { Activity, Save, RefreshCw, ArrowLeft, Check, Lock } from 'lucide-react';
+import { Activity, Save, RefreshCw, ArrowLeft, Check, Lock, Pencil } from 'lucide-react';
 import DisciplinesTab from '../components/DisciplinesTab';
 import LoginPage from './LoginPage';
 import SheetMast from '../components/SheetMast';
@@ -723,9 +723,10 @@ export default function VampireSheet() {
   return (
     <div className="min-h-screen text-stone-300 selection:bg-red-900/50">
 
-      {/* EN-TÊTE : fiche complète sur l'onglet Fiche du joueur, compact et collant ailleurs (socle §15 à §17).
+      {/* EN-TÊTE : fiche complète sur l'onglet Fiche du joueur, compact et collant ailleurs (socle §15 à §17),
+          y compris pendant le choix du clan et l'Étreinte (liens v5, scènes 5 et 6).
           Toujours visible pour permettre l'accès au bouton MJ. */}
-      {mastMode === 'player' && activeTab === 'character' && !sheetEditing ? (
+      {mastMode === 'player' && activeTab === 'character' && !sheetEditing && !needsClanSelection ? (
         <SheetMast {...mastProps}>{gmToggle}</SheetMast>
       ) : (
         <CompactMast {...mastProps} mode={mastMode}>{gmToggle}</CompactMast>
@@ -967,6 +968,19 @@ export default function VampireSheet() {
             )}
 
           </main>
+
+          {/* PNJ OUVERT : « Éditer les textes du site » au pied, comme sur la liste (cain v3, scène 5) */}
+          {npcCharacter && (
+            <div className="cain">
+              <div className="sitetools">
+                <div className="sitetools__in">
+                  <button type="button" className="btn btn--link btn--edit" onClick={() => openContentEditor()}>
+                    <Pencil className="ic" aria-hidden="true" /><SiteText contentKey="vampire.text.00011" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </>
       )
       }
