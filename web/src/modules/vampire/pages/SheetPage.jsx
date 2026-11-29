@@ -9,7 +9,7 @@ import { normalizeClan } from '../../../data/bloodActions';
 import { BLOOD_STAGES } from '../lib/bloodStages';
 import VitaeTab from '../components/VitaeTab';
 import React, { useState, useEffect, useCallback } from 'react';
-import { Activity, Save, RefreshCw, ArrowLeft } from 'lucide-react';
+import { Activity, Save, RefreshCw, ArrowLeft, Check, Lock } from 'lucide-react';
 import DisciplinesTab from '../components/DisciplinesTab';
 import LoginPage from './LoginPage';
 import SheetMast from '../components/SheetMast';
@@ -85,6 +85,11 @@ export default function VampireSheet() {
   const [isCainMode, setIsCainMode] = useState(false);
 
   const [npcCharacter, setNpcCharacter] = useState(null); // PNJ sélectionné en mode GM
+  // PNJ tout juste créé depuis le tableau de bord : avis « PNJ créé » au-dessus de sa fiche publique.
+  const [npcJustCreated, setNpcJustCreated] = useState(false);
+  // Dernier forum_sync renvoyé par l'enregistrement de la fiche privée du PNJ ({ status, at }) : le panneau public
+  // garde « Le post du forum a disparu » jusqu'à une republication (le serveur ne retient pas « missing »).
+  const [npcForumSync, setNpcForumSync] = useState(null);
   const hasCharacter = Boolean(character);
 
   // Sync loading state with auth
@@ -414,6 +419,7 @@ export default function VampireSheet() {
         const result = await response.json();
         if (result.success) {
           setLastSaved(new Date());
+          if (result.forum_sync) setNpcForumSync({ status: result.forum_sync, at: Date.now() });
           // IMPORTANT: Mettre à jour l'ID du post forum s'il a changé (pour éviter les doublons et les boucles infinies)
           if (result.forum_post_id && result.forum_post_id !== npcCharacter?.forum_post_id) {
             setNpcCharacter(prev => ({ ...prev, forum_post_id: result.forum_post_id }));
@@ -670,7 +676,12 @@ export default function VampireSheet() {
       }),
   };
 
-  const gmToggle = vampireProfile?.is_gm ? (
+  // PNJ ouvert : repère « MJ » sans action (une seule sortie, « Retour à la liste ») ; sinon bouton du mode Caïn.
+  const gmToggle = vampireProfile?.is_gm && npcCharacter ? (
+    <span className="mjbadge" role="img" aria-label={siteText("vampire.text.01587")} title={siteText("vampire.text.01587")}>
+      <span className="mj-dot" aria-hidden="true" /><span aria-hidden="true">{siteText("vampire.text.01589")}</span>
+    </span>
+  ) : vampireProfile?.is_gm ? (
     <button
       type="button"
       onClick={() => {
@@ -705,7 +716,7 @@ export default function VampireSheet() {
       title={siteText("vampire.text.01587")}
     >
       <span className="mj-dot" aria-hidden="true" />
-      <span>{npcCharacter ? siteText("vampire.text.01588") : siteText("vampire.text.01589")}</span>
+      <span>{siteText("vampire.text.01589")}</span>
     </button>
   ) : null;
 
@@ -727,8 +738,10 @@ export default function VampireSheet() {
         <GmDashboard
           discordUser={discordUser}
           guildId={guildId}
-          onSelectNpc={(npc) => {
+          onSelectNpc={(npc, options) => {
             setNpcCharacter(npc);
+            setNpcJustCreated(Boolean(options?.created));
+            setNpcForumSync(null);
             // Mettre à jour l'URL pour la persistance
             const url = new URL(window.location);
             url.searchParams.set('npc_id', npc.id);
@@ -775,45 +788,57 @@ export default function VampireSheet() {
         </main>
       ) : (
         <>
-          {/* BARRE D'OUTILS PNJ */}
+          {/* PNJ OUVERT (cain v3) : une seule sortie, puis la fiche publique (ce que voient les joueurs), puis la fiche privée */}
           {npcCharacter && (
-            <div className="bg-stone-900 border-b border-stone-800 p-2 flex justify-between items-center px-6">
-              <button
-                onClick={() => {
-                  setNpcCharacter(null);
-                  setCharacter(null);
-                  setIsCainMode(true); // Assurer le retour au dashboard
+            <div className="cain cain--npc">
+              <div className="npcbar">
+                <div className="npcbar__in">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNpcCharacter(null);
+                      setCharacter(null);
+                      setNpcJustCreated(false);
+                      setNpcForumSync(null);
+                      setIsCainMode(true); // Assurer le retour au dashboard
 
-                  // Nettoyer l'URL
-                  const url = new URL(window.location);
-                  url.searchParams.delete('npc_id');
-                  window.history.pushState({}, '', url);
-                }}
-                className="flex items-center gap-2 text-stone-400 hover:text-stone-200 text-sm"
-              >
-                <ArrowLeft size={16} /><SiteText contentKey="vampire.text.01590" /></button>
-
-              <div className="flex items-center gap-4">
-                <span className="text-stone-500 text-sm uppercase tracking-wider font-bold"><SiteText contentKey="vampire.text.01591" /></span>
-
+                      // Nettoyer l'URL
+                      const url = new URL(window.location);
+                      url.searchParams.delete('npc_id');
+                      window.history.pushState({}, '', url);
+                    }}
+                    className="btn btn--link btn--back"
+                  >
+                    <ArrowLeft className="ic" aria-hidden="true" /><SiteText contentKey="vampire.text.01590" /></button>
+                </div>
               </div>
-            </div>
-          )}
 
-          {/* FICHE PUBLIQUE DU PNJ (forum commun) */}
-          {npcCharacter && npcCharacter.id !== 'cain_legendary' && (
-            <div className="max-w-2xl mx-auto px-6 pt-6">
-              <NpcPublicPanel
-                key={npcCharacter.id}
-                npc={npcCharacter}
-                discordUser={discordUser}
-                guildId={guildId}
-                // Fusion pour l'affichage ; l'enregistrement de la fiche n'envoie jamais ces champs.
-                onUpdated={fields => {
-                  setNpcCharacter(prev => ({ ...prev, ...fields }));
-                  setCharacter(prev => ({ ...prev, ...fields }));
-                }}
-              />
+              {/* FICHE PUBLIQUE DU PNJ (forum commun) */}
+              {npcCharacter.id !== 'cain_legendary' && (
+                <div className="content content--pub">
+                  {npcJustCreated && (
+                    <div className="notice" role="status"><Check className="ic" aria-hidden="true" /><p><SiteText contentKey="vampire.text.03142" /></p></div>
+                  )}
+                  <NpcPublicPanel
+                    key={npcCharacter.id}
+                    npc={npcCharacter}
+                    discordUser={discordUser}
+                    guildId={guildId}
+                    forumSync={npcForumSync}
+                    // Fusion pour l'affichage ; l'enregistrement de la fiche n'envoie jamais ces champs.
+                    onUpdated={fields => {
+                      setNpcCharacter(prev => ({ ...prev, ...fields }));
+                      setCharacter(prev => ({ ...prev, ...fields }));
+                    }}
+                  />
+                </div>
+              )}
+
+              <div className="private-head">
+                <div className="private-head__in">
+                  <p className="private-head__t"><Lock className="ic" aria-hidden="true" /><SiteText contentKey="vampire.text.01591" /></p>
+                </div>
+              </div>
             </div>
           )}
 

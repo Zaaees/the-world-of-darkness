@@ -9,9 +9,9 @@ vi.mock('../components/GhoulsTab', () => ({ default: () => <div data-testid="gho
 vi.mock('../components/RitualsTab', () => ({ default: () => <div data-testid="rituals-tab">Rituals</div> }));
 vi.mock('../components/RulesTab', () => ({ default: () => <div data-testid="rules-tab">Rules</div> }));
 vi.mock('../components/CharacterSheet', () => ({ default: ({ onSave, onEditingChange }) => <div data-testid="character-sheet">Character Sheet{onSave && <button onClick={() => onSave({ name: 'PNJ Test', image_url: '' })}>Enregistrer la fiche</button>}<button onClick={() => onEditingChange?.(true)}>Passer en édition</button><button onClick={() => onEditingChange?.(false)}>Revenir en lecture</button></div> }));
-vi.mock('../components/NpcPublicPanel', () => ({ default: ({ onUpdated }) => <button onClick={() => onUpdated({ camp: 'neutre' })}>Changer le camp</button> }));
+vi.mock('../components/NpcPublicPanel', () => ({ default: ({ onUpdated, forumSync }) => <><button onClick={() => onUpdated({ camp: 'neutre' })}>Changer le camp</button><span data-testid="forum-sync">{forumSync?.status || ''}</span></> }));
 vi.mock('./ClanSelectionPage', () => ({ default: () => <div data-testid="clan-selection">Clan Selection</div> }));
-vi.mock('../../../core/components/GmDashboard', () => ({ default: ({ onSelectNpc }) => <div data-testid="gm-dashboard">GM Dashboard<button onClick={() => onSelectNpc({ id: 'npc-1', name: 'PNJ Test', clan: 'brujah' })}>Choisir un PNJ</button></div> }));
+vi.mock('../../../core/components/GmDashboard', () => ({ default: ({ onSelectNpc }) => <div data-testid="gm-dashboard">GM Dashboard<button onClick={() => onSelectNpc({ id: 'npc-1', name: 'PNJ Test', clan: 'brujah' })}>Choisir un PNJ</button><button onClick={() => onSelectNpc({ id: 'npc-new', name: 'PNJ Neuf', clan: 'gangrel', blood_potency: 7 }, { created: true })}>Créer un PNJ</button></div> }));
 
 // Mock global fetch
 const mockFetch = vi.fn();
@@ -54,7 +54,11 @@ describe('SheetPage', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Choisir un PNJ' }));
         expect(screen.getByTestId('character-sheet')).toBeInTheDocument();
         expect(new URL(window.location.href).searchParams.get('npc_id')).toBe('npc-1');
-        fireEvent.click(screen.getByRole('button', { name: /Quitter PNJ/i }));
+        // Une seule sortie depuis un PNJ : « Retour à la liste » ; le repère MJ n'est plus un bouton.
+        expect(screen.queryByRole('button', { name: /Quitter PNJ|^MJ$/i })).not.toBeInTheDocument();
+        expect(screen.getByRole('img', { name: 'Mode Caïn (MJ)' })).toBeInTheDocument();
+        expect(screen.getByText('Fiche privée du PNJ · vue MJ')).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Retour à la liste' }));
         expect(screen.getByTestId('gm-dashboard')).toBeInTheDocument();
         expect(new URL(window.location.href).searchParams.has('npc_id')).toBe(false);
     });
@@ -79,6 +83,29 @@ describe('SheetPage', () => {
         const sent = JSON.parse(options.body);
         expect(sent.name).toBe('PNJ Test');
         for (const key of ['camp', 'public_text', 'potency_hidden', 'public_post_id']) expect(sent).not.toHaveProperty(key);
+    });
+
+    it('annonce le PNJ créé et suit un post du forum disparu à l’enregistrement de la fiche', async () => {
+        Storage.prototype.getItem = vi.fn(key => key === 'discord_token' ? 'fake-token' : null);
+        mockFetch.mockImplementation(async (url, options = {}) => {
+            let data = { success: true };
+            if (url.includes('discord.com/')) data = { id: '123', username: 'MJ' };
+            else if (url.endsWith('/api/guild')) data = { success: true, guild_id: '456' };
+            else if (url.endsWith('/api/vampire/profile')) data = { success: true, is_gm: true, has_vampire_role: false, clan: null };
+            else if (options.method === 'PUT') data = { success: true, forum_sync: 'missing' };
+            return { ok: true, status: 200, json: async () => data };
+        });
+        render(<SheetPage />);
+        fireEvent.click(await screen.findByRole('button', { name: 'Créer un PNJ' }));
+        expect(screen.getByText('PNJ créé. Sa fiche publique est à rédiger ci-dessous.')).toBeInTheDocument();
+        expect(new URL(window.location.href).searchParams.get('npc_id')).toBe('npc-new');
+        expect(screen.getByTestId('forum-sync')).toHaveTextContent('');
+        fireEvent.click(screen.getByRole('button', { name: 'Enregistrer la fiche' }));
+        await waitFor(() => expect(screen.getByTestId('forum-sync')).toHaveTextContent('missing'));
+        fireEvent.click(screen.getByRole('button', { name: 'Retour à la liste' }));
+        fireEvent.click(await screen.findByRole('button', { name: 'Choisir un PNJ' }));
+        expect(screen.queryByText('PNJ créé. Sa fiche publique est à rédiger ci-dessous.')).not.toBeInTheDocument();
+        expect(screen.getByTestId('forum-sync')).toHaveTextContent('');
     });
 
     it.each([
