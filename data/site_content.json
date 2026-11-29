@@ -182,7 +182,7 @@
   "vampire.text.00021": {
     "scope": "vampire",
     "source": "core/components/GmDashboard.jsx",
-    "default": "Publié",
+    "default": "Fiche complète sur Discord (salon des PNJ)",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -209,7 +209,7 @@
   "vampire.text.00024": {
     "scope": "vampire",
     "source": "core/components/GmDashboard.jsx",
-    "default": " • BP ",
+    "default": "Puissance",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -272,7 +272,7 @@
   "vampire.text.00031": {
     "scope": "vampire",
     "source": "core/components/GmDashboard.jsx",
-    "default": "Puissance du Sang (Maximum 5)",
+    "default": "Puissance du Sang (Maximum 10)",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -11884,7 +11884,7 @@
   "vampire.bonds.admin.potency": {
     "scope": "vampire",
     "source": "core/components/BloodBondsAdmin.jsx",
-    "default": "Rang du PNJ",
+    "default": "Puissance du PNJ",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -13287,7 +13287,7 @@
   "vampire.text.01590": {
     "scope": "vampire",
     "source": "modules/vampire/pages/SheetPage.jsx",
-    "default": " Retour à la liste",
+    "default": "Retour à la liste",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -13296,7 +13296,7 @@
   "vampire.text.01591": {
     "scope": "vampire",
     "source": "modules/vampire/pages/SheetPage.jsx",
-    "default": "MODE ÉDITION PNJ",
+    "default": "Fiche privée du PNJ · vue MJ",
     "maxLength": 12000,
     "public": false,
     "catalog": false,
@@ -26997,6 +26997,357 @@
     "scope": "vampire",
     "source": "modules/vampire/pages/ClanSelectionPage.jsx",
     "default": "Encore 1 réponse à compléter : au moins 10 caractères.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03127": {
+    "scope": "vampire",
+    "source": "core/components/NpcFilters.jsx",
+    "default": "Tous les clans",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03128": {
+    "scope": "vampire",
+    "source": "core/components/NpcFilters.jsx",
+    "default": "Nom",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03129": {
+    "scope": "vampire",
+    "source": "core/components/NpcFilters.jsx",
+    "default": "Puissance décroissante",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03130": {
+    "scope": "vampire",
+    "source": "core/components/NpcFilters.jsx",
+    "default": "Puissance croissante",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03131": {
+    "scope": "vampire",
+    "source": "core/components/NpcFilters.jsx",
+    "default": "Tous",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03132": {
+    "scope": "vampire",
+    "source": "core/components/NpcFilters.jsx",
+    "default": "Publiés",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03133": {
+    "scope": "vampire",
+    "source": "core/components/NpcFilters.jsx",
+    "default": "Privés",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03134": {
+    "scope": "vampire",
+    "source": "core/components/NpcFilters.jsx",
+    "default": "Publication",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03135": {
+    "scope": "vampire",
+    "source": "core/components/NpcFilters.jsx",
+    "default": "Trier par",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03136": {
+    "scope": "vampire",
+    "source": "core/components/NpcFilters.jsx",
+    "default": "{v0} PNJ",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v0"]
+  },
+  "vampire.text.03137": {
+    "scope": "vampire",
+    "source": "core/components/GmDashboard.jsx",
+    "default": "Privé",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03138": {
+    "scope": "vampire",
+    "source": "core/components/GmDashboard.jsx",
+    "default": "PNJ supprimé : {v0}.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v0"]
+  },
+  "vampire.text.03139": {
+    "scope": "vampire",
+    "source": "core/components/GmDashboard.jsx",
+    "default": "Aucun PNJ ne correspond à cette recherche.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03140": {
+    "scope": "vampire",
+    "source": "core/components/GmDashboard.jsx",
+    "default": "Effacer la recherche et les filtres",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03141": {
+    "scope": "vampire",
+    "source": "core/components/GmDashboard.jsx",
+    "default": "Le PNJ est créé privé. Sa fiche s'ouvre aussitôt : sa fiche publique s'y rédige et s'y publie.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03142": {
+    "scope": "vampire",
+    "source": "modules/vampire/pages/SheetPage.jsx",
+    "default": "PNJ créé. Sa fiche publique est à rédiger ci-dessous.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03143": {
+    "scope": "vampire",
+    "source": "core/components/BloodBondsAdmin.jsx",
+    "default": "Vampire lié → régnant",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03144": {
+    "scope": "vampire",
+    "source": "core/components/BloodBondsAdmin.jsx",
+    "default": "Le lien est supprimé : il disparaît de la fiche du vampire lié.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03145": {
+    "scope": "vampire",
+    "source": "core/components/BloodBondsAdmin.jsx",
+    "default": "Lien effacé : {v0}.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v0"]
+  },
+  "vampire.text.03146": {
+    "scope": "vampire",
+    "source": "core/components/BloodBondsAdmin.jsx",
+    "default": "Régnant",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03147": {
+    "scope": "vampire",
+    "source": "core/components/CampsAdmin.jsx",
+    "default": "Personnage",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03148": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Enregistrer met aussi à jour le post du forum.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03149": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Le post public est supprimé du forum ; le texte reste enregistré ici.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03150": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Les joueurs ne voient pas la Puissance de ce PNJ dans le forum.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03151": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Les joueurs verront la Puissance de ce PNJ dans le forum.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03152": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Déplier la fiche publique",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03153": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Replier la fiche publique",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03154": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Ce que voient les joueurs",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03155": {
+    "scope": "vampire",
+    "source": "core/components/GmDashboard.jsx",
+    "default": "Fermer",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03156": {
+    "scope": "vampire",
+    "source": "core/components/BloodBondsAdmin.jsx",
+    "default": "Le stade n'a pas pu être enregistré.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03157": {
+    "scope": "vampire",
+    "source": "core/components/WriteStatus.jsx",
+    "default": "« {v0} » rétabli.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": ["v0"]
+  },
+  "vampire.text.03158": {
+    "scope": "vampire",
+    "source": "core/components/BloodBondsAdmin.jsx",
+    "default": "Le lien n'a pas pu être effacé.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03159": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Écrivez un texte public pour publier.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03160": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Retirez d'abord la fiche du forum.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03161": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Enregistré, mais le post du forum n'a pas pu être mis à jour.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03162": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Le post du forum a disparu.",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03163": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Post introuvable",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03164": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Republier dans le forum",
+    "maxLength": 12000,
+    "public": false,
+    "catalog": false,
+    "variables": []
+  },
+  "vampire.text.03165": {
+    "scope": "vampire",
+    "source": "modules/vampire/components/NpcPublicPanel.jsx",
+    "default": "Publication…",
     "maxLength": 12000,
     "public": false,
     "catalog": false,

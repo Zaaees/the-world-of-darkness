@@ -45,13 +45,27 @@ describe('Camps des personnages (CAIN)', () => {
     await waitFor(() => expect(JSON.parse(callsOf('PUT')[1][1].body)).toEqual({camp: null}));
   });
 
-  it("affiche l'erreur du serveur", async () => {
-    serve({get: {success: true, characters: [aurore({blood_potency: 1})]},
+  it("camp en échec : le select revient à l'ancien camp, message sur la ligne, sans recharger", async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    serve({get: {success: true, characters: [aurore({blood_potency: 1, camp: 'camarilla'})]},
            other: {success: false, error: "Ce joueur n'a pas encore de fiche."}});
     render(<CampsAdmin discordUser={user} guildId="99"/>);
+    const select = await screen.findByLabelText('Camp de Aurore');
+    fireEvent.change(select, {target: {value: 'anarch'}});
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent("Le camp n'a pas pu être enregistré.");
+    expect(alert).toHaveTextContent("Ce joueur n'a pas encore de fiche.");
+    expect(alert).toHaveTextContent('« Camarilla » rétabli.');
+    expect(select).toHaveValue('camarilla');
+    expect(callsOf('GET')).toHaveLength(1);
+  });
+
+  it('accuse l’enregistrement du camp (« Sauvegardé à »)', async () => {
+    serve({get: {success: true, characters: [aurore()]}, other: {success: true, camp: 'anarch', refreshed: true, has_post: true}});
+    render(<CampsAdmin discordUser={user} guildId="99"/>);
     fireEvent.change(await screen.findByLabelText('Camp de Aurore'), {target: {value: 'anarch'}});
-    expect(await screen.findByText("Ce joueur n'a pas encore de fiche.")).toBeInTheDocument();
-    await waitFor(() => expect(callsOf('GET')).toHaveLength(2));
+    expect(await screen.findByText(/^Sauvegardé à/)).toBeInTheDocument();
+    expect(screen.getByLabelText('Camp de Aurore')).toHaveValue('anarch');
   });
 
   it('signale une fiche Discord restée à l’ancien camp, sans bloquer', async () => {
@@ -72,7 +86,7 @@ describe('Camps des personnages (CAIN)', () => {
     serve({get: {success: true, characters: [aurore()]}, other: {success: true, camp: 'anarch', ...flags}});
     render(<CampsAdmin discordUser={user} guildId="99"/>);
     fireEvent.change(await screen.findByLabelText('Camp de Aurore'), {target: {value: 'anarch'}});
-    await waitFor(() => expect(callsOf('GET')).toHaveLength(2));
+    await waitFor(() => expect(callsOf('PUT')).toHaveLength(1));
     await waitFor(() => expect(screen.getByLabelText('Camp de Aurore')).not.toBeDisabled());
     expect(screen.queryByText("Camp enregistré, mais la fiche Discord n'a pas pu être mise à jour.")).toBeNull();
   });
