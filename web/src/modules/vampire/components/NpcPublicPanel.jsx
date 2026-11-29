@@ -10,10 +10,6 @@ import WriteStatus from '../../../core/components/WriteStatus';
 const CAMPS = ['camarilla', 'anarch', 'neutre'];
 const MAX_TEXT = 1900;
 
-// Horodatage croissant : départage un « post disparu » et une republication survenus dans la même milliseconde.
-let lastStamp = 0;
-const stamp = () => { lastStamp = Math.max(Date.now(), lastStamp + 1); return lastStamp; };
-
 // Panneau MJ « Fiche publique » d'un PNJ (cain v3) : ce que voient les joueurs dans le forum commun des personnages.
 // Un seul rouge par état : non publié → « Publier dans le forum » ; publié → « Enregistrer » (qui met aussi le post à jour),
 // « Publier » masqué ; post supprimé à la main → « Republier dans le forum ». Publié et à jour : replié par défaut.
@@ -32,8 +28,16 @@ export default function NpcPublicPanel({ npc, discordUser, guildId, onUpdated, f
   const [error, setError] = useState(null);
   const [saved, setSaved] = useState(null); // heure du dernier enregistrement réussi
   const [syncFailed, setSyncFailed] = useState(false);
-  const [missingAt, setMissingAt] = useState(0);
-  const [resolvedAt, setResolvedAt] = useState(0);
+  // Post du forum disparu : retenu jusqu'à une republication réussie (ou un retrait), quel que soit le forum_sync suivant.
+  const [postGone, setPostGone] = useState(false);
+  // Dernier forumSync (venu de la fiche privée) déjà pris en compte : chaque nouveau retour est appliqué une fois,
+  // pendant le rendu (ajustement d'état sur changement de prop, sans effet).
+  const [seenSync, setSeenSync] = useState(null);
+  if (forumSync && forumSync !== seenSync) {
+    setSeenSync(forumSync);
+    if (forumSync.status === 'missing') setPostGone(true);
+    setSyncFailed(forumSync.status === 'failed');
+  }
   const [folded, setFolded] = useState(() => published && forumSync?.status !== 'missing');
   const [confirming, setConfirming] = useState(false);
   const [unpublishError, setUnpublishError] = useState(null);
@@ -41,8 +45,9 @@ export default function NpcPublicPanel({ npc, discordUser, guildId, onUpdated, f
   const primaryRef = useRef(null);
   const pendingFocus = useRef(false);
 
-  const missing = published && Math.max(missingAt, forumSync?.status === 'missing' ? forumSync.at || 1 : 0) > resolvedAt;
-  const isFolded = folded && published && !missing;
+  const missing = published && (postGone || (forumSync?.status === 'missing' && forumSync !== seenSync));
+  // Un avertissement (post disparu, ou post non mis à jour) déplie la fiche pour être vu.
+  const isFolded = folded && published && !missing && !syncFailed;
   const empty = !text.trim();
 
   // Après un retrait, le focus passe à « Publier dans le forum ».
@@ -80,7 +85,7 @@ export default function NpcPublicPanel({ npc, discordUser, guildId, onUpdated, f
       onUpdated(sent);
       setSaved(new Date());
       setSyncFailed(body.forum_sync === 'failed');
-      if (body.forum_sync === 'missing') setMissingAt(stamp());
+      if (body.forum_sync === 'missing') setPostGone(true);
     } catch (err) {
       console.error(err);
       setSaved(null);
@@ -99,7 +104,7 @@ export default function NpcPublicPanel({ npc, discordUser, guildId, onUpdated, f
       const sent = fields();
       const body = await call('/public', 'POST', sent);
       onUpdated({ ...sent, public_post_id: String(body.public_post_id) });
-      setResolvedAt(stamp());
+      setPostGone(false);
       setSyncFailed(false);
       setSaved(null);
     } catch (err) {
@@ -117,7 +122,7 @@ export default function NpcPublicPanel({ npc, discordUser, guildId, onUpdated, f
     try {
       await call('/public', 'DELETE');
       setConfirming(false);
-      setResolvedAt(stamp());
+      setPostGone(false);
       setSyncFailed(false);
       setSaved(null);
       pendingFocus.current = true;

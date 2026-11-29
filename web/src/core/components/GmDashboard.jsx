@@ -309,14 +309,16 @@ export default function GmDashboard({ discordUser, guildId, onSelectNpc }) {
               )}
             </div>
 
-            {npcs === null ? (
-              loading && <p className="loading"><span className="spinner" aria-hidden="true" /><SiteText contentKey="vampire.text.00017" /></p>
-            ) : (
+            {npcs === null && loading && (
+              <p className="loading"><span className="spinner" aria-hidden="true" /><SiteText contentKey="vampire.text.00017" /></p>
+            )}
+            {/* La carte Caïn est toujours là, même si la liste n'a pas pu être chargée. */}
+            <div className="npcs">
+              {cainCard}
+              {visible.map(npcCard)}
+            </div>
+            {npcs !== null && (
               <>
-                <div className="npcs">
-                  {cainCard}
-                  {visible.map(npcCard)}
-                </div>
                 {npcs.length === 0 ? (
                   <div className="nolist">
                     <p className="nolist__t"><SiteText contentKey="vampire.text.00018" /></p>

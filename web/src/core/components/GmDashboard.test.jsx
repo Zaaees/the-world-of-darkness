@@ -104,6 +104,17 @@ describe('Tableau de bord MJ (CAIN)', () => {
     expect(screen.getByText('Marcus')).toBeInTheDocument();
   });
 
+  it('liste impossible à charger : l’erreur s’affiche et la carte Caïn reste', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    apiFetch.mockRejectedValue(new Error('réseau'));
+    const onSelectNpc = vi.fn();
+    render(<GmDashboard discordUser={user} guildId="99" onSelectNpc={onSelectNpc}/>);
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    const cain = screen.getByRole('link', {name: /Caïn/});
+    fireEvent.click(cain);
+    expect(onSelectNpc).toHaveBeenCalledWith(expect.objectContaining({id: 'cain_legendary'}));
+  });
+
   it('liste vraiment vide : « Aucun PNJ trouvé. », Caïn reste', async () => {
     serve({npcs: []});
     render(<GmDashboard discordUser={user} guildId="99" onSelectNpc={() => {}}/>);

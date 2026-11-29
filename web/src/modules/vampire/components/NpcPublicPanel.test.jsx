@@ -158,6 +158,30 @@ describe('Panneau public d’un PNJ', () => {
     expect(screen.getByRole('button', {name: 'Republier dans le forum'})).toBeInTheDocument();
   });
 
+  it('garde le « missing » de la fiche même si l’enregistrement suivant de la fiche répond « ok »', async () => {
+    serve({POST: {success: true, public_post_id: '888'}});
+    const props = {npc: published(), discordUser: user, guildId: '99', onUpdated: () => {}};
+    const {rerender} = render(<NpcPublicPanel {...props} forumSync={{status: 'missing', at: 10}}/>);
+    expect(screen.getByText('Le post du forum a disparu.')).toBeInTheDocument();
+    rerender(<NpcPublicPanel {...props} forumSync={{status: 'ok', at: 20}}/>);
+    expect(screen.getByText('Le post du forum a disparu.')).toBeInTheDocument();
+    expect(screen.getByRole('button', {name: 'Republier dans le forum'})).toBeInTheDocument();
+    // Seule une republication réussie l'efface.
+    fireEvent.click(screen.getByRole('button', {name: 'Republier dans le forum'}));
+    await waitFor(() => expect(screen.queryByText('Le post du forum a disparu.')).toBeNull());
+  });
+
+  it('signale un « failed » venu de l’enregistrement de la fiche, effacé par le « ok » suivant', () => {
+    const props = {npc: published(), discordUser: user, guildId: '99', onUpdated: () => {}};
+    const failedText = "Enregistré, mais le post du forum n'a pas pu être mis à jour.";
+    const {rerender} = render(<NpcPublicPanel {...props} forumSync={null}/>);
+    expect(screen.queryByText(failedText)).toBeNull();
+    rerender(<NpcPublicPanel {...props} forumSync={{status: 'failed', at: 10}}/>);
+    expect(screen.getByText(failedText)).toBeInTheDocument();
+    rerender(<NpcPublicPanel {...props} forumSync={{status: 'ok', at: 20}}/>);
+    expect(screen.queryByText(failedText)).toBeNull();
+  });
+
   it('retire du forum après une confirmation en ligne', async () => {
     serve(); const onUpdated = vi.fn();
     render(<NpcPublicPanel npc={published()} discordUser={user} guildId="99" onUpdated={onUpdated}/>);
