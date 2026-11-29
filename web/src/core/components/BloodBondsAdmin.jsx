@@ -218,8 +218,9 @@ export default function BloodBondsAdmin({ discordUser, guildId }) {
                       id={`bond-stage-${bond.id}`}
                       className="input select select--stage"
                       value={bond.stage}
-                      disabled={write.state === 'saving'}
-                      onChange={e => changeStage(bond, parseInt(e.target.value, 10))}
+                      aria-disabled={write.state === 'saving' || undefined}
+                      aria-busy={write.state === 'saving' || undefined}
+                      onChange={e => { if (write.state !== 'saving') changeStage(bond, parseInt(e.target.value, 10)); }}
                     >
                       {stageOptions}
                     </select>

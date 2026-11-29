@@ -59,6 +59,31 @@ describe('Liens de sang (CAIN)', () => {
     expect(callsOf('GET')).toHaveLength(1);
   });
 
+  it('garde le focus sur le select du stade pendant l’écriture et ignore un second choix', async () => {
+    let release;
+    apiFetch.mockImplementation(async (url, options = {}) => {
+      if ((options.method || 'GET') === 'GET') return {json: async () => listing()};
+      await new Promise(resolve => { release = resolve; });
+      return {json: async () => ({success: true, bond: bond({stage: 3})})};
+    });
+    render(<BloodBondsAdmin discordUser={user} guildId="99"/>);
+    await screen.findByText('Prince Marcus');
+    const select = screen.getByLabelText('Stade', {selector: '#bond-stage-1'});
+    select.focus();
+    fireEvent.change(select, {target: {value: '3'}});
+    await waitFor(() => expect(select).toHaveAttribute('aria-busy', 'true'));
+    expect(select).not.toBeDisabled();
+    expect(select).toHaveAttribute('aria-disabled', 'true');
+    expect(document.activeElement).toBe(select);
+    fireEvent.change(select, {target: {value: '1'}});
+    expect(select).toHaveValue('3');
+    expect(callsOf('PUT')).toHaveLength(1);
+    release();
+    await waitFor(() => expect(select).not.toHaveAttribute('aria-busy'));
+    expect(select).not.toHaveAttribute('aria-disabled');
+    expect(document.activeElement).toBe(select);
+  });
+
   it('stade en échec : le select revient à l’ancienne valeur, message propre sur la ligne', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     serve({other: {success: false, error: 'Refusé.'}});

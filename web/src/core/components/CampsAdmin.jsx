@@ -134,8 +134,9 @@ export default function CampsAdmin({ discordUser, guildId }) {
                     className="input select"
                     aria-label={`${siteText('vampire.camps.admin.camp')} de ${character.name}`}
                     value={character.camp || ''}
-                    disabled={write.state === 'saving'}
-                    onChange={e => changeCamp(character, e.target.value)}
+                    aria-disabled={write.state === 'saving' || undefined}
+                    aria-busy={write.state === 'saving' || undefined}
+                    onChange={e => { if (write.state !== 'saving') changeCamp(character, e.target.value); }}
                   >
                     <option value="">{siteText('vampire.camps.none')}</option>
                     {CAMPS.map(camp => (

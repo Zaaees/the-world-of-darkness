@@ -40,7 +40,7 @@ describe('Camps des personnages (CAIN)', () => {
     const [url, options] = callsOf('PUT')[0];
     expect(url).toContain('/api/gm/characters/10/camp');
     expect(JSON.parse(options.body)).toEqual({camp: 'camarilla'});
-    await waitFor(() => expect(screen.getByLabelText('Camp de Aurore')).not.toBeDisabled());
+    await waitFor(() => expect(screen.getByLabelText('Camp de Aurore')).not.toHaveAttribute('aria-busy'));
     fireEvent.change(screen.getByLabelText('Camp de Aurore'), {target: {value: ''}});
     await waitFor(() => expect(JSON.parse(callsOf('PUT')[1][1].body)).toEqual({camp: null}));
   });
@@ -60,6 +60,30 @@ describe('Camps des personnages (CAIN)', () => {
     expect(callsOf('GET')).toHaveLength(1);
   });
 
+  it('garde le focus sur le select pendant l’écriture et ignore un second choix', async () => {
+    let release;
+    apiFetch.mockImplementation(async (url, options = {}) => {
+      if ((options.method || 'GET') === 'GET') return {json: async () => ({success: true, characters: [aurore()]})};
+      await new Promise(resolve => { release = resolve; });
+      return {json: async () => ({success: true, camp: 'anarch'})};
+    });
+    render(<CampsAdmin discordUser={user} guildId="99"/>);
+    const select = await screen.findByLabelText('Camp de Aurore');
+    select.focus();
+    fireEvent.change(select, {target: {value: 'anarch'}});
+    await waitFor(() => expect(select).toHaveAttribute('aria-busy', 'true'));
+    expect(select).not.toBeDisabled();
+    expect(select).toHaveAttribute('aria-disabled', 'true');
+    expect(document.activeElement).toBe(select);
+    fireEvent.change(select, {target: {value: 'camarilla'}});
+    expect(select).toHaveValue('anarch');
+    expect(callsOf('PUT')).toHaveLength(1);
+    release();
+    await waitFor(() => expect(select).not.toHaveAttribute('aria-busy'));
+    expect(select).not.toHaveAttribute('aria-disabled');
+    expect(document.activeElement).toBe(select);
+  });
+
   it('accuse l’enregistrement du camp (« Sauvegardé à »)', async () => {
     serve({get: {success: true, characters: [aurore()]}, other: {success: true, camp: 'anarch', refreshed: true, has_post: true}});
     render(<CampsAdmin discordUser={user} guildId="99"/>);
@@ -75,7 +99,7 @@ describe('Camps des personnages (CAIN)', () => {
     fireEvent.change(await screen.findByLabelText('Camp de Aurore'), {target: {value: 'anarch'}});
     const notice = "Camp enregistré, mais la fiche Discord n'a pas pu être mise à jour.";
     expect(await screen.findByText(notice)).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByLabelText('Camp de Aurore')).not.toBeDisabled());
+    await waitFor(() => expect(screen.getByLabelText('Camp de Aurore')).not.toHaveAttribute('aria-busy'));
     expect(screen.queryByText('Le camp n\'a pas pu être enregistré.')).toBeNull();
   });
 
@@ -87,7 +111,7 @@ describe('Camps des personnages (CAIN)', () => {
     render(<CampsAdmin discordUser={user} guildId="99"/>);
     fireEvent.change(await screen.findByLabelText('Camp de Aurore'), {target: {value: 'anarch'}});
     await waitFor(() => expect(callsOf('PUT')).toHaveLength(1));
-    await waitFor(() => expect(screen.getByLabelText('Camp de Aurore')).not.toBeDisabled());
+    await waitFor(() => expect(screen.getByLabelText('Camp de Aurore')).not.toHaveAttribute('aria-busy'));
     expect(screen.queryByText("Camp enregistré, mais la fiche Discord n'a pas pu être mise à jour.")).toBeNull();
   });
 
