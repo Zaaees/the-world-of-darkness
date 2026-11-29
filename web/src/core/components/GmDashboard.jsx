@@ -271,7 +271,8 @@ export default function GmDashboard({ discordUser, guildId, onSelectNpc }) {
         </div>
       </nav>
 
-      <main className="content" id={`${id}-panel`} role="tabpanel" aria-labelledby={tabId(activeTab)}>
+      <main className="content">
+        <div id={`${id}-panel`} role="tabpanel" aria-labelledby={tabId(activeTab)}>
         <p className="lede"><SiteText contentKey="vampire.text.00010" /></p>
 
         {error && (
@@ -379,6 +380,7 @@ export default function GmDashboard({ discordUser, guildId, onSelectNpc }) {
             </div>
           </form>
         )}
+        </div>
       </main>
 
       <div className="sitetools">

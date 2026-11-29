@@ -41,6 +41,17 @@ afterEach(() => {
 });
 
 describe('Tableau de bord MJ (CAIN)', () => {
+  it('garde le repère main, avec le panneau d’onglet à l’intérieur', async () => {
+    serve();
+    render(<GmDashboard discordUser={user} guildId="99" onSelectNpc={() => {}}/>);
+    await screen.findByText('Marcus');
+    const main = screen.getByRole('main');
+    const panel = within(main).getByRole('tabpanel');
+    expect(main).not.toHaveAttribute('role');
+    expect(panel.id).toBe(screen.getByRole('tab', {name: 'Liste PNJ'}).getAttribute('aria-controls'));
+    expect(panel).toHaveAttribute('aria-labelledby', screen.getByRole('tab', {name: 'Liste PNJ'}).id);
+  });
+
   it('n’affiche plus de second titre « Tableau de Bord MJ » (porté par l’en-tête)', async () => {
     serve();
     render(<GmDashboard discordUser={user} guildId="99" onSelectNpc={() => {}}/>);
