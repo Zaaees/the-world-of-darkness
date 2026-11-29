@@ -7,6 +7,7 @@ from aiohttp import web
 
 from data.config import ROLE_FONDATEUR, ROLE_MJ_VAMPIRE, ROLE_MJ_WEREWOLF
 from utils import database
+from modules.content.resets import apply_resets
 from utils.site_content import REGISTRY
 
 
@@ -21,6 +22,7 @@ async def initialize(app):
             PRIMARY KEY (guild_id, key))''')
         await db.execute('''CREATE TABLE IF NOT EXISTS site_content_revision (
             guild_id INTEGER PRIMARY KEY, revision INTEGER NOT NULL DEFAULT 0)''')
+        await apply_resets(db)
         await db.commit()
 
 
